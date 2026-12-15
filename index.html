@@ -1235,12 +1235,12 @@ function spotPicks(s){if(!s)return [];const all=s.courts.flatMap(c=>c.m),up=all.
 const spotNug=(a,b,m)=>{if(m.status==='live')return '';const r=h2hRec(a,b);if(!r)return 'First ever meeting';if(r.aw===r.bw)return `All square h2h ${r.aw}–${r.bw}`;const ld=r.aw>r.bw?a:b;return `${esc(sur(ld))} leads h2h ${Math.max(r.aw,r.bw)}–${Math.min(r.aw,r.bw)}`};
 const PFACE=w=>PORT.has(w)?`<span class="av hasp" style="width:88px;height:88px;border-radius:28px"><img class="pf in" src="p/${w}.webp" alt="" loading="eager" decoding="sync"></span>`:`<span class="av hasp" style="width:88px;height:88px;border-radius:28px;overflow:hidden">${face(w,88,'border-radius:0')}</span>`;
 function prevSlide(i){const side=(w,nm,r)=>`<div class="sps ${r?'r':'l'}"><span class="spf">${PFACE(w)}</span><span class="spn"><span class="spfn">${r?'Co-host':'Host'}</span><b>${nm}</b></span></div>`;
- return `<button class="spc sppv ${i?'':'on'}" data-k="prev" data-go="player" aria-label="The Preview with JC and Hau: Who wins it without Sinner? Watch the new episode">
+ return `<button class="spc sppv ${i?'':'on'}" data-k="prev" data-go="player" aria-label="The Preview with JC and Hau: Who wins it without Sinner? Watch the episode">
  <svg class="spbg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="40" y="-20" width="280" height="320" rx="2"/><path d="M180-20v320M40 130h280M95-20v320M265-20v320"/></g><circle class="spball" cx="330" cy="262" r="64" fill="currentColor"/></svg>
- <span class="sptop"><span class="splab">${SPOTL.prev}<span class="spev">New episode</span></span></span>
+ <span class="sptop"><span class="splab">${SPOTL.prev}<span class="spev">42 min</span></span></span>
  <span class="spmid">${side('jc','JC',0)}<span class="spvs">vs</span>${side('hau','Hau',1)}</span>
  <span class="spnug">Who wins it without Sinner?</span>
- <span class="sppl"><span class="sppb">${svg('playf',16)}</span><span><b>Watch the preview</b><span>9 chapters, 42 min</span></span></span>
+ <span class="sppl"><span class="sppb">${svg('playf',16)}</span><span><b>Watch the preview</b><span>9 chapters, tips to finish</span></span></span>
  <span class="spft"><span>Analysis and tips</span><span class="sptv">${svg('star',13,2.2)}${NEWS.Tips} tips today</span></span></button>`}
 function spotSlide({m:m0,k},i){if(k==='prev')return prevSlide(i);const m=k==='aus'&&byName[m0.b]?.country==='AUS'?{...m0,a:m0.b,b:m0.a,w:m0.w==null?m0.w:1-m0.w,sets:m0.sets&&m0.sets.map(x=>[x[1],x[0]])}:m0;
  const men=m.tour==='men',pa=winp(m.a,m.b,men),pb=100-pa,lv=m.status==='live',tv=TVCH(m.court).filter(x=>x!=='9Now')[0];
