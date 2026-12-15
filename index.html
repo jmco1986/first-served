@@ -1232,7 +1232,7 @@ function spotPicks(s){if(!s)return [];const all=s.courts.flatMap(c=>c.m),up=all.
  const close=free().filter(m=>rk(m.a)<=40&&rk(m.b)<=40&&gap(m)<=12).sort((x,y)=>gap(x)-gap(y)).slice(0,2);
  if(close.length)close.forEach(m=>take(m,'close'));else take(free().filter(m=>sd(m.a)||sd(m.b)).sort((x,y)=>gap(x)-gap(y))[0],'upset');
  return out}
-const spotNug=(a,b,m)=>{if(m.status==='live')return '';const r=h2hRec(a,b);if(!r)return 'First ever meeting';if(r.aw===r.bw)return `All square at ${r.aw}–${r.bw} head to head`;const ld=r.aw>r.bw?a:b;return `${esc(sur(ld))} leads the head to head ${Math.max(r.aw,r.bw)}–${Math.min(r.aw,r.bw)}`};
+const spotNug=(a,b,m)=>{if(m.status==='live')return '';const r=h2hRec(a,b);if(!r)return 'First ever meeting';if(r.aw===r.bw)return `All square h2h ${r.aw}–${r.bw}`;const ld=r.aw>r.bw?a:b;return `${esc(sur(ld))} leads h2h ${Math.max(r.aw,r.bw)}–${Math.min(r.aw,r.bw)}`};
 function spotSlide({m:m0,k},i){const m=k==='aus'&&byName[m0.b]?.country==='AUS'?{...m0,a:m0.b,b:m0.a,w:m0.w==null?m0.w:1-m0.w,sets:m0.sets&&m0.sets.map(x=>[x[1],x[0]])}:m0;
  const men=m.tour==='men',pa=winp(m.a,m.b,men),pb=100-pa,lv=m.status==='live',tv=TVCH(m.court).filter(x=>x!=='9Now')[0];
  const sd=n=>{const v=SEEDS[m.tour][n];return v?`<span class="spsd" aria-label="Seed ${v}">${v}</span>`:''};
