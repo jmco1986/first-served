@@ -201,7 +201,7 @@ input.field{width:100%;padding:14px 16px 14px 46px;border-radius:999px;border:1p
 <nav id="tabs" aria-label="Main"></nav>
 
 <style>
-#sheet,#tsheet{position:absolute;inset:0;z-index:9;display:none}#sheet.open,#tsheet.open{display:block}
+#sheet,#tsheet{position:absolute;inset:0;z-index:9;display:none}#sheet.open,#tsheet.open{display:block}#sheet .shx,#tsheet .shx{position:sticky;top:0;z-index:5;height:0;display:flex;justify-content:flex-end;margin-right:-8px}#sheet .shx button,#tsheet .shx button{width:32px;height:32px;border-radius:50%;border:0;background:var(--sf);color:var(--mut);display:grid;place-items:center;margin-top:2px;box-shadow:0 1px 4px rgba(8,32,47,.08)}#sheet .shx+.grab,#tsheet .shx+.grab{margin-bottom:36px}#sheet .pane.drag,#tsheet .pane.drag{animation:none;transition:none}#sheet .pane.snap,#tsheet .pane.snap{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 #sheet .scrim,#tsheet .scrim{position:absolute;inset:0;background:rgba(8,32,47,.45);animation:inf .2s}
 #sheet .pane,#tsheet .pane{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
@@ -1202,7 +1202,7 @@ function liveSheet(k){document.getElementById('tpane').scrollTop=0;const m=match
  <div style="display:grid;grid-template-columns:1fr auto 1fr;margin-top:16px;font-weight:700;font-size:13px"><span>${esc(short(m.a))}</span><span class="tiny mut">This match</span><span style="text-align:right">${esc(short(m.b))}</span></div>
  ${rows.map(([l,k,u,low])=>{const na=parseFloat(x[k]),nb=parseFloat(y[k]),ha=low?na<nb:na>nb,hb=low?nb<na:nb>na;return `<div style="display:grid;grid-template-columns:56px 1fr 56px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px"><b class="n" style="${ha?'':'color:var(--mut);font-weight:600'}">${x[k]}${u||''}</b><span class="small mut" style="text-align:center">${l}</span><b class="n" style="text-align:right;${hb?'':'color:var(--mut);font-weight:600'}">${y[k]}${u||''}</b></div>`}).join('')}<div style="height:10px"></div>`;
  document.getElementById('tsheet').classList.add('open')}
-function h2hSheet(a,b){document.getElementById('tpane').style.maxHeight='80%';if(!S._h2s||S._h2s[0]!==a||S._h2s[1]!==b)document.getElementById('tpane').scrollTop=0;document.getElementById('tpane').innerHTML='<div class="grab"></div>'+h2hHTML(a,b);document.getElementById('tsheet').classList.add('open')}
+function h2hSheet(a,b){document.getElementById('tpane').style.maxHeight='80%';document.getElementById('tpane').scrollTop=0;document.getElementById('tpane').innerHTML='<div class="grab"></div>'+h2hHTML(a,b);document.getElementById('tsheet').classList.add('open')}
 function h2hRe(){const sh=document.getElementById('tsheet').classList.contains('open');if(sh){const tp=document.getElementById('tpane'),st=tp.scrollTop;h2hSheet(...S._h2s);tp.scrollTop=st}else{const st=view.scrollTop;render();view.scrollTop=st}}
 function h2hHTML(a,b,page){if(!S._h2s||S._h2s[0]!==a||S._h2s[1]!==b)S.h2all=false;S._h2s=[a,b];if(!H2ALL&&!H2L)loadH2().then(()=>{if(H2ALL&&S._h2s&&S._h2s[0]===a&&S._h2s[1]===b)h2hRe()});const y5=(S.h2per||5)===5,pa=byName[a],pb=byName[b],men=pa?.tour==='men',A=(y5?RP[a]?.att5:RP[a]?.att)||{},B=(y5?RP[b]?.att5:RP[b]?.att)||{},CA=(y5?RT.ex?.[a]?.c5:RT.ex?.[a]?.c12)||{},CB=(y5?RT.ex?.[b]?.c5:RT.ex?.[b]?.c12)||{},h=h2hRec(a,b);
  const W='background:var(--mbg);color:var(--mint);border-radius:6px;padding:1px 6px';
@@ -2321,7 +2321,19 @@ else{for(const i of [0,1]){const el=view.querySelector(`[data-lp="${m.key}-${i}"
 m._tier=null},3200);
 setInterval(()=>{if(!S.playing)return;S.pos=Math.min(2530,S.pos+1);const pt=document.getElementById('pt'),pr=document.getElementById('prog');if(pt){pt.textContent=fmt(S.pos);pr.style.width=S.pos/2530*100+'%'}const sp=document.getElementById('sprog');if(sp)sp.style.width=S.pos/2530*100+'%';for(const id of ['spt','mpt']){const e=document.getElementById(id);if(e)e.textContent=fmt(S.pos)}},1000);
 {const sp=document.getElementById('splash');let seen=false;try{seen=sessionStorage.getItem('fs-splash')}catch(e){}if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)sp.classList.add('gone');else{try{sessionStorage.setItem('fs-splash','1')}catch(e){}setTimeout(()=>sp.classList.add('gone'),2300)}}
-setInterval(applyMode,60000);applyMode();render();setTimeout(sbInit,400);document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target&&e.target.id;if(id==='acn')acSignIn();else if(id==='gjnc')gJoin();else if(id==='gmkn')gMake();else if(id==='acr')acRename()});
+setInterval(applyMode,60000);applyMode();render();setTimeout(sbInit,400);
+/* sheets: close button, swipe down, Escape */
+(function(){const X=svg('x',16,2.6);[['sheet','close'],['tsheet','tclose']].forEach(([id,act])=>{const sh=document.getElementById(id),pane=sh.querySelector('.pane');
+ const deco=()=>{if(!pane.querySelector(':scope > .shx')){const d=document.createElement('div');d.className='shx';d.innerHTML=`<button class="press" data-x="${act}" aria-label="Close">${X}</button>`;pane.prepend(d)}};
+ new MutationObserver(deco).observe(pane,{childList:true});deco();
+ let wasOpen=false;new MutationObserver(()=>{const o=sh.classList.contains('open');if(o&&!wasOpen){pane.scrollTop=0;pane.style.transform='';pane.classList.remove('snap','drag')}wasOpen=o}).observe(sh,{attributes:true,attributeFilter:['class']});
+ let y0=null,x0=0,dy=0,on=false;
+ pane.addEventListener('touchstart',e=>{if(pane.scrollTop>2)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;on=false},{passive:true});
+ pane.addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0],d=t.clientY-y0,dx=Math.abs(t.clientX-x0);if(!on){if(d>8&&d>dx*1.4&&pane.scrollTop<=0){on=true;pane.classList.add('drag')}else if(dx>12||d<-6){y0=null;return}else return}dy=Math.max(0,d);pane.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+ const end=()=>{if(y0==null)return;y0=null;if(!on)return;on=false;pane.classList.remove('drag');pane.classList.add('snap');if(dy>Math.min(140,pane.offsetHeight*.22)){pane.style.transform=`translateY(${pane.offsetHeight}px)`;setTimeout(()=>{sh.classList.remove('open');pane.classList.remove('snap');pane.style.transform=''},220)}else{pane.style.transform='';setTimeout(()=>pane.classList.remove('snap'),230)}};
+ pane.addEventListener('touchend',end);pane.addEventListener('touchcancel',end)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')['sheet','tsheet'].forEach(i=>document.getElementById(i).classList.remove('open'))})})();
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target&&e.target.id;if(id==='acn')acSignIn();else if(id==='gjnc')gJoin();else if(id==='gmkn')gMake();else if(id==='acr')acRename()});
 }
 </script>
 </body>
