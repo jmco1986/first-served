@@ -1275,7 +1275,7 @@ function prevSlide(i){const side=(w,nm,r)=>`<div class="sps ${r?'r':'l'}"><span 
  <span class="sptop"><span class="splab">${SPOTL.prev}<span class="spev">Daily tips</span></span></span>
  <span class="spmid">${side('jc','JC',0)}<span class="spvs spamp" aria-hidden="true">&amp;</span>${side('hau','Hau',1)}</span>
  <span class="spnug spshim">Full AO27 analysis and tips</span>
- <span class="sppl"><span class="sppb">${svg('star',17,2.4)}</span><span style="min-width:0;flex:1"><b>${TIPS.length} tips today</b><span class="sptips">${TIPS.map((t,j)=>`<span class="${j?'':'on'}">${esc(t.line)}</span>`).join('')}</span></span></span>
+ <span class="sppl"><span class="sppb">${svg('star',17,2.4)}</span><span style="min-width:0;flex:1"><b>${TIPS.length} tips today</b><span class="sptips">${TIPS.map((t,j)=>`<span class="${j?'':'on'}"><i class="n" style="font-style:normal;font-stretch:100%;font-weight:800;margin-right:5px;color:var(--ball)">${j+1}.</i>${esc(t.line)}</span>`).join('')}</span></span></span>
  <span class="spft"><span class="spwatch" data-go="player" role="button" tabindex="0">${svg('playf',12)}Watch the preview</span><span>42 min, 9 chapters</span></span></button>`}
 function spotSlide({m:m0,k},i){if(k==='prev')return prevSlide(i);const m=k==='aus'&&byName[m0.b]?.country==='AUS'?{...m0,a:m0.b,b:m0.a,w:m0.w==null?m0.w:1-m0.w,sets:m0.sets&&m0.sets.map(x=>[x[1],x[0]])}:m0;
  const men=m.tour==='men',pa=winp(m.a,m.b,men),pb=100-pa,lv=m.status==='live',tv=TVCH(m.court).filter(x=>x!=='9Now')[0];
