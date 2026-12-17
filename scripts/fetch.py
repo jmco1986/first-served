@@ -23,9 +23,24 @@ def norm(s):
     return re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
 
 NAMES = json.load(open('data/names.json')) if os.path.exists('data/names.json') else {}
+SUR = {}
+for full in set(NAMES.values()):
+    parts = full.split()
+    for i in range(1, len(parts)):  # every possible surname split, keyed with first initial
+        SUR.setdefault((norm(' '.join(parts[i:])), norm(parts[0])[:1]), set()).add(full)
 def canon(n):
+    if not n: return n
+    n = re.sub(r'\s*\((?:tennis|tennis player|born \d{4})\)\s*$', '', n).strip()
     k = norm(n)
-    return NAMES.get(k, n)
+    if k in NAMES: return NAMES[k]
+    parts = n.split()
+    if len(parts) >= 2:
+        r = norm(' '.join(parts[1:] + parts[:1]))  # family-name-first order (Zhang Zhizhen)
+        if r in NAMES: return NAMES[r]
+        for i in range(1, len(parts)):
+            hit = SUR.get((norm(' '.join(parts[i:])), norm(parts[0])[:1]))
+            if hit and len(hit) == 1: return next(iter(hit))
+    return n
 
 # ---------------- Wikipedia draw ----------------
 def wiki_raw(title):
