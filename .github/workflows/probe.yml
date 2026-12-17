@@ -1,0 +1,18 @@
+name: Stats probe
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/probe.py','.github/workflows/probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/probe.py
+      - run: |
+          git config user.name "First Served bot"; git config user.email "bot@users.noreply.github.com"
+          git add data/probe.txt; git commit -m "Stats probe results" || true
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
