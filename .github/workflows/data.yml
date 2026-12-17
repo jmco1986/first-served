@@ -1,0 +1,44 @@
+name: Tournament data
+
+on:
+  schedule:
+    # Every 20 minutes. The script does nothing until there is AO data to fetch.
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+    inputs:
+      year:
+        description: 'Tournament year (2026 for a test run)'
+        default: '2027'
+  push:
+    paths:
+      - 'scripts/fetch.py'
+      - '.github/workflows/data.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test run on last year's tournament
+        if: github.event_name == 'push'
+        run: python scripts/fetch.py 2026
+      - name: Fetch
+        if: github.event_name != 'push'
+        run: python scripts/fetch.py ${{ github.event.inputs.year || '2027' }}
+      - name: Save if anything changed
+        run: |
+          git config user.name "First Served bot"
+          git config user.email "jmco1986@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || (git commit -m "Data update" && git pull --rebase -q && git push)

@@ -1,0 +1,168 @@
+"""First Served data job: real draws, order of play and results for the Australian Open.
+Runs on GitHub Actions. Sources: Wikipedia (draw order, seeds, results) and ESPN's public
+scoreboard feed (courts, start times, live status, scores). Writes data/live.json."""
+import json, re, sys, time, unicodedata, urllib.request, urllib.parse, datetime as dt, os
+
+YEAR = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get('AO_YEAR') or 2027)
+OUT = os.environ.get('AO_OUT') or ('data/live.json' if YEAR == 2027 else f'data/test-{YEAR}.json')
+UA = {'User-Agent': 'FirstServedBot/1.0 (https://jmco1986.github.io/first-served; personal fan app)'}
+# Day 1 of the main draw (a Sunday) for each year we care about
+DAY1 = {2026: dt.date(2026, 1, 18), 2027: dt.date(2027, 1, 17)}
+MEL = dt.timezone(dt.timedelta(hours=11))  # AEDT all tournament
+
+def get(url, tries=3):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+                return r.read().decode('utf-8')
+        except Exception as e:
+            if i == tries - 1: raise
+            time.sleep(3 * (i + 1))
+
+def norm(s):
+    return re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
+
+NAMES = json.load(open('data/names.json')) if os.path.exists('data/names.json') else {}
+def canon(n):
+    k = norm(n)
+    return NAMES.get(k, n)
+
+# ---------------- Wikipedia draw ----------------
+def wiki_raw(title):
+    q = urllib.parse.urlencode({'action': 'parse', 'page': title, 'prop': 'wikitext', 'format': 'json', 'formatversion': 2, 'redirects': 1})
+    j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
+    if 'error' in j: return None
+    return j['parse']['wikitext']
+
+def strip_team(v):
+    v = v.strip()
+    won = "'''" in v
+    m = re.search(r'\[\[([^\]|]+)(?:\|[^\]]*)?\]\]', v)
+    if m: name = m.group(1).strip()
+    else:
+        t = re.sub(r'\{\{[^}]*\}\}', '', v).replace("'''", '').strip()
+        name = t or None
+    if name and name.lower() in ('bye', ''): name = None
+    cc = re.search(r'\{\{\s*flag(?:icon|athlete)?\s*\|\s*([A-Z]{3})', v)
+    return name, won, cc.group(1) if cc else None
+
+def score_val(v):
+    v = re.sub(r'<sup>(\d+)</sup>', r'(\1)', v).replace("'''", '').strip()
+    m = re.match(r'(\d+)(?:\((\d+)\))?', v)
+    return (int(m.group(1)), int(m.group(2)) if m.group(2) else None) if m else None
+
+def brackets(text):
+    """Yield (template name, params dict) for every bracket template, in page order."""
+    i = 0
+    while True:
+        m = re.search(r'\{\{\s*(\d+TeamBracket[^|\n]*)', text[i:])
+        if not m: return
+        start = i + m.start(); depth = 0; j = start
+        while j < len(text):
+            if text.startswith('{{', j): depth += 1; j += 2; continue
+            if text.startswith('}}', j):
+                depth -= 1; j += 2
+                if depth == 0: break
+                continue
+            j += 1
+        body = text[start + 2:j - 2]
+        # split top-level pipes
+        parts, d, cur = [], 0, ''
+        k = 0
+        while k < len(body):
+            if body.startswith('{{', k) or body.startswith('[[', k): d += 1; cur += body[k:k + 2]; k += 2; continue
+            if body.startswith('}}', k) or body.startswith(']]', k): d -= 1; cur += body[k:k + 2]; k += 2; continue
+            if body[k] == '|' and d == 0: parts.append(cur); cur = ''; k += 1; continue
+            cur += body[k]; k += 1
+        parts.append(cur)
+        P = {}
+        for p in parts[1:]:
+            if '=' in p:
+                a, b = p.split('=', 1); P[a.strip()] = b.strip()
+        yield parts[0].strip(), P
+        i = j
+
+def draw(tour):
+    title = f"{YEAR} Australian Open – {'Men' if tour == 'men' else 'Women'}'s singles"
+    t = wiki_raw(title)
+    if not t: return None, []
+    B = list(brackets(t))
+    finals = [b for b in B if b[0].startswith('8TeamBracket')]
+    sects = [b for b in B if b[0].startswith('16TeamBracket')]
+    if len(sects) != 8: return None, []
+    lines, results = [], []
+    def matches(P, rnd_off, size):
+        """Walk a bracket: per round r, teams come in pairs."""
+        out = []; r = 1; n = size
+        while n >= 2:
+            for k in range(1, n + 1, 2):
+                a = P.get(f'RD{r}-team{k:02d}', ''); b = P.get(f'RD{r}-team{k + 1:02d}', '')
+                na, wa, ca = strip_team(a); nb, wb, cb = strip_team(b)
+                sa = [score_val(P.get(f'RD{r}-score{k:02d}-{s}', '')) for s in range(1, 6)]
+                sb = [score_val(P.get(f'RD{r}-score{k + 1:02d}-{s}', '')) for s in range(1, 6)]
+                sets = [[x[0], y[0]] for x, y in zip(sa, sb) if x and y]
+                w = 0 if wa and not wb else 1 if wb and not wa else None
+                out.append(dict(round=rnd_off + r - 1, a=canon(na) if na else None, b=canon(nb) if nb else None, w=w, sets=sets,
+                                seeds=[P.get(f'RD{r}-seed{k:02d}', '').strip(), P.get(f'RD{r}-seed{k + 1:02d}', '').strip()], cc=[ca, cb]))
+            n //= 2; r += 1
+        return out
+    for name, P in sects:
+        ms = matches(P, 0, 16)
+        for m in ms[:8]:
+            for side in (0, 1):
+                n_ = m['a'] if side == 0 else m['b']
+                lines.append(dict(name=n_, seed=m['seeds'][side], cc=m['cc'][side]))
+        results += ms
+    if finals: results += matches(finals[0][1], 4, 8)
+    return lines, [r for r in results if r['a'] and r['b']]
+
+# ---------------- ESPN order of play ----------------
+def espn_day(tour, d):
+    url = f"https://site.api.espn.com/apis/site/v2/sports/tennis/{'atp' if tour == 'men' else 'wta'}/scoreboard?dates={d:%Y%m%d}"
+    try: j = json.loads(get(url))
+    except Exception as e: print('espn fail', url, e); return []
+    out = []
+    for e in j.get('events', []):
+        if 'Australian Open' not in e.get('name', ''): continue
+        for g in e.get('groupings', []):
+            if g['grouping'].get('displayName') != ("Men's Singles" if tour == 'men' else "Women's Singles"): continue
+            for c in g['competitions']:
+                cs = sorted(c['competitors'], key=lambda x: x.get('order', 0))
+                if len(cs) != 2: continue
+                st = c['status']['type']
+                start = dt.datetime.fromisoformat(c['date'].replace('Z', '+00:00')).astimezone(MEL)
+                sets = [[int(a.get('value', 0)), int(b.get('value', 0))] for a, b in zip(cs[0].get('linescores', []), cs[1].get('linescores', []))]
+                w = 0 if cs[0].get('winner') else 1 if cs[1].get('winner') else None
+                out.append(dict(id=c['id'], tour=tour, a=canon(cs[0]['athlete']['displayName']), b=canon(cs[1]['athlete']['displayName']),
+                                court=(c.get('venue') or {}).get('court', ''), start=start.isoformat(), timeValid=c.get('timeValid', True),
+                                status={'pre': 'next', 'in': 'live', 'post': 'done'}.get(st.get('state'), 'next'), detail=st.get('shortDetail', ''),
+                                round=(c.get('round') or {}).get('displayName', ''), sets=sets, w=w))
+    return out
+
+def main():
+    data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
+    for tour in ('men', 'women'):
+        lines, res = draw(tour)
+        if lines: data['draws'][tour] = lines
+        data['results'] += [dict(tour=tour, **r) for r in res]
+    d1 = DAY1[YEAR]
+    today = dt.datetime.now(MEL).date()
+    last = min(15, max(0, (today - d1).days + 2)) if YEAR == 2027 else 15
+    seen = {}
+    for k in range(0, last + 2):  # ESPN files matches by US date, so sweep a day either side
+        day = d1 + dt.timedelta(days=k - 1)
+        for m in espn_day('men', day) + espn_day('women', day): seen[m['id']] = m
+        time.sleep(0.4)
+    for m in seen.values():
+        k = (dt.date.fromisoformat(m['start'][:10]) - d1).days + 1
+        if 1 <= k <= last: data['days'].setdefault(str(k), []).append(m)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    old = open(OUT).read() if os.path.exists(OUT) else ''
+    body = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+    same = old and json.loads(old) | {'updated': ''} == data | {'updated': ''}
+    if not same:
+        open(OUT, 'w').write(body)
+    print('draws', {t: len(v) for t, v in data['draws'].items()}, 'results', len(data['results']), 'days', {k: len(v) for k, v in data['days'].items()}, 'changed', not same)
+
+if __name__ == '__main__':
+    main()
