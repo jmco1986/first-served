@@ -12,7 +12,7 @@ Two modes:
             "separate audio per participant", or two phones started on a clap).
             Lines are matched in order to each host's speaking turns.
 
-Output: <name>.m4a (the mix) and <name>.json (chapters, lines with times,
+Output: <name>.mp3 (the mix) and <name>.json (chapters, lines with times,
 cards, and a mouth envelope per host at 25 fps). The app needs nothing else.
 """
 import json, re, subprocess, sys, os, argparse
@@ -170,12 +170,12 @@ def main():
     mix = mix / max(1e-6, np.abs(mix).max()) * 0.92
     base = a.out or os.path.splitext(a.script)[0]
     sf.write(base + '.wav', mix, SR)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', base + '.wav', '-c:a', 'aac', '-b:a', '64k', '-ac', '1', base + '.m4a'], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', base + '.wav', '-c:a', 'libmp3lame', '-b:a', '64k', '-ac', '1', base + '.mp3'], check=True)
     os.remove(base + '.wav')
     env = {w: ''.join(str(min(9, int(v * 9.99))) for v in envelope(tracks[w], nf)) for w in tracks}
     for c in chapters:
         c['start'] = lines[c['line']]['start'] if c['line'] < len(lines) else 0
-    ep = {'title': title, 'dur': round(n / SR, 2), 'fps': FPS, 'audio': os.path.basename(base) + '.m4a',
+    ep = {'title': title, 'dur': round(n / SR, 2), 'fps': FPS, 'audio': os.path.basename(base) + '.mp3',
           'chapters': [{'t': c['t'], 'start': c['start']} for c in chapters], 'lines': lines, 'env': env}
     json.dump(ep, open(base + '.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(f"{title}: {len(lines)} lines, {len(chapters)} chapters, {ep['dur']}s")
