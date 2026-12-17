@@ -20,6 +20,7 @@ def get(url, tries=3):
             time.sleep(3 * (i + 1))
 
 def norm(s):
+    s = s.replace('æ', 'ae').replace('Æ', 'Ae').replace('ø', 'o').replace('Ø', 'O').replace('ß', 'ss').replace('đ', 'd').replace('ł', 'l')
     return re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
 
 NAMES = json.load(open('data/names.json')) if os.path.exists('data/names.json') else {}
