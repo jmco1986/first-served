@@ -91,19 +91,21 @@ def draw(tour):
     sects = [b for b in B if b[0].startswith('16TeamBracket')]
     if len(sects) != 8: return None, []
     lines, results = [], []
+    def g(P, pre, k, suf=''):
+        return P.get(f'{pre}{k:02d}{suf}', P.get(f'{pre}{k}{suf}', ''))
     def matches(P, rnd_off, size):
         """Walk a bracket: per round r, teams come in pairs."""
         out = []; r = 1; n = size
         while n >= 2:
             for k in range(1, n + 1, 2):
-                a = P.get(f'RD{r}-team{k:02d}', ''); b = P.get(f'RD{r}-team{k + 1:02d}', '')
+                a = g(P, f'RD{r}-team', k); b = g(P, f'RD{r}-team', k + 1)
                 na, wa, ca = strip_team(a); nb, wb, cb = strip_team(b)
-                sa = [score_val(P.get(f'RD{r}-score{k:02d}-{s}', '')) for s in range(1, 6)]
-                sb = [score_val(P.get(f'RD{r}-score{k + 1:02d}-{s}', '')) for s in range(1, 6)]
+                sa = [score_val(g(P, f'RD{r}-score', k, f'-{s}')) for s in range(1, 6)]
+                sb = [score_val(g(P, f'RD{r}-score', k + 1, f'-{s}')) for s in range(1, 6)]
                 sets = [[x[0], y[0]] for x, y in zip(sa, sb) if x and y]
                 w = 0 if wa and not wb else 1 if wb and not wa else None
                 out.append(dict(round=rnd_off + r - 1, a=canon(na) if na else None, b=canon(nb) if nb else None, w=w, sets=sets,
-                                seeds=[P.get(f'RD{r}-seed{k:02d}', '').strip(), P.get(f'RD{r}-seed{k + 1:02d}', '').strip()], cc=[ca, cb]))
+                                seeds=[g(P, f'RD{r}-seed', k).strip(), g(P, f'RD{r}-seed', k + 1).strip()], cc=[ca, cb]))
             n //= 2; r += 1
         return out
     for name, P in sects:
@@ -114,6 +116,7 @@ def draw(tour):
                 lines.append(dict(name=n_, seed=m['seeds'][side], cc=m['cc'][side]))
         results += ms
     if finals: results += matches(finals[0][1], 4, 8)
+    print(tour, 'templates', [b[0] for b in B], 'finals keys', list(finals[0][1])[:6] if finals else None)
     return lines, [r for r in results if r['a'] and r['b']]
 
 # ---------------- ESPN order of play ----------------
