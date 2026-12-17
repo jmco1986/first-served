@@ -1,0 +1,44 @@
+### https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20260131
+honest | 200 | application/json;charset=UTF-8 | 2498827 bytes | stat words: ['ace']
+{"leagues":[{"id":"900","uid":"s:850~l:900","name":"WTA","abbreviation":"WTA","midsizeName":"WTA","slug":"wta","season":{"year":2026,"startDate":"2026-01-01T08:00Z","endDate":"2027-01-01T07:59Z","disp
+
+ESPN event 154-2026; competitor keys: ['id', 'uid', 'type', 'order', 'homeAway', 'winner', 'curatedRank', 'linescores', 'athlete', 'statistics']
+{"id": "168468", "uid": "s:850~l:900~e:154-2026~c:168468", "date": "2026-01-31T08:40Z", "startDate": "2026-01-31T08:40Z", "timeValid": true, "recent": false, "status": {"period": 3, "type": {"id": "3", "name": "STATUS_FINAL", "state": "post", "completed": true, "description": "Final", "detail": "Final", "shortDetail": "Final"}}, "venue": {"fullName": "Melbourne, Australia", "court": "Rod Laver Arena"}, "format": {"regulation": {"periods": 3}}, "notes": [{"text": "(5) Elena Rybakina (KAZ) bt (1) Aryna Sabalenka (BLR) 6-4 4-6 6-4", "type": "event"}], "geoBroadcasts": [{"type": {"id": "1", "shortName": "TV"}, "market": {"id": "1", "type": "National"}, "media": {"shortName": "ESPN", "logo": "https://a.espncdn.com/guid/335fd2d2-97b9-336b-81ee-573eb6bdcffc/logos/default.png"}, "lang": "en", "region": "us"}, {"type": {"id": "1", "shortName": "TV"}, "market": {"id": "1", "type": "National"}, "media": {"shortName": "ESPN Deportes", "logo": "https://a.espncdn.com/guid/58f5b8d0-704b-35dc-b6a6-b32e0e123050/logos/default.png", "darkLogo": "https://a.espncdn.com/guid/58f5b8d0-704b-35dc-b6a6-b32e0e123050/logos/default-dark.png"}, "lang": "es", "region": "us"}], "broadcasts": [{"market": "national
+
+### https://site.api.espn.com/apis/site/v2/sports/tennis/wta/summary?event=154-2026
+honest 400 / browser 400 | 400 |  | 27 bytes | stat words: []
+HTTP Error 400: Bad Request
+
+### https://site.api.espn.com/apis/site/v2/sports/tennis/wta/summary?event=168468
+honest 400 / browser 400 | 400 |  | 27 bytes | stat words: []
+HTTP Error 400: Bad Request
+
+### https://sports.core.api.espn.com/v2/sports/tennis/leagues/wta/events/154-2026/competitions/168468/competitors
+honest | 200 | application/json;charset=utf-8 | 1135 bytes | stat words: []
+{"count":2,"pageIndex":1,"pageSize":25,"pageCount":1,"items":[{"$ref":"http://sports.core.api.espn.com/v2/sports/tennis/leagues/wta/events/154-2026/competitions/168468/competitors/3038?lang=en&region=us","id":"3038","uid":"s:850~l:900~a:3038","type":"athlete","order":1,"name":"Aryna Sabalenka","winner":false,"athlete":{"$ref":"http://sports.core.api.espn.com/v2/sports/tennis/athletes/3038?lang=en&region=us"},"linescores":{"$ref":"http://sports.core.api.espn.com/v2/sports/tennis/leagues/wta/events/154-2026/competitions/168468/competitors/3038/linescores?lang=en&region=us"},"tournamentSeed":1},{"$ref":"http://sports.core.api.espn.com/v2/sports/tennis/leagues/wta/events/154-2026/competitions/168468/competitors/3126?lang=en&region=us","id":"3126","uid":"s:850~l:900~a:3126","type":"athlete","or
+
+ESPN parse fail too many values to unpack (expected 2, got 3)
+
+### https://prod-scores-api.ausopen.com/year/2026/period/MD/day/15/results
+honest | 200 | application/json | 15580 bytes | stat words: ['ace']
+{"tournament":{"uuid":"91273a3b-4c8a-4199-9479-c110d40afbf1","name":"AusOpen 2027","period":"Pre-tournament","periodCode":"PT","tournamentInProgress":false},"year":{"uuid":"c6034f91-4abc-4684-8419-563be06b6127","name":"2026","year":"2026"},"matches":[{"date":"2026-02-01","start_date":"01-02-2026","actual_start_time":"12:13","match_centre_link":"https://ausopen.com/match/2026-ekaterina-tupitsyna-vs-ksenia-efremova-gs601","uuid":"259539","match_id":"GS601","team_substituted_footnote":"","team_substituted":false,"id":"259539","order":1,"promoted":true,"promoted_weight":2,"match_status":{"name":"Complete","abbr":"CMP","color":"","code":"C"},"match_state":"Complete","round_id":"4a5ad6a6-9b47-4ff0-b560-e2950a8eff57","duration":"1:34","teams":[{"team_id":"260715","score":[{"set":1,"game":"3","win
+
+### https://prod-scores-api.ausopen.com/match-centre/MS701
+honest | 200 | application/json | 116929 bytes | stat words: ['ace', 'aces']
+{"date":"2026-02-01","start_date":"01-02-2026","actual_start_time":"19:45","match_centre_link":"https://ausopen.com/match/2026-carlos-alcaraz-vs-novak-djokovic-ms701","uuid":"258364","match_id":"MS701","team_substituted_footnote":"","team_substituted":false,"id":"258364","order":1,"promoted":true,"promoted_weight":1,"match_status":{"name":"Complete","abbr":"CMP","color":"","code":"C"},"match_state":"Complete","round_id":"4a5ad6a6-9b47-4ff0-b560-e2950a8eff57","duration":"3:02","teams":[{"team_id":"259205","score":[{"set":1,"game":"2","winner":false},{"set":2,"game":"6","winner":true},{"set":3,"game":"6","winner":true},{"set":4,"game":"7","winner":true}],"status":"Winner","uuid":"259205","seed":"1","entry_status":null,"players":[{"uuid":"98a663b5-2b04-4109-a838-6f691480de32","nid":"73021","p
+
+### https://prod-scores-api.ausopen.com/match-centre/WS701
+honest | 200 | application/json | 97338 bytes | stat words: ['ace', 'aces']
+{"date":"2026-01-31","start_date":"31-01-2026","actual_start_time":"19:44","match_centre_link":"https://ausopen.com/match/2026-aryna-sabalenka-vs-elena-rybakina-ws701","uuid":"258237","match_id":"WS701","team_substituted_footnote":"","team_substituted":false,"id":"258237","order":1,"promoted":true,"promoted_weight":1,"match_status":{"name":"Complete","abbr":"CMP","color":"","code":"C"},"match_state":"Complete","round_id":"4a5ad6a6-9b47-4ff0-b560-e2950a8eff57","duration":"2:18","teams":[{"team_id":"259230","score":[{"set":1,"game":"4","winner":false},{"set":2,"game":"6","winner":true},{"set":3,"game":"4","winner":false}],"uuid":"259230","seed":"1","entry_status":null,"players":[{"uuid":"39a4ab8b-5ed7-4162-9a00-2b2c65cb63b8","nid":"6212","player_id":"WTA320760","tour_id":"WTA320760","first_n
+
+### https://www.atptour.com/-/Hawkeye/MatchStats/Complete/2026/580/MS001
+honest 403 / browser 403 | 403 |  | 25 bytes | stat words: []
+HTTP Error 403: Forbidden
+
+### https://api.wtatennis.com/tennis/tournaments/901/2026/matches?states=C
+honest | 200 | application/json | 356195 bytes | stat words: ['ace']
+{"lastUpdated":"null","matches":[{"CourtID":1576,"DateSeq":1,"DrawLevelType":"Q","DrawMatchType":"S","EntryTypeA":"","EntryTypeB":"","EventID":"901","EventYear":2026,"GrandSlam":true,"LastUpdated":null,"MatchID":"RS67662422","MatchState":"F","MatchTimeStamp":"2026-01-11T23:00:00+00:00","MatchTimeTotal":null,"NumSets":2,"PlayerCountryA":"CZE","PlayerCountryA2":"","PlayerCountryB":"FRA","PlayerCountryB2":"","PlayerIDA":"721779","PlayerIDA2":"","PlayerIDB":"329090","PlayerIDB2":"","PlayerNameFirstA":"Nikola","PlayerNameFirstA2":"","PlayerNameFirstB":"Selena","PlayerNameFirstB2":"","PlayerNameLastA":"Bartunkova","PlayerNameLastA2":"","PlayerNameLastB":"Janicijevic","PlayerNameLastB2":"","PointA":"","PointB":"","ResultString":"B. Nikola d J. Selena 6-3,6-3","RoundID":"","ScoreSet1A":"6","ScoreS
+
+### https://api.sofascore.com/api/v1/sport/tennis/scheduled-events/2026-01-31
+honest 403 / browser 403 | 403 |  | 25 bytes | stat words: []
+HTTP Error 403: Forbidden
