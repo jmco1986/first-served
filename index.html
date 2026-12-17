@@ -1266,7 +1266,32 @@ function spotPicks(s){if(!s)return [];const all=s.courts.flatMap(c=>c.m),up=all.
  const gap=m=>Math.abs(winp(m.a,m.b,m.tour==='men')-50),free=()=>up.filter(m=>!used.has(m.key));
  const close=free().filter(m=>rk(m.a)<=40&&rk(m.b)<=40&&gap(m)<=12).sort((x,y)=>gap(x)-gap(y)).slice(0,2);
  if(close.length)close.forEach(m=>take(m,'close'));else take(free().filter(m=>sd(m.a)||sd(m.b)).sort((x,y)=>gap(x)-gap(y))[0],'upset');
+ const usedL=new Set();out.forEach(x=>{x.lab=spotLabel(x.m,x.k,usedL);usedL.add(x.lab)});
  return [{m:{key:'prev',status:'ep'},k:'prev'},...out]}
+const DEMO={ESP:'Spanish',ITA:'Italian',USA:'American',FRA:'French',GER:'German',RUS:'Russian',CZE:'Czech',ARG:'Argentine',CAN:'Canadian',GBR:'British',SRB:'Serbian',POL:'Polish',CHN:'Chinese',JPN:'Japanese',KAZ:'Kazakh',UKR:'Ukrainian',NED:'Dutch',BEL:'Belgian',NOR:'Norwegian',CRO:'Croatian',GRE:'Greek',CHI:'Chilean',BRA:'Brazilian',SUI:'Swiss',AUT:'Austrian',ROU:'Romanian',DEN:'Danish',HUN:'Hungarian',POR:'Portuguese',COL:'Colombian',SVK:'Slovak',BLR:'Belarusian',NEU:'Neutral'};
+// Rule library: every tag is derived from data, first unused match wins, falls back to the pick's own kind
+function spotLabel(m,k,used){const a=m.a,b=m.b,pa=byName[a],pb=byName[b],men=m.tour==='men',sd=n=>SEEDS[m.tour]?.[n],rk=n=>byName[n]?.entry_rank||999,wp=winp(a,b,men),gap=Math.abs(wp-50),fav=wp>=50?a:b,dog=fav===a?b:a,h=h2hRec(a,b),tot=h?h.aw+h.bw:0,ao=n=>RT.ex?.[n]?.ao?.yrs||null,et=n=>byName[n]?.entry_type||'',rd=ROUNDN[m.round]||'';
+ const T=[];const add=(l,ok)=>{if(ok)T.push(l)};
+ if(k==='aus'){add('Aussie derby',pa?.country==='AUS'&&pb?.country==='AUS');add('Aussie underdog',(byName[dog]?.country==='AUS')&&gap>=15);add('Aussie favourite',(byName[fav]?.country==='AUS')&&gap>=15);add('Home crowd special',m.court===0||m.court===2);T.push('Aussie in action')}
+ add('Final',/final/i.test(rd)&&!/semi|quarter/i.test(rd));add('Semi-final',/semi/i.test(rd));
+ add('Former champion',[a,b].some(n=>Object.values(ao(n)||{}).includes('W')));
+ add('Past finalist',[a,b].some(n=>Object.values(ao(n)||{}).includes('F')));
+ add('Seed showdown',!!(sd(a)&&sd(b)));
+ add(`All-${DEMO[pa?.country]||CN[pa?.country]||''} clash`,pa&&pb&&pa.country===pb.country&&pa.country!=='AUS'&&pa.country!=='NEU');
+ add('Revenge on the cards',h&&h.last&&h.last.y>=2025&&h.last.w===fav);
+ add('Rematch',h&&h.last&&h.last.y>=2025);
+ add('Rivalry renewed',tot>=4);
+ add('Upset watch',(sd(fav)||rk(fav)<=20)&&!sd(dog)&&gap>=8&&gap<=25);
+ add('Closest call',gap<=6);
+ add('Could go either way',gap<=12);
+ add('Qualifier on a run',[a,b].some(n=>et(n)==='qualifier'));
+ add('Wildcard on court',[a,b].some(n=>et(n)==='wildcard'));
+ add('AO debut',[a,b].some(n=>RT.ex?.[n]&&!ao(n)&&rk(n)<=150));
+ add('First ever meeting',!h&&rk(a)<=50&&rk(b)<=50);
+ add('Night headliner',m.night&&m.court===0);
+ add('Big favourite',gap>=35);
+ if(k==='feat')T.push('Feature');if(k==='close')T.push('Closest call');if(k==='upset')T.push('Upset watch');
+ return T.find(l=>!used.has(l))||T[0]||SPOTL[k]}
 const spotNug=(a,b,m)=>{if(m.status==='live')return '';const r=h2hRec(a,b);if(!r)return 'First ever meeting';if(r.aw===r.bw)return `All square h2h ${r.aw}–${r.bw}`;const ld=r.aw>r.bw?a:b;return `${esc(sur(ld))} leads h2h ${Math.max(r.aw,r.bw)}–${Math.min(r.aw,r.bw)}`};
 const PFACE=w=>PORT.has(w)?`<span class="av hasp" style="width:88px;height:88px;border-radius:28px"><img class="pf in" src="p/${w}.webp" alt="" loading="eager" decoding="sync"></span>`:`<span class="av hasp" style="width:88px;height:88px;border-radius:28px;overflow:hidden">${face(w,88,'border-radius:0')}</span>`;
 function prevSlide(i){const side=(w,nm,r)=>`<div class="sps ${r?'r':'l'}"><span class="spf">${PFACE(w)}</span><span class="spn"><span class="spfn">&nbsp;</span><b>${nm}</b></span></div>`;
@@ -1277,7 +1302,7 @@ function prevSlide(i){const side=(w,nm,r)=>`<div class="sps ${r?'r':'l'}"><span 
  <span class="spnug spshim">Full AO27 analysis and tips</span>
  <span class="sppl"><span class="sppb">${svg('star',17,2.4)}</span><span style="min-width:0;flex:1"><b>${TIPS.length} tips today</b><span class="sptips">${TIPS.map((t,j)=>`<span class="${j?'':'on'}"><i class="n" style="font-style:normal;font-stretch:100%;font-weight:800;margin-right:5px;color:var(--ball)">${j+1}.</i>${esc(t.line)}</span>`).join('')}</span></span></span>
  <span class="spft"><span class="spwatch" data-go="player" role="button" tabindex="0">${svg('playf',12)}Watch the preview</span><span>42 min, 9 chapters</span></span></button>`}
-function spotSlide({m:m0,k},i){if(k==='prev')return prevSlide(i);const m=k==='aus'&&byName[m0.b]?.country==='AUS'?{...m0,a:m0.b,b:m0.a,w:m0.w==null?m0.w:1-m0.w,sets:m0.sets&&m0.sets.map(x=>[x[1],x[0]])}:m0;
+function spotSlide({m:m0,k,lab},i){if(k==='prev')return prevSlide(i);const m=k==='aus'&&byName[m0.b]?.country==='AUS'?{...m0,a:m0.b,b:m0.a,w:m0.w==null?m0.w:1-m0.w,sets:m0.sets&&m0.sets.map(x=>[x[1],x[0]])}:m0;
  const men=m.tour==='men',pa=winp(m.a,m.b,men),pb=100-pa,lv=m.status==='live',tv=TVCH(m.court).filter(x=>x!=='9Now')[0];
  const sd=n=>{const v=SEEDS[m.tour][n];return v?`<span class="spsd" aria-label="Seed ${v}">${v}</span>`:''};
  const side=(n,r)=>`<div class="sps ${r?'r':'l'}"><span class="spf">${av(n,88,28).replace('loading="lazy" decoding="async"','loading="eager" decoding="sync" fetchpriority="high"').replace('class="pf"','class="pf in"')}${sd(n)}</span><span class="spn"><span class="spfn">${esc(n.split(' ')[0])}</span><b>${esc(sur(n))}</b></span></div>`;
@@ -1286,11 +1311,11 @@ function spotSlide({m:m0,k},i){if(k==='prev')return prevSlide(i);const m=k==='au
   :`<span class="spbar" aria-label="FS Model: ${esc(sur(m.a))} ${pa}%, ${esc(sur(m.b))} ${pb}%"><span class="spp ${pa>=pb?'f':''}">${pa}%</span><span class="sptr"><i class="spa" style="--w:${pa}%"></i><i class="spb" style="--w:${pb}%"></i></span><span class="spp ${pb>pa?'f':''}">${pb}%</span></span>`;
  return `<button class="spc ${k==='aus'?'spau':''} ${i?'':'on'}" data-k="${m0.key}" data-hq2="${esc(m.a)}|${esc(m.b)}" aria-label="${SPOTL[k]}, ${men?'Mens':'Womens'}: ${esc(m.a)} vs ${esc(m.b)}, ${COURTN[m.court]}${lv?', live now':', '+esc(m.est.replace('~',''))}, on ${tv}">
  <svg class="spbg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="40" y="-20" width="280" height="320" rx="2"/><path d="M180-20v320M40 130h280M95-20v320M265-20v320"/></g><circle class="spball" cx="330" cy="262" r="64" fill="currentColor"/></svg>
- <span class="sptop"><span class="splab">${SPOTL[k]}<span class="spev">${men?'Mens':'Womens'} ${ROUNDN[m.round]}</span></span></span>
+ <span class="sptop"><span class="splab">${lab||SPOTL[k]}<span class="spev">${men?'Mens':'Womens'} ${ROUNDN[m.round]}</span></span></span>
  <span class="spmid">${side(m.a,0)}<span class="spvs">vs</span>${side(m.b,1)}</span>
  ${nug?`<span class="spnug">${nug}</span>`:''}${mid}
  <span class="spft"><span>${lv?'<span class="splv"><i></i>Live</span> ':''}${COURTN[m.court]}${lv?'':', '+esc(m.est.replace('~',''))}</span><span class="sptv">${svg('tv',13,2.2)}${tv}</span></span></button>`}
-function spotBlock(s){const L=spotPicks(s);if(!L.length)return '';const st=window._spS,ci=st&&st.n===L.length?st.i:0;return `<section class="spot" data-sig="${L.map(x=>x.k+x.m.key+x.m.status).join(',')}" aria-roledescription="carousel" aria-label="Spotlight matches"><div class="sprow" id="sprow">${L.map((x,i)=>spotSlide(x,1).replace('class="spc',i===ci?'class="on'+(st?' seen':'')+' spc':'class="spc')).join('')}${L.length>1?spotSlide(L[0],1).replace('class="spc','aria-hidden="true" tabindex="-1" class="spc spclone'):''}</div><div class="spdots" role="tablist">${L.map((x,i)=>`<button role="tab" aria-label="${SPOTL[x.k]}" aria-selected="${i===ci}" class="spd ${i===ci?'on':''}" data-spd="${i}"><i></i></button>`).join('')}</div></section>`}
+function spotBlock(s){const L=spotPicks(s);if(!L.length)return '';const st=window._spS,ci=st&&st.n===L.length?st.i:0;return `<section class="spot" data-sig="${L.map(x=>x.k+x.m.key+x.m.status).join(',')}" aria-roledescription="carousel" aria-label="Spotlight matches"><div class="sprow" id="sprow">${L.map((x,i)=>spotSlide(x,1).replace('class="spc',i===ci?'class="on'+(st?' seen':'')+' spc':'class="spc')).join('')}${L.length>1?spotSlide(L[0],1).replace('class="spc','aria-hidden="true" tabindex="-1" class="spc spclone'):''}</div><div class="spdots" role="tablist">${L.map((x,i)=>`<button role="tab" aria-label="${x.lab||SPOTL[x.k]}" aria-selected="${i===ci}" class="spd ${i===ci?'on':''}" data-spd="${i}"><i></i></button>`).join('')}</div></section>`}
 if(!window._tipT)window._tipT=setInterval(()=>{if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.sptips').forEach(w=>{const L=[...w.children];if(L.length<2)return;const i=L.findIndex(x=>x.classList.contains('on'));L.forEach(x=>x.classList.remove('out'));L[i].classList.remove('on');L[i].classList.add('out');L[(i+1)%L.length].classList.add('on')})},2800);
 function xpOpen(card){const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,go=()=>{push('player');setTimeout(()=>{const b=view.querySelector('[data-x="pp"]');if(b&&b.getAttribute('aria-label')==='Play')b.click()},60)};
  if(RM||!card||!card.animate){go();return}
