@@ -24,6 +24,7 @@ def norm(s):
 
 NAMES = json.load(open('data/names.json')) if os.path.exists('data/names.json') else {}
 SUR = {}
+UNK = {}
 for full in set(NAMES.values()):
     parts = full.split()
     for i in range(1, len(parts)):  # every possible surname split, keyed with first initial
@@ -40,7 +41,7 @@ def canon(n):
         for i in range(1, len(parts)):
             hit = SUR.get((norm(' '.join(parts[i:])), norm(parts[0])[:1]))
             if hit and len(hit) == 1: return next(iter(hit))
-    return n
+    return UNK.setdefault(k, n)  # same spelling for a name both sources share, accents or not
 
 # ---------------- Wikipedia draw ----------------
 def wiki_raw(title):
