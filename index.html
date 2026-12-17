@@ -174,7 +174,14 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-decoration
 a.pl{padding-top:7px;padding-bottom:7px;margin-top:-7px;margin-bottom:-7px}
 button.chip,a.chip,[data-q].chip{position:relative}button.chip::before,a.chip::before{content:"";position:absolute;inset:-7px -5px}
 .fi{width:18px;height:13px;border-radius:3px;object-fit:cover;vertical-align:-1px;margin-right:6px;box-shadow:0 0 0 1px var(--line)}
-.fi{flex:none}.dqbar{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 16px 10px;background:var(--bg);margin-top:4px}
+.fi{flex:none}.h2stk{position:sticky;top:-10px;z-index:4;height:0;overflow:visible;margin:0 -20px;pointer-events:none}
+.h2stk::before{content:"";position:absolute;left:0;right:0;top:0;height:48px;background:var(--bg);box-shadow:0 1px 0 var(--line);opacity:0;transition:opacity .2s}
+.h2stk>*{position:relative;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s}
+.h2stk{display:flex;align-items:flex-start;gap:8px;padding:0 64px 0 20px}
+.h2stk b{font-size:15px;line-height:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.h2stk span{line-height:48px;font-size:12px;color:var(--mut);font-weight:700;flex:none}
+.h2stk b:last-child{flex:1;text-align:right}.h2stk b:first-child{flex:1}
+.h2stk.on::before,.h2stk.on>*{opacity:1;transform:none}
+.dqbar{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 16px 10px;background:var(--bg);margin-top:4px}
 .dqc{border:0;border-radius:999px;min-height:38px;font-weight:700;font-size:13px;background:var(--sf);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,color .2s}.dqc.on{background:var(--deep);color:#fff;box-shadow:none}
 [data-mode=night] .dqc.on{background:var(--pri);color:#08202F}
 .dqsec{scroll-margin-top:64px}.dqsec+.dqsec{margin-top:22px}.dqh{display:flex;align-items:baseline;gap:8px;padding:6px 20px 10px}.dqh b{font-size:16px}
@@ -1315,8 +1322,9 @@ function liveSheet(k){document.getElementById('tpane').scrollTop=0;const m=match
  <div style="display:grid;grid-template-columns:1fr auto 1fr;margin-top:16px;font-weight:700;font-size:13px"><span>${esc(short(m.a))}</span><span class="tiny mut">This match</span><span style="text-align:right">${esc(short(m.b))}</span></div>
  ${rows.map(([l,k,u,low])=>{const na=parseFloat(x[k]),nb=parseFloat(y[k]),ha=low?na<nb:na>nb,hb=low?nb<na:nb>na;return `<div style="display:grid;grid-template-columns:52px 1fr 56px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px"><b class="n" style="${ha?'':'color:var(--mut);font-weight:600'}">${x[k]}${u||''}</b><span class="small mut" style="text-align:center">${l}</span><b class="n" style="text-align:right;${hb?'':'color:var(--mut);font-weight:600'}">${y[k]}${u||''}</b></div>`}).join('')}<div style="height:10px"></div>`;
  document.getElementById('tsheet').classList.add('open')}
-function h2hSheet(a,b){document.getElementById('tpane').style.maxHeight='80%';document.getElementById('tpane').scrollTop=0;document.getElementById('tpane').innerHTML='<div class="grab"></div>'+h2hHTML(a,b);document.getElementById('tsheet').classList.add('open')}
-function h2hRe(){const sh=document.getElementById('tsheet').classList.contains('open');if(sh){const tp=document.getElementById('tpane'),st=tp.scrollTop;h2hSheet(...S._h2s);tp.scrollTop=st}else{const st=view.scrollTop;render();view.scrollTop=st}}
+function h2hSheet(a,b){document.getElementById('tpane').style.maxHeight='80%';document.getElementById('tpane').scrollTop=0;document.getElementById('tpane').innerHTML='<div class="grab"></div>'+`<div class="h2stk" aria-hidden="true"><b style="color:var(--pri)">${esc(sur(a))}</b><span>vs</span><b style="color:#E8954A">${esc(sur(b))}</b></div>`+h2hHTML(a,b);document.getElementById('tsheet').classList.add('open');h2stkOn()}
+function h2stkOn(){const tp=document.getElementById('tpane');if(!tp._h2s){tp._h2s=1;tp.addEventListener('scroll',()=>{const k=tp.querySelector('.h2stk');if(k)k.classList.toggle('on',tp.scrollTop>120)},{passive:true})}const k=tp.querySelector('.h2stk');if(k)k.classList.toggle('on',tp.scrollTop>120)}
+function h2hRe(){const sh=document.getElementById('tsheet').classList.contains('open');if(sh){const tp=document.getElementById('tpane'),st=tp.scrollTop;h2hSheet(...S._h2s);tp.scrollTop=st;h2stkOn()}else{const st=view.scrollTop;render();view.scrollTop=st}}
 function h2hHTML(a,b,page){if(!S._h2s||S._h2s[0]!==a||S._h2s[1]!==b)S.h2all=false;S._h2s=[a,b];if(!H2ALL&&!H2L)loadH2().then(()=>{if(H2ALL&&S._h2s&&S._h2s[0]===a&&S._h2s[1]===b)h2hRe()});const per=S.h2per||'c',y5=per===5,pa=byName[a],pb=byName[b],men=pa?.tour==='men',ak=per==='c'?'attc':y5?'att5':'att',ck=per==='c'?'cc':y5?'c5':'c12',A=RP[a]?.[ak]||{},B=RP[b]?.[ak]||{},CA=RT.ex?.[a]?.[ck]||{},CB=RT.ex?.[b]?.[ck]||{},h=h2hRec(a,b);
  const W='background:var(--mbg);color:var(--mint);border-radius:6px;padding:1px 6px';
  const row=(l,x,y,u='%',low=false)=>{if(x==null||y==null)return '';const ax=low?x<y:x>y,by=low?y<x:y>x;return `<div style="display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)"><span><b class="n small" style="${ax?W:'padding:1px 6px'}">${x}${u}</b></span><span class="tiny mut" style="text-align:center">${l}</span><span style="text-align:right"><b class="n small" style="${by?W:'padding:1px 6px'}">${y}${u}</b></span></div>`};
