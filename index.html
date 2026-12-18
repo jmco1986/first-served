@@ -1487,7 +1487,7 @@ function prevSlide(i){const side=(w,nm,r)=>`<div class="sps ${r?'r':'l'}"><span 
  <span class="sptop"><span class="splab">${SPOTL.prev}<span class="spev">Daily tips</span></span></span>
  <span class="spmid">${side('jc','JC',0)}<span class="spvs spamp" aria-hidden="true">&amp;</span>${side('hau','Hau',1)}</span>
  <span class="sppl spt3" aria-label="Today's tips"><span class="spt3l">${TIPS.slice(0,3).map((t,j)=>`<span><i class="n">${j+1}</i>${esc(t.line)}</span>`).join('')}</span></span>
- <span class="spft"><span class="spwatch" data-go="player" role="button" tabindex="0">${svg('playf',12)}Watch the preview</span>${tipAlB()}</span></button>`}
+ <span class="spft"><span class="spwatch" data-go="player" role="button" tabindex="0">${svg('playf',12)}Watch now</span>${tipAlB()}</span></button>`}
 function spotSlide({m:m0,k,lab},i){if(k==='prev')return prevSlide(i);if(k==='db')return dbSlide(i);const m=k==='aus'&&byName[m0.b]?.country==='AUS'?{...m0,a:m0.b,b:m0.a,w:m0.w==null?m0.w:1-m0.w,sets:m0.sets&&m0.sets.map(x=>[x[1],x[0]])}:m0;
  const men=m.tour==='men',pa=winp(m.a,m.b,men),pb=100-pa,lv=m.status==='live',tv=TVCH(m.court).filter(x=>x!=='9Now')[0];
  const sd=n=>{const v=SEEDS[m.tour][n];return v?`<span class="spsd" aria-label="Seed ${v}">${v}</span>`:''};
