@@ -1589,7 +1589,6 @@ return `${searchBar()}${quickRow()}${spotBlock(s)}
 ${tickerBlock(s)}
 ${nerdCard()}${night.length?`<div class="sec"><h2 class="h2">Tonight</h2><span class="tiny mut">Night session from 7pm</span></div>
 <div class="card" style="padding:0 16px">${night.map((m,i)=>{m._tag=fsNote(m,i===0?'value':i===1?'upset':'');return `<div style="${i?'border-top:1px solid var(--line)':''}">${mhd(m)}${sb(m,{bare:1})}</div>`}).join('')}</div>`:''}${pollBlock()}
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0"><a class="card press" style="margin:0;padding:14px" data-go="myday"><span class="chip acc">My Day</span><div style="font-weight:700;margin-top:8px">${S.saved.length} matches planned</div><div class="tiny mut">Tickets and walk times</div></a><a class="card press" style="margin:0;padding:14px" data-go="story"><span class="chip">Storyline</span><div style="font-weight:700;margin-top:8px;line-height:1.25">Sabalenka and the final hoodoo</div></a></div>
 <div class="note">${LIVEON?liveNote():"Mock tournament built from the real entry lists. Scores tick every few seconds."}</div><div class="pad"></div>`}
 function homeDrawn(){const d1=getSched(1);const days=Math.min(3,Math.max(0,Math.ceil((new Date('2027-01-17T11:00:00+11:00')-new Date())/864e5)));const champ=S.br.men[6]?.[0],champW=S.br.women[6]?.[0];
 return `${searchBar()}${quickRow()}
