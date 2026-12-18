@@ -159,6 +159,59 @@ def espn_day(tour, d):
                                 round=(c.get('round') or {}).get('displayName', ''), sets=sets, w=w))
     return out
 
+
+# ---------------- AO match-centre stats (aces, double faults, breaks, retirements) ----------------
+AO = 'https://prod-scores-api.ausopen.com'
+def ao(path):
+    return json.loads(get(AO + path))
+
+def ao_side(st, name):
+    for x in st:
+        if x.get('name') == name: return x
+    return None
+
+def ao_stats(last, prev, cap=320):
+    """Per-match player stats for Deuce Bags, keyed 'tour|player a|player b' (names sorted).
+    Finished matches are kept from the last run, so only live and new ones are fetched."""
+    out = dict(prev or {})
+    fetched = 0
+    for k in range(1, last + 1):
+        for kind in ('results', 'schedule'):
+            try: d = ao(f'/year/{YEAR}/period/MD/day/{k}/{kind}')
+            except Exception as e: print('ao day fail', k, kind, e); continue
+            names = {p['uuid']: canon(p.get('full_name') or '') for p in d.get('players', [])}
+            teams = {t['uuid']: [names.get(u) for u in t.get('players', [])] for t in d.get('teams', [])}
+            for m in d.get('matches', []):
+                mid = m.get('match_id') or ''
+                if mid[:2] not in ('MS', 'WS'): continue
+                T = m.get('teams') or []
+                if len(T) != 2 or not any(t.get('score') for t in T): continue
+                who = [(teams.get(t.get('team_id')) or [None])[0] for t in T]
+                if not all(who): continue
+                tour = 'men' if mid[:2] == 'MS' else 'women'
+                key = tour + '|' + '|'.join(sorted(who))
+                if out.get(key, {}).get('done') or fetched >= cap: continue
+                try: c = ao(f'/match-centre/{mid}'); fetched += 1; time.sleep(0.25)
+                except Exception as e: print('ao match fail', mid, e); continue
+                ks = ((c.get('stats') or {}).get('key_stats') or [{}])[0].get('sets') or []
+                allset = next((x for x in ks if str(x.get('set')) == 'All'), None)
+                st = allset.get('stats', []) if allset else []
+                def pair(name, f=lambda v: int(float(v))):
+                    x = ao_side(st, name)
+                    if not x: return None
+                    try: return [f(x['teamA'].get('secondary') if f is bkf else x['teamA']['primary']),
+                                 f(x['teamB'].get('secondary') if f is bkf else x['teamB']['primary'])]
+                    except Exception: return None
+                bkf = lambda v: int(str(v).split('/')[0])
+                state = (c.get('match_status') or {}).get('name') or c.get('match_state') or ''
+                win = next((i for i, t in enumerate(c.get('teams') or T) if t.get('status') == 'Winner'), None)
+                rec = dict(n=who, aces=pair('Aces'), df=pair('Double faults'), bk=pair('Break points won', bkf),
+                           w=win, state=state, ret=bool(re.search(r'retir|walk ?over|w/o|default', state, re.I)),
+                           done=state.lower().startswith(('complete', 'retir', 'walk', 'default')))
+                out[key] = rec
+    print('ao stats', len(out), 'fetched', fetched)
+    return out
+
 def main():
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
     for tour in ('men', 'women'):
@@ -176,8 +229,11 @@ def main():
     for m in seen.values():
         k = (dt.date.fromisoformat(m['start'][:10]) - d1).days + 1
         if 1 <= k <= last: data['days'].setdefault(str(k), []).append(m)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     old = open(OUT).read() if os.path.exists(OUT) else ''
+    try: prev = json.loads(old).get('stats') if old else None
+    except Exception: prev = None
+    data['stats'] = ao_stats(last, prev)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     body = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     same = old and json.loads(old) | {'updated': ''} == data | {'updated': ''}
     if not same:
