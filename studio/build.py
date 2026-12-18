@@ -166,6 +166,9 @@ def main():
     tracks = build_recorded(lines, a.jc, a.hau) if a.jc and a.hau else build_mock(lines, chapters)
     n = len(tracks['jc'])
     nf = n // (SR // FPS)
+    os.makedirs(os.path.join(os.path.dirname(os.path.abspath(a.script)), 'work'), exist_ok=True)
+    for w in tracks:  # per-host tracks: hedra.py cuts each line's clip from these
+        sf.write(os.path.join(os.path.dirname(os.path.abspath(a.script)), 'work', w + '.flac'), tracks[w], SR)
     mix = tracks['jc'] + tracks['hau']
     mix = mix / max(1e-6, np.abs(mix).max()) * 0.92
     base = a.out or os.path.splitext(a.script)[0]

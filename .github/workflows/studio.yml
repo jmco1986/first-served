@@ -1,0 +1,44 @@
+name: Studio video
+# Renders JC and Hau's talking video with Hedra and adds it to the episode.
+# Run it from the Actions tab: Studio video > Run workflow.
+# Needs the HEDRA_API_KEY repository secret (Settings > Secrets and variables > Actions).
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: Episode file in studio/ (without .json)
+        default: ep1
+      dry:
+        description: Test the cut only, with no Hedra calls
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install numpy soundfile requests
+      - uses: actions/cache@v4
+        with:
+          path: studio/work/clips
+          key: hedra-clips-${{ github.run_id }}
+          restore-keys: hedra-clips-
+      - name: Render
+        env:
+          HEDRA_API_KEY: ${{ secrets.HEDRA_API_KEY }}
+        run: |
+          cd studio
+          python3 hedra.py ${{ inputs.episode }}.json ${{ inputs.dry && '--dry' || '' }}
+      - name: Save the video
+        if: ${{ !inputs.dry }}
+        run: |
+          git config user.name "First Served bot"; git config user.email "bot@users.noreply.github.com"
+          git add studio/${{ inputs.episode }}.mp4 studio/${{ inputs.episode }}.json
+          git commit -m "Studio video for ${{ inputs.episode }}" || true
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
