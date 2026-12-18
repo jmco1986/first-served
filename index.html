@@ -1466,7 +1466,7 @@ function spotLabel(m,k,used){const a=m.a,b=m.b,pa=byName[a],pb=byName[b],men=m.t
  add('Hot favourite',gap>=35);
  if(k==='feat')T.push('Feature');if(k==='close')T.push('Coin flip');if(k==='upset')T.push('Upset watch');
  return T.find(l=>!used.has(l))||T[0]||SPOTL[k]}
-const spotNug=(a,b,m)=>{if(m.status==='live')return '';const r=h2hRec(a,b);if(!r)return 'First ever meeting';if(r.aw===r.bw)return `All square h2h ${r.aw}–${r.bw}`;const ld=r.aw>r.bw?a:b;return `${esc(sur(ld))} leads h2h ${Math.max(r.aw,r.bw)}–${Math.min(r.aw,r.bw)}`};
+const spotNug=(a,b,m)=>{if(m.status==='live')return '';const r=h2hRec(a,b);if(!r)return 'First ever meeting';if(r.aw===r.bw)return `H2H ${r.aw}–${r.bw}`;const ld=r.aw>r.bw?a:b;return `${esc(sur(ld))} leads h2h ${Math.max(r.aw,r.bw)}–${Math.min(r.aw,r.bw)}`};
 const PFACE=w=>PORT.has(w)?`<span class="av hasp" style="width:88px;height:88px;border-radius:28px"><img class="pf in" src="p/${w}.webp" alt="" loading="eager" decoding="sync"></span>`:`<span class="av hasp" style="width:88px;height:88px;border-radius:28px;overflow:hidden">${face(w,88,'border-radius:0')}</span>`;
 function prevSlide(i){const side=(w,nm,r)=>`<div class="sps ${r?'r':'l'}"><span class="spf">${PFACE(w)}</span><span class="spn"><span class="spfn">&nbsp;</span><b>${nm}</b></span></div>`;
  return `<button class="spc sppv ${i?'':'on'}" data-k="prev" data-tab="previews" aria-label="JC and Hau: full AO27 analysis and ${TIPS.length} tips today">
