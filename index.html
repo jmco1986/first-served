@@ -1530,7 +1530,7 @@ function dbSlide(i){const sq=S.squad.map(n=>byName[n]).filter(Boolean),locked=S.
  ${mid}
  ${nug?`<span class="spnug dbnug">${nug}</span>`:''}
  <span class="dbsq">${ord.slice(0,10).map(fc).join('')}${Array.from({length:Math.max(0,10-ord.length)},()=>`<span class="dbf dbe"></span>`).join('')}</span>
- <span class="spft"><span class="dbcta">${svg('trophy',13,2.4)}${locked?'See the table':'Pick your team'}</span><span class="spftt" style="opacity:.85">${foot}</span></span></button>`}
+ <span class="spft"><span class="dbcta">${svg('trophy',13,2.4)}${locked?'View team':'Pick your team'}</span><span class="spftt" style="opacity:.85">${foot}</span></span></button>`}
 function tickerItems(s){const y=S.day>1?getSched(S.day-1):null,all=(s?.courts||[]).flatMap((c,ci)=>c.m.map(m=>({...m,ci}))),yd=(y?.courts||[]).flatMap((c,ci)=>c.m.filter(m=>m.status==='done').map(m=>({...m,ci,old:1}))),sd=n=>SEEDS[byName[n]?.tour]?.[n],au=n=>byName[n]?.country==='AUS',N=[];
  /* priority: lower = shown first. 1 big name out, 2 Aussie result or Aussie leading live, 3 seed in trouble live, 4 upset result, 5 deciding set live, 6 heat, yesterday's results drop 3 places; max 2 of any one kind; ties broken by how big the name is */
  const add=(p,w,tag,cls,txt,attr='')=>N.push({p,w,h:`<span class="tki" ${attr}><b class="tkt ${cls}">${tag}</b>${txt}</span>`});
