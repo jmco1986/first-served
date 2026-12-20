@@ -364,8 +364,34 @@ def wiki_highs(cap=170):
     json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', done)
 
+def espn_bios(cap=140):
+    """Weight (and ESPN id) for every player in the field, from ESPN's public athlete API. Cached in data/espn.json."""
+    path = 'data/espn.json'
+    E = json.load(open(path)) if os.path.exists(path) else {}
+    done = 0
+    for n in sorted(set(NAMES.values())):
+        if n in E or done >= cap: continue
+        done += 1
+        try:
+            j = json.loads(get('https://site.web.api.espn.com/apis/search/v2?' + urllib.parse.urlencode({'query': n, 'limit': 3, 'type': 'player'})))
+            aid = None
+            for grp in j.get('results') or []:
+                for c in grp.get('contents') or []:
+                    if c.get('sport') == 'tennis' and norm(c.get('displayName') or '') == norm(n):
+                        m = re.search(r'~a:(\d+)', c.get('uid') or '')
+                        if m: aid = m.group(1); break
+                if aid: break
+            if not aid: E[n] = {}; continue
+            a = json.loads(get(f'https://sports.core.api.espn.com/v2/sports/tennis/athletes/{aid}'))
+            w = a.get('weight'); h = a.get('height')
+            E[n] = dict(id=int(aid), w=round(float(w) * 0.4536) if w else None, h=round(float(h) * 2.54) if h else None)
+        except Exception as e: print('espn bio fail', n, e)
+        time.sleep(0.3)
+    json.dump(E, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('espn bios', sum(1 for v in E.values() if v.get('w')), 'of', len(E), 'fetched', done)
+
 def main():
-    for f in (ao_profiles, wiki_highs, wta_say):
+    for f in (ao_profiles, wiki_highs, espn_bios, wta_say):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
