@@ -1,4 +1,4 @@
-"""First Served data job (name audio and bios cached locally): real draws, order of play and results for the Australian Open.
+"""First Served data job (name audio and player bios cached locally): real draws, order of play and results for the Australian Open.
 Runs on GitHub Actions. Sources: Wikipedia (draw order, seeds, results) and ESPN's public
 scoreboard feed (courts, start times, live status, scores). Writes data/live.json."""
 import json, re, sys, time, unicodedata, urllib.request, urllib.parse, datetime as dt, os
