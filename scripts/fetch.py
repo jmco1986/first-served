@@ -388,8 +388,8 @@ def espn_bios(cap=270):
         if (n in E and ('tp' in E[n] or not E[n])) or done >= cap: continue
         done += 1
         try:
-            j = json.loads(get('https://site.web.api.espn.com/apis/search/v2?' + urllib.parse.urlencode({'query': n, 'limit': 3, 'type': 'player'})))
-            aid = None
+            aid = str(E[n]['id']) if E.get(n, {}).get('id') else None
+            j = {} if aid else json.loads(get('https://site.web.api.espn.com/apis/search/v2?' + urllib.parse.urlencode({'query': n, 'limit': 3, 'type': 'player'})))
             for grp in j.get('results') or []:
                 for c in grp.get('contents') or []:
                     if c.get('sport') == 'tennis' and norm(c.get('displayName') or '') == norm(n):
