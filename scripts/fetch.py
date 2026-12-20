@@ -319,7 +319,7 @@ def wiki_highs(cap=170):
     path = 'data/highs.json'
     H = json.load(open(path)) if os.path.exists(path) else {}
     week = dt.date.today().isocalendar()[1]
-    todo = [n for n in sorted(set(NAMES.values())) if n not in H or not H[n].get('v2') or H[n].get('wk') != week]
+    todo = [n for n in sorted(set(NAMES.values())) if n not in H or not H[n].get('v3') or H[n].get('wk') != week]
     done = 0
     for n in todo:
         if done >= cap: break
@@ -354,7 +354,13 @@ def wiki_highs(cap=170):
         if wt:
             mk = re.search(r'([\d.]+)\s*kg', wt); ml = re.search(r'([\d.]+)\s*lb', wt)
             wkg = round(float(mk.group(1))) if mk else (round(float(ml.group(1)) * 0.4536) if ml else None)
-        H[n] = dict(wk=week, v2=1, r=r, d=d, cr=cr, cd=cd, coach=co, tp=tp, w=wkg)
+        bp = fld('birth_?place') or fld('placeofbirth')
+        if bp: bp = re.sub(r'\s+', ' ', bp).strip(' ,')
+        ht = fld('height'); hcm = None
+        if ht:
+            mc = re.search(r'([\d.]+)\s*(cm|m)\b', ht)
+            if mc: hcm = round(float(mc.group(1)) * (100 if mc.group(2) == 'm' else 1))
+        H[n] = dict(wk=week, v3=1, r=r, d=d, cr=cr, cd=cd, coach=co, tp=tp, w=wkg, bp=bp, h=hcm)
     json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', done)
 
