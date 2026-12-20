@@ -285,6 +285,21 @@ def wta_say(cap=90):
         m = re.search(r'https://[^"\'\s<>]*\.mp3', html)
         say[n] = m.group(0) if m else ''
         done += 1; time.sleep(0.5)
+    # coach and bio facts from the same player pages, cached in data/wtabio.json
+    bpath = 'data/wtabio.json'
+    bio = json.load(open(bpath)) if os.path.exists(bpath) else {}
+    bdone = 0
+    for n, i in ids.items():
+        if n in bio or bdone >= 140: continue
+        try: html = get(f'https://www.wtatennis.com/players/{i}/x')
+        except Exception: continue
+        co = [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).strip() for c in re.findall(r'current-coach__name[^>]*>(.*?)</span>', html, re.S)]
+        bio[n] = dict(id=i, coach=', '.join(c for c in co if c) or None)
+        if n not in say:
+            m = re.search(r'https://[^"\'\s<>]*\.mp3', html); say[n] = m.group(0) if m else ''
+        bdone += 1; time.sleep(0.4)
+    json.dump(bio, open(bpath, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('wta bios', sum(1 for v in bio.values() if v.get('coach')), 'of', len(bio))
     # keep a local copy so the app can play it anywhere (offline, sandboxed previews)
     os.makedirs('data/say', exist_ok=True)
     got = 0
@@ -364,13 +379,13 @@ def wiki_highs(cap=170):
     json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', done)
 
-def espn_bios(cap=140):
+def espn_bios(cap=270):
     """Weight (and ESPN id) for every player in the field, from ESPN's public athlete API. Cached in data/espn.json."""
     path = 'data/espn.json'
     E = json.load(open(path)) if os.path.exists(path) else {}
     done = 0
     for n in sorted(set(NAMES.values())):
-        if n in E or done >= cap: continue
+        if (n in E and ('tp' in E[n] or not E[n])) or done >= cap: continue
         done += 1
         try:
             j = json.loads(get('https://site.web.api.espn.com/apis/search/v2?' + urllib.parse.urlencode({'query': n, 'limit': 3, 'type': 'player'})))
@@ -384,7 +399,7 @@ def espn_bios(cap=140):
             if not aid: E[n] = {}; continue
             a = json.loads(get(f'https://sports.core.api.espn.com/v2/sports/tennis/athletes/{aid}'))
             w = a.get('weight'); h = a.get('height')
-            E[n] = dict(id=int(aid), w=round(float(w) * 0.4536) if w else None, h=round(float(h) * 2.54) if h else None)
+            E[n] = dict(id=int(aid), w=round(float(w) * 0.4536) if w else None, h=round(float(h) * 2.54) if h else None, tp=a.get('debutYear'))
         except Exception as e: print('espn bio fail', n, e)
         time.sleep(0.3)
     json.dump(E, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
