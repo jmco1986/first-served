@@ -290,7 +290,7 @@ def wta_say(cap=90):
     bio = json.load(open(bpath)) if os.path.exists(bpath) else {}
     bdone = 0
     for n, i in ids.items():
-        if n in bio or bdone >= 140: continue
+        if n in bio or bdone >= 60: continue
         try: html = get(f'https://www.wtatennis.com/players/{i}/x')
         except Exception: continue
         co = [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).strip() for c in re.findall(r'current-coach__name[^>]*>(.*?)</span>', html, re.S)]
@@ -379,7 +379,7 @@ def wiki_highs(cap=170):
     json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', done)
 
-def espn_bios(cap=270):
+def espn_bios(cap=110):
     """Weight (and ESPN id) for every player in the field, from ESPN's public athlete API. Cached in data/espn.json."""
     path = 'data/espn.json'
     E = json.load(open(path)) if os.path.exists(path) else {}
