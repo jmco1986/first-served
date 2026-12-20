@@ -319,7 +319,7 @@ def wiki_highs(cap=170):
     path = 'data/highs.json'
     H = json.load(open(path)) if os.path.exists(path) else {}
     week = dt.date.today().isocalendar()[1]
-    todo = [n for n in sorted(set(NAMES.values())) if n not in H or not H[n].get('r') or H[n].get('wk') != week]
+    todo = [n for n in sorted(set(NAMES.values())) if n not in H or not H[n].get('v2') or H[n].get('wk') != week]
     done = 0
     for n in todo:
         if done >= cap: break
@@ -338,7 +338,23 @@ def wiki_highs(cap=170):
         r, d = parse_high(m.group(1)) if m else (None, None)
         c = re.search(r'current_?singles_?ranking\s*=\s*([^\n]*)', txt)
         cr, cd = parse_high(c.group(1)) if c else (None, None)
-        H[n] = dict(wk=week, r=r, d=d, cr=cr, cd=cd)
+        def fld(k):
+            mm = re.search(r'\|\s*' + k + r'\s*=\s*([^\n]*)', txt)
+            if not mm: return None
+            v = re.sub(r"<ref.*?(</ref>|/>)|<ref[^>]*>.*$|<!--.*?-->|<br\s*/?>.*$", '', mm.group(1))
+            v = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', v)
+            v = re.sub(r'\{\{(?:flagicon|flag)[^}]*\}\}', '', v)
+            v = re.sub(r'\{\{convert\|([\d.]+)\|(\w+)[^}]*\}\}', r'\1 \2', v)
+            v = re.sub(r'\{\{[^}]*\}\}', '', v).replace("'''", '').replace("''", '').strip(' ,;')
+            return v or None
+        co = fld('coach')
+        if co: co = re.sub(r'\s*\([^)]*\)', '', co).strip(' ,;')
+        tp = fld('turned_?pro'); tp = int(re.search(r'(\d{4})', tp).group(1)) if tp and re.search(r'\d{4}', tp) else None
+        wt = fld('weight'); wkg = None
+        if wt:
+            mk = re.search(r'([\d.]+)\s*kg', wt); ml = re.search(r'([\d.]+)\s*lb', wt)
+            wkg = round(float(mk.group(1))) if mk else (round(float(ml.group(1)) * 0.4536) if ml else None)
+        H[n] = dict(wk=week, v2=1, r=r, d=d, cr=cr, cd=cd, coach=co, tp=tp, w=wkg)
     json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', done)
 
