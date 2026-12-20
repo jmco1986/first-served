@@ -405,7 +405,7 @@ def espn_bios(cap=110):
     json.dump(E, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('espn bios', sum(1 for v in E.values() if v.get('w')), 'of', len(E), 'fetched', done)
 
-def atp_say(cap=25):
+def atp_say(cap=50):
     """Player-recorded name pronunciations from atptour.com media, cached as data/say/{name}.mp3 with an index in data/sayatp.json."""
     path = 'data/sayatp.json'
     A = json.load(open(path)) if os.path.exists(path) else {}
