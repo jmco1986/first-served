@@ -1,26 +1,26 @@
-key_stats / Key : sets ['1', '2', '3', '4', 'All']
-   stats: Aces=9/4 | Double faults=2/2 | 1st serve in=65/69 | Win 1st serve=77/66 | Win 2nd serve=57/53 | Break points won=31/33 | Net points won=70/63 | Receiving points won=37/28 | Winners=36/32 | Return winners=1/1 | Unforced errors=27/46 | Return unforced errors=4/4 | Total points won=118/106 | Fastest serve=207/201 | 1st Serve Average=189/186 | 2nd serve average=160/154
-serve_stats / 1st Serve : sets ['1', '2', '3', '4', 'All']
-   stats: Aces=9/4 | Service points played=66/85 | Service points won=51/56 | Return points played=85/66 | Return points in play=65/44 | Return points won=29/15
-serve_stats / 2nd Serve : sets ['1', '2', '3', '4', 'All']
-   stats: Aces=0/0 | Service points played=35/38 | Service points won=20/20 | Return points played=38/35 | Return points in play=28/28 | Return points won=16/13
-serve_stats / Total : sets ['1', '2', '3', '4', 'All']
-   stats: Aces=9/4 | Service points played=101/123 | Service points won=71/76 | Return points played=123/101 | Return points in play=93/72 | Return points won=45/28
-rally_stats / FH Winners : sets ['1', '2', '3', '4', 'All']
-   stats: GroundStroke shots=14/12 | Volley shots=0/3 | Approach shots=0/0 | Passing shots=1/0 | Lob shots=0/0 | Overhead shots=1/3 | Drop shots=5/2
-rally_stats / FH Unforced : sets ['1', '2', '3', '4', 'All']
-   stats: GroundStroke shots=15/24 | Volley shots=0/0 | Approach shots=0/0 | Passing shots=0/0 | Lob shots=0/0 | Overhead shots=0/1 | Drop shots=1/0
-rally_stats / BH Winners : sets ['1', '2', '3', '4', 'All']
-   stats: GroundStroke shots=1/5 | Volley shots=1/1 | Approach shots=0/0 | Passing shots=2/1 | Lob shots=0/0 | Overhead shots=0/0 | Drop shots=1/0
-rally_stats / BH Unforced : sets ['1', '2', '3', '4', 'All']
-   stats: GroundStroke shots=7/17 | Volley shots=0/1 | Approach shots=1/0 | Passing shots=0/0 | Lob shots=0/0 | Overhead shots=0/0 | Drop shots=1/1
-rally_stats / Total Winners : sets ['1', '2', '3', '4', 'All']
-   stats: GroundStroke shots=15/17 | Volley shots=1/4 | Approach shots=0/0 | Passing shots=3/1 | Lob shots=0/0 | Overhead shots=1/3 | Drop shots=6/2
-rally_stats / Total Unforced : sets ['1', '2', '3', '4', 'All']
-   stats: GroundStroke shots=22/41 | Volley shots=0/1 | Approach shots=1/0 | Passing shots=0/0 | Lob shots=0/0 | Overhead shots=0/1 | Drop shots=2/1
-TEAMS: [{"team_id": "259205", "score": [{"set": 1, "game": "2", "winner": false}, {"set": 2, "game": "6", "winner": true}, {"set": 3, "game": "6", "winner": true}, {"set": 4, "game": "7", "winner": true}], "status": "Winner", "uuid": "259205", "seed": "1", "entry_status": null, "players": [{"uuid": "98a663b5-2b04-4109-a838-6f691480de32", "nid": "73021", "player_id": "ATPA0E2", "tour_id": "ATPA0E2", "first_name": "Carlos", "last_name": "Alcaraz", "full_name": "Carlos Alcaraz", "short_name": "C. Alcaraz", "gender": "M", "nationality": {"uuid": "41492418-5da1-41b9-ab19-5fd249c615f4", "name": "Spain", "code": "ESP", "iso_code": "ESP", "flag": {"url": "/sites/default/files/2021-11/es.svg"}}, "hero_image": {"url": "https://ausopen.com/sites/default/files/styles/420x/public/202601/21/alcaraz_c.png?itok=J-hfbL2d"}, "hero_image_144": {"url": "https://ausopen.com/sites/default/files/styles/144x144/public/202601/21/alcaraz_c.png?itok=CucLFQ3R"}, "hero_image_240": {"url": "https://ausopen.com/sites/default/files/styles/240x240/public/202601/21/alcaraz_c.png?itok=5WHFlcB1"}, "profile_image_104": {"url": "https://ausopen.com/sites/default/files/styles/104x104/public/202601/21/alcaraz_c.png?itok=_jww5Maq"}, "profile_image_32": {"url": "https://ausopen.com/sites/default/files/styles/32x32/public/202601/21/alcaraz_c.png?itok=XYRznBoD"}, "image": {"url": "https://ausopen.com/sites/default/files/styles/420x/public/202201/17/alcaraz_c-hs.png?itok=rEsebhpw"}, "player_icon": {"url": "https://ausopen.com/
-DAY3 match[0]: {"match_id": "WS140", "id": "258034", "uuid": "258034", "event_uuid": "8bda53a6-80ad-459d-9b7e-5e7415ca633a", "round_name": null, "match_state": "Complete", "teams": [{"team_id": "259247", "score": [{"set": 1, "game": "6", "winner": false, "tie_break": 6}, {"set": 2, "game": "1", "winner": false}]}, {"team_id": "259248", "score": [{"set": 1, "game": "7", "winner": true, "tie_break": 8}, {"set": 2, "game": "6", "winner": true}], "status": "Winner"}], "court_id": "12"}
-DAY3 players[0]: {"uuid": "b80c20ae-e16d-4b7c-9875-c549798e4210", "nid": "5754", "player_id": "ATPBK92", "tour_id": "ATPBK92", "first_name": "Alexander", "last_name": "Bublik", "full_name": "Alexander Bublik", "short_name": "A. Bublik", "gender": "M", "nationality": {"uuid": "58de1241-861e-4d06-bbe6-4c83825d14fd", "name": "Kazakhstan", "code": "KAZ", "iso_code": "KAZ", "flag": {"url": "/sites/default/files/2021-11/kz.svg"}}, "hero_image": {"url": "https://ausopen.com/sites/default/files/styles/420x/public/202601/21/bublik_a.png?itok=u6bpPyrR"}, "hero_image_144": {"url": "https://ausopen.com/sites/default/files/styles/144x144/public/202601/21/bublik_a.png?itok=YDgYiRJX"}, "hero_image_240": {"url": "https://ausopen.com/sites/default/files/styles/240x240/public/202601/21/bublik_a.png?itok=eF68CsxU"}, "profile
-DAY3 teams[0]: {"uuid": "259247", "seed": "", "entry_status": null, "players": ["57b3ae92-426a-4148-b502-31c1d20e5a35"]}
-DAY3 events: [{"uuid": "c495773f-74c9-44aa-bd9f-99fb97119882", "nid": "257391", "name": "Men's Singles", "draw_type": "KO", "slug": "mens-singles", "scoring_format": "A", "prize_money": {"amount": ""}, "prize_money_description": "", "draw_availability": true, "draw_unavailable_text": "<p>The Men&#039;s Singles main draw will be held during Opening Week of AO26. The draw will be held live at Melbourne Park and streamed live on ausopen.com</p>\n", "defending_champion": []}, {"uuid": "8bda53a6-80ad-459d-9b7e-5e7415ca633a", "nid": "257400", "name": "Women's Singles", "draw_type": "KO", "slug": "womens-singles", "scoring_format": "C", "prize_money": {"amount": ""}, "prize_money_description": "", "draw_availability": true, "draw_unavailable_text": "<p>The Women&#039;s Singles main draw will be held during Op
-DAY3 n matches: 55
+### https://www.atptour.com/en/players/carlos-alcaraz/a0e2/overview -> ERR len 25
+### https://www.atptour.com/en/-/www/players/hero/a0e2?v=1 -> ERR len 25
+   BODY: HTTP Error 403: Forbidden
+### https://www.wtatennis.com/players/320760/victoria-mboko -> 200 len 231434
+   [^"\'\s<>]*\.( | https://photoresources.wtatennis.com/wta/document/2020/06/04/d4c51745-46a3-46c7-9e10-f2c5bc22b919/Aryna-Sabalenka.mp3
+   .{0,120}[Pp]ro |         class="profile-header__name-pronunciation"
+   .{0,120}[Pp]ro |         data-widget="player-profile/name-pronunciation"
+   .{0,80}audio.{ |             class="sbtn sbtn--large sbtn--icon-large sbtn--gt js-audio-button"
+   .{0,80}audio.{ |             aria-controls="player-name-audio"
+   .{0,80}audio.{ |         <audio
+   .{0,80}audio.{ |             id="player-name-audio"
+   .{0,80}audio.{ |             class="u-hide js-audio-player"
+   .{0,80}audio.{ |         </audio>
+### https://api.wtatennis.com/tennis/players/320760 -> 200 len 148
+   BODY: {"id":320760,"firstName":"Aryna","lastName":"Sabalenka","fullName":"Aryna Sabalenka","countryCode":"BLR","dateOfBirth":"1998-05-05","metadata":null}
+### https://ausopen.com/players/germany/jan-lennard-struff -> 200 len 88137
+   .{0,60}(?:api| | ;&#x3A;&quot;https&#x3A;&#x5C;&#x2F;&#x5C;&#x2F;prod-scores-api.ausopen.com&#x5C;&#x2F;players&#x5C;&#x2F;5959&#x5C;&#x2F;matches&quot;,&quot;social_tab_enabled&quot;&#x3A;t
+   .{0,60}(?:api| | 3A;&quot;https&#x3A;&#x5C;&#x2F;&#x5C;&#x2F;prod-playerwall-api.ausopen.com&#x5C;&#x2F;&quot;,&quot;playerId&quot;&#x3A;&quot;ATPSL28&quot;&#x7D;
+   .{0,60}(?:api| | ;&#x3A;&quot;https&#x3A;&#x5C;&#x2F;&#x5C;&#x2F;prod-scores-api.ausopen.com&#x5C;&#x2F;players&#x5C;&#x2F;5959&#x5C;&#x2F;matches&quot;&#x7D;
+   .{0,60}(?:api| | #x3A;true,&quot;searchEndpoint&quot;&#x3A;&quot;&#x5C;&#x2F;api&#x5C;&#x2F;videos&#x3F;player_ids&#x3D;ATPSL28&quot;&#x7D;
+   .{0,60}(?:api| | News&quot;,&quot;customAPIPath&quot;&#x3A;&quot;&#x5C;&#x2F;api&#x5C;&#x2F;player-news.json&quot;,&quot;viewFilters&quot;&#x3A;&#x7B;&quot;field_related_players&quot;&#x3A;&quot;5959&quot;&#x7D;,&quot;showLoadMore&quot;&#x3A;true,&quot;sho
+### https://prod-scores-api.ausopen.com/year/2026/players -> ERR len 25
+   BODY: HTTP Error 403: Forbidden
+### https://prod-scores-api.ausopen.com/year/2026/period/MD/day/3/results -> 200 len 403176
+   .{0,80}audio.{ | career_prize_money":"2749845","career_titles":"0","career_wins":"18","coach":"Claudio Messina, Renzo Furlan","player_height":"73","player_weight":"176","turned_pro":"","resident_of":"","events_contested":["62849cc1-17d9-4ffd-8921-c5818dd6876c","
+   BODY: {"tournament":{"uuid":"91273a3b-4c8a-4199-9479-c110d40afbf1","name":"AusOpen 2027","period":"Pre-tournament","periodCode":"PT","tournamentInProgress":false},"year":{"uuid":"c6034f91-4abc-4684-8419-563be06b6127","name":"2026","year":"2026"},"matches":[{"date":"2026-01-20","start_date":"20-01-2026","actual_start_time":"11:44","match_centre_link":"https://ausopen.com/match/2026-oleksandra-oliynykova-vs-madison-keys-ws140","uuid":"258034","match_id":"WS140","team_substituted_footnote":"","team_substituted":false,"id":"258034","order":40,"promoted":true,"promoted_weight":4,"match_status":{"name":"Complete","abbr":"CMP","color":"","code":"C"},"match_state":"Complete","round_id":"9158e17d-077f-40f8-bcc5-2d2fe9543432","duration":"1:40","teams":[{"team_id":"259247","score":[{"set":1,"game":"6","winner":false,"tie_break":6},{"set":2,"game":"1","winner":false}]},{"team_id":"259248","score":[{"set":1,"game":"7","winner":true,"tie_break":8},{"set":2,"game":"6","winner":true}],"status":"Winner"}],"event_uuid":"8bda53a6-80ad-459d-9b7e-5e7415ca633a","court_id":"12","session":"Day session","session_order":0,"restricted_start_time":null,"restricted_start_time_timestamp":null,"activity_order":0},{"date":"2026-01-20","start_date":"20-01-2026","actual_start_time":"13:49","match_centre_link":"https://ausopen.com/match/2026-ben-shelton-vs-ugo-humbert-ms149","uuid":"258238","match_id":"MS149","team_substituted_footnote":"","team_substituted":false,"id":"258238","order":49,"promoted":false,"promoted_
