@@ -120,8 +120,9 @@ def draw(tour):
                 sa = [score_val(g(P, f'RD{r}-score', k, f'-{s}')) for s in range(1, 6)]
                 sb = [score_val(g(P, f'RD{r}-score', k + 1, f'-{s}')) for s in range(1, 6)]
                 sets = [[x[0], y[0]] for x, y in zip(sa, sb) if x and y]
+                tb = [[x[1], y[1]] for x, y in zip(sa, sb) if x and y]
                 w = 0 if wa and not wb else 1 if wb and not wa else None
-                out.append(dict(round=rnd_off + r - 1, a=canon(na) if na else None, b=canon(nb) if nb else None, w=w, sets=sets,
+                out.append(dict(round=rnd_off + r - 1, a=canon(na) if na else None, b=canon(nb) if nb else None, w=w, sets=sets, tb=tb if any(a or b for a, b in tb) else None,
                                 seeds=[g(P, f'RD{r}-seed', k).strip(), g(P, f'RD{r}-seed', k + 1).strip()], cc=[ca, cb]))
             n //= 2; r += 1
         return out
@@ -152,11 +153,12 @@ def espn_day(tour, d):
                 st = c['status']['type']
                 start = dt.datetime.fromisoformat(c['date'].replace('Z', '+00:00')).astimezone(MEL)
                 sets = [[int(a.get('value', 0)), int(b.get('value', 0))] for a, b in zip(cs[0].get('linescores', []), cs[1].get('linescores', []))]
+                tb = [[a.get('tiebreak'), b.get('tiebreak')] for a, b in zip(cs[0].get('linescores', []), cs[1].get('linescores', []))]
                 w = 0 if cs[0].get('winner') else 1 if cs[1].get('winner') else None
                 out.append(dict(id=c['id'], tour=tour, a=canon(cs[0]['athlete']['displayName']), b=canon(cs[1]['athlete']['displayName']),
                                 court=(c.get('venue') or {}).get('court', ''), start=start.isoformat(), timeValid=c.get('timeValid', True),
                                 status={'pre': 'next', 'in': 'live', 'post': 'done'}.get(st.get('state'), 'next'), detail=st.get('shortDetail', ''),
-                                round=(c.get('round') or {}).get('displayName', ''), sets=sets, w=w))
+                                round=(c.get('round') or {}).get('displayName', ''), sets=sets, w=w, tb=tb if any(a or b for a, b in tb) else None))
     return out
 
 
@@ -205,7 +207,22 @@ def ao_stats(last, prev, cap=320):
                 bkf = lambda v: int(str(v).split('/')[0])
                 state = (c.get('match_status') or {}).get('name') or c.get('match_state') or ''
                 win = next((i for i, t in enumerate(c.get('teams') or T) if t.get('status') == 'Winner'), None)
-                rec = dict(n=who, aces=pair('Aces'), df=pair('Double faults'), bk=pair('Break points won', bkf),
+                SK = {'Aces': 'ace', 'Double faults': 'df', '1st serve in': 's1', 'Win 1st serve': 'w1', 'Win 2nd serve': 'w2',
+                      'Break points won': 'bp', 'Winners': 'win', 'Unforced errors': 'ue', 'Total points won': 'tp', 'Fastest serve': 'fs'}
+                def setstats(L):
+                    o = {}
+                    for x in L:
+                        k = SK.get(x.get('name'))
+                        if not k: continue
+                        try:
+                            A, B = x.get('teamA') or {}, x.get('teamB') or {}
+                            if k == 'bp': o[k] = [[int(v) for v in str(A.get('secondary', '0/0')).split('/')], [int(v) for v in str(B.get('secondary', '0/0')).split('/')]]
+                            else: o[k] = [int(float(A.get('primary'))), int(float(B.get('primary')))]
+                        except Exception: pass
+                    return o
+                ps = {str(x.get('set')): setstats(x.get('stats') or []) for x in ks}
+                tbk = [[(s0 or {}).get('tie_break') or (s0 or {}).get('tiebreak'), (s1_ or {}).get('tie_break') or (s1_ or {}).get('tiebreak')] for s0, s1_ in zip((T[0].get('score') or []), (T[1].get('score') or []))] if len(T) == 2 else []
+                rec = dict(n=who, ps=ps, dur=c.get('duration') or None, tb=tbk if any(a or b for a, b in tbk) else None, aces=pair('Aces'), df=pair('Double faults'), bk=pair('Break points won', bkf),
                            w=win, state=state, ret=bool(re.search(r'retir|walk ?over|w/o|default', state, re.I)),
                            done=state.lower().startswith(('complete', 'retir', 'walk', 'default')))
                 out[key] = rec
