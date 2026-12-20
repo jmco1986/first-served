@@ -238,7 +238,7 @@ def ao_profiles():
     """Bio fields for every player in the AO feed. Uses this year's feed once it has players, else last year's."""
     path = 'data/players.json'
     old = json.load(open(path)) if os.path.exists(path) else {}
-    if old and fresh(path, 20): return
+    if old and fresh(path, 20) and any('ig' in v for v in old.values()): return
     out = {}
     for yr in (2027, 2026):
         for per, days in (('MD', range(1, 16)), ('Q', range(1, 5))):
@@ -254,7 +254,8 @@ def ao_profiles():
                                   coach=p.get('coach') or None, res=p.get('resident_of') or None,
                                   h=round(h * 2.54) if h and h < 100 else h, w=round(w * 0.4536) if w and w > 120 else w,
                                   ct=num(p.get('career_titles')), cw=num(p.get('career_wins')), cl=num(p.get('career_loses')),
-                                  pm=num(p.get('career_prize_money')), id=p.get('player_id'), link=p.get('profile_link'))
+                                  pm=num(p.get('career_prize_money')), id=p.get('player_id'), link=p.get('profile_link'),
+                                  ig=((p.get('social_handles') or {}).get('Instagram') or [None])[0], rk=next((num(r.get('ranking')) for r in (p.get('rankings') or []) if num(r.get('ranking'))), None))
                 time.sleep(0.2)
         if len(out) > 150: break
     if out:
@@ -299,8 +300,47 @@ def wta_say(cap=90):
     json.dump(say, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('wta say', len([v for v in say.values() if v]), 'of', len(ids), 'new', done)
 
+MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+MONRE = r'(January|February|March|April|May|June|July|August|September|October|November|December)[^0-9]{0,3}(?:\d{1,2}\D{1,3})?(\d{4})'
+def parse_high(v):
+    v = re.sub(r"<ref.*?(</ref>|/>)", '', v)
+    v = re.sub(r'\{\{(?:abbr|nowrap)\|([^}|]*)(?:\|[^}]*)?\}\}', r'\1', v).replace("'''", '')
+    r = re.search(r'No\.?\s*(\d+)', v) or re.search(r'(\d+)', v)
+    dm = re.search(MONRE, v)
+    d = dm.group(1)[:3] + ' ' + dm.group(2) if dm else None
+    if not d:
+        im = re.search(r'(\d{4})\|(\d{1,2})', v) or re.search(r'(\d{4})-(\d{2})-\d{2}', v)
+        if im and 1 <= int(im.group(2)) <= 12: d = MON3[int(im.group(2)) - 1] + ' ' + im.group(1)
+    return (int(r.group(1)) if r else None), d
+
+def wiki_highs(cap=170):
+    """Career-high singles ranking and when it was reached, from each player's Wikipedia infobox. Cached in data/highs.json."""
+    path = 'data/highs.json'
+    H = json.load(open(path)) if os.path.exists(path) else {}
+    week = dt.date.today().isocalendar()[1]
+    todo = [n for n in sorted(set(NAMES.values())) if n not in H or H[n].get('wk') != week]
+    done = 0
+    for n in todo:
+        if done >= cap: break
+        txt = None
+        for t in (n + ' (tennis)', n):
+            try:
+                q = urllib.parse.urlencode({'action': 'parse', 'page': t, 'prop': 'wikitext', 'section': 0, 'format': 'json', 'formatversion': 2, 'redirects': 1})
+                j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
+                w = (j.get('parse') or {}).get('wikitext') or ''
+                if 'highestsinglesranking' in w: txt = w; break
+            except Exception: pass
+            time.sleep(0.3)
+        done += 1
+        if not txt: H[n] = dict(wk=week); continue
+        m = re.search(r'highestsinglesranking\s*=\s*([^\n]*)', txt)
+        r, d = parse_high(m.group(1)) if m else (None, None)
+        H[n] = dict(wk=week, r=r, d=d)
+    json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', done)
+
 def main():
-    for f in (ao_profiles, wta_say):
+    for f in (ao_profiles, wiki_highs, wta_say):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
