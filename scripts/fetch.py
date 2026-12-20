@@ -284,6 +284,18 @@ def wta_say(cap=90):
         m = re.search(r'https://[^"\'\s<>]*\.mp3', html)
         say[n] = m.group(0) if m else ''
         done += 1; time.sleep(0.5)
+    # keep a local copy so the app can play it anywhere (offline, sandboxed previews)
+    os.makedirs('data/say', exist_ok=True)
+    got = 0
+    for n, u in say.items():
+        if not u or got >= 150: continue
+        f = f'data/say/{norm(n)}.mp3'
+        if os.path.exists(f): continue
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r: b = r.read()
+            if len(b) > 1000: open(f, 'wb').write(b); got += 1
+        except Exception as e: print('say dl fail', n, e)
+        time.sleep(0.3)
     json.dump(say, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('wta say', len([v for v in say.values() if v]), 'of', len(ids), 'new', done)
 
