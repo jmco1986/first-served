@@ -229,7 +229,68 @@ def ao_stats(last, prev, cap=320):
     print('ao stats', len(out), 'fetched', fetched)
     return out
 
+
+# ---------------- Player profiles (AO feed) and name pronunciation (WTA) ----------------
+def fresh(path, hours):
+    return os.path.exists(path) and time.time() - os.path.getmtime(path) < hours * 3600
+
+def ao_profiles():
+    """Bio fields for every player in the AO feed. Uses this year's feed once it has players, else last year's."""
+    path = 'data/players.json'
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    if old and fresh(path, 20): return
+    out = {}
+    for yr in (2027, 2026):
+        for per, days in (('MD', range(1, 16)), ('Q', range(1, 5))):
+            for k in days:
+                try: d = ao(f'/year/{yr}/period/{per}/day/{k}/results')
+                except Exception: continue
+                for p in d.get('players', []) or []:
+                    n = canon(p.get('full_name') or '')
+                    if not n or n in out: continue
+                    num = lambda v: int(float(v)) if str(v or '').strip() not in ('', '0') else None
+                    h, w = num(p.get('player_height')), num(p.get('player_weight'))
+                    out[n] = dict(yr=yr, bp=p.get('birth_place') or None, dob=p.get('dob') or None, tp=num(p.get('turned_pro')),
+                                  coach=p.get('coach') or None, res=p.get('resident_of') or None,
+                                  h=round(h * 2.54) if h and h < 100 else h, w=round(w * 0.4536) if w and w > 120 else w,
+                                  ct=num(p.get('career_titles')), cw=num(p.get('career_wins')), cl=num(p.get('career_loses')),
+                                  pm=num(p.get('career_prize_money')), id=p.get('player_id'), link=p.get('profile_link'))
+                time.sleep(0.2)
+        if len(out) > 150: break
+    if out:
+        json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('ao profiles', len(out))
+
+def wta_say(cap=90):
+    """Player-recorded name pronunciations from wtatennis.com, cached in data/say.json."""
+    path = 'data/say.json'
+    say = json.load(open(path)) if os.path.exists(path) else {}
+    field = set(NAMES.values())
+    ids = {}
+    for pg in range(6):
+        try: L = json.loads(get(f'https://api.wtatennis.com/tennis/players/ranked?page={pg}&pageSize=100&type=rankSingles&sort=asc&metric=SINGLES'))
+        except Exception as e: print('wta ranked fail', e); break
+        if not L: break
+        for r in L:
+            pl = r.get('player') or {}
+            n = canon(pl.get('fullName') or '')
+            if n in field: ids[n] = pl.get('id')
+        time.sleep(0.3)
+    done = 0
+    for n, i in ids.items():
+        if n in say or done >= cap: continue
+        try: html = get(f'https://www.wtatennis.com/players/{i}/x')
+        except Exception: continue
+        m = re.search(r'https://[^"\'\s<>]*\.mp3', html)
+        say[n] = m.group(0) if m else ''
+        done += 1; time.sleep(0.5)
+    json.dump(say, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('wta say', len([v for v in say.values() if v]), 'of', len(ids), 'new', done)
+
 def main():
+    for f in (ao_profiles, wta_say):
+        try: f()
+        except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
     for tour in ('men', 'women'):
         lines, res = draw(tour)
