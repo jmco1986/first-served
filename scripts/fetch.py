@@ -303,7 +303,8 @@ def wta_say(cap=90):
 MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 MONRE = r'(January|February|March|April|May|June|July|August|September|October|November|December)[^0-9]{0,3}(?:\d{1,2}\D{1,3})?(\d{4})'
 def parse_high(v):
-    v = re.sub(r"<ref.*?(</ref>|/>)", '', v)
+    v = re.sub(r"<ref.*?(</ref>|/>)|<!--.*?-->", '', v)
+    v = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', v)
     v = re.sub(r'\{\{(?:abbr|nowrap)\|([^}|]*)(?:\|[^}]*)?\}\}', r'\1', v).replace("'''", '')
     r = re.search(r'No\.?\s*(\d+)', v) or re.search(r'(\d+)', v)
     dm = re.search(MONRE, v)
@@ -318,7 +319,7 @@ def wiki_highs(cap=170):
     path = 'data/highs.json'
     H = json.load(open(path)) if os.path.exists(path) else {}
     week = dt.date.today().isocalendar()[1]
-    todo = [n for n in sorted(set(NAMES.values())) if n not in H or H[n].get('wk') != week]
+    todo = [n for n in sorted(set(NAMES.values())) if n not in H or not H[n].get('r') or H[n].get('wk') != week]
     done = 0
     for n in todo:
         if done >= cap: break
@@ -328,14 +329,16 @@ def wiki_highs(cap=170):
                 q = urllib.parse.urlencode({'action': 'parse', 'page': t, 'prop': 'wikitext', 'section': 0, 'format': 'json', 'formatversion': 2, 'redirects': 1})
                 j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
                 w = (j.get('parse') or {}).get('wikitext') or ''
-                if 'highestsinglesranking' in w: txt = w; break
+                if re.search(r'highest_?singles_?ranking', w): txt = w; break
             except Exception: pass
             time.sleep(0.3)
         done += 1
         if not txt: H[n] = dict(wk=week); continue
-        m = re.search(r'highestsinglesranking\s*=\s*([^\n]*)', txt)
+        m = re.search(r'highest_?singles_?ranking\s*=\s*([^\n]*)', txt)
         r, d = parse_high(m.group(1)) if m else (None, None)
-        H[n] = dict(wk=week, r=r, d=d)
+        c = re.search(r'current_?singles_?ranking\s*=\s*([^\n]*)', txt)
+        cr, cd = parse_high(c.group(1)) if c else (None, None)
+        H[n] = dict(wk=week, r=r, d=d, cr=cr, cd=cd)
     json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', done)
 
