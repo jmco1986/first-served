@@ -405,8 +405,34 @@ def espn_bios(cap=110):
     json.dump(E, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('espn bios', sum(1 for v in E.values() if v.get('w')), 'of', len(E), 'fetched', done)
 
+def atp_say(cap=25):
+    """Player-recorded name pronunciations from atptour.com media, cached as data/say/{name}.mp3 with an index in data/sayatp.json."""
+    path = 'data/sayatp.json'
+    A = json.load(open(path)) if os.path.exists(path) else {}
+    men = sorted(n for n, p in json.load(open('data/players.json')).items() if (p.get('id') or '').startswith('ATP')) if os.path.exists('data/players.json') else []
+    field = set(NAMES.values())
+    men = [n for n in men if n in field] or [n for n in field]
+    os.makedirs('data/say', exist_ok=True)
+    done = 0
+    for n in men:
+        if n in A or done >= cap: continue
+        done += 1
+        slug = re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower()).strip('-')
+        cands = [f'{slug}-pronunciation'] + [f'{slug}-player-name-{y}' for y in range(2026, 2016, -1)] + [f'{slug}-player-name']
+        A[n] = ''
+        for c in cands:
+            u = f'https://www.atptour.com/-/media/player-names/{c}.mp3'
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=20) as r: b = r.read()
+                if len(b) > 1000:
+                    open(f'data/say/{norm(n)}.mp3', 'wb').write(b); A[n] = u; break
+            except Exception: pass
+            time.sleep(0.15)
+    json.dump(A, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('atp say', sum(1 for v in A.values() if v), 'of', len(A), 'tried', done)
+
 def main():
-    for f in (ao_profiles, wiki_highs, espn_bios, wta_say):
+    for f in (ao_profiles, wiki_highs, espn_bios, wta_say, atp_say):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
