@@ -432,31 +432,59 @@ def atp_say(cap=50):
     print('atp say', sum(1 for v in A.values() if v), 'of', len(A), 'tried', done)
 
 def ta_elo():
-    """Surface Elo (hard, clay, grass) from Tennis Abstract's rating reports. Best surface = highest of the three. Cached in data/elo.json."""
+    """Surface Elo (hard, clay, grass) for the whole field from Tennis Abstract.
+    1) leader tables (top of tour), 2) each missing player's own page: the latest surface-specific
+    Elo (sElo) from their match-by-match Elo table. Best surface = highest of the three. Cached in data/elo.json."""
     path = 'data/elo.json'
-    if os.path.exists(path) and fresh(path, 24 * 6): return
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    if old and fresh(path, 24 * 6) and old.get('_v') == 2: return
     field = set(NAMES.values()); out = {}
-    for tour in ('atp', 'wta'):
-        try: html = get(f'https://tennisabstract.com/reports/{tour}_elo_ratings.html')
-        except Exception as e: print('ta elo fail', tour, e); continue
-        cell = lambda c: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).replace('&nbsp;', ' ').strip()
+    cell = lambda c: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).replace('&nbsp;', ' ').replace('&#9660;', '').strip()
+    num = lambda v: float(v) if re.match(r'^\d{3,4}(\.\d+)?$', v or '') else None
+    def table(html):
         head = None
         for row in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S):
             th = re.findall(r'<th[^>]*>(.*?)</th>', row, re.S)
-            if th and not head:
-                head = [cell(c) for c in th]; continue
+            if th and not head: head = [cell(c) for c in th]; continue
             td = [cell(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
-            if not head or len(td) < len(head): continue
-            r = dict(zip(head, td)); n = canon(r.get('Player', ''))
-            if n not in field: continue
-            num = lambda k: float(r[k]) if re.match(r'^\d+(\.\d+)?$', r.get(k, '')) else None
-            S = {'Hard': num('hElo'), 'Clay': num('cElo'), 'Grass': num('gElo')}
-            S = {k: v for k, v in S.items() if v}
-            if S: out[n] = dict(h=S.get('Hard'), c=S.get('Clay'), g=S.get('Grass'), best=max(S, key=S.get))
-        time.sleep(1)
+            if head and len(td) >= len(head) - 1: yield dict(zip(head, td))
+    def put(n, h, c, g, src):
+        S = {k: v for k, v in (('Hard', h), ('Clay', c), ('Grass', g)) if v}
+        if S: out[n] = dict(h=h, c=c, g=g, best=max(S, key=S.get), src=src)
+    for tour in ('atp', 'wta'):
+        for u in (f'https://www.tennisabstract.com/cgi-bin/elo-ratings.cgi?t={tour}', f'https://tennisabstract.com/reports/{tour}_elo_ratings.html'):
+            try: html = get(u)
+            except Exception as e: print('ta elo fail', u, e); continue
+            for r in table(html):
+                n = canon(r.get('Player', ''))
+                if n in field and n not in out: put(n, num(r.get('hElo')), num(r.get('cElo')), num(r.get('gElo')), 'list')
+            time.sleep(1)
+    # player pages for anyone still missing
+    for n in sorted(field - set(out)):
+        base = re.sub(r"[^A-Za-z ]", '', unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode())
+        parts = base.split()
+        slugs = [''.join(parts), ''.join(p.capitalize() for p in parts), ''.join(parts[:1] + parts[-1:])]
+        slugs = list(dict.fromkeys(s for s in slugs if s))
+        got = False
+        for sl in slugs:
+            for cgi in ('player', 'wplayer'):
+                try: html = get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={sl}')
+                except Exception: continue
+                m = re.search(r'<table id="elo-odds".*?</table>', html, re.S)
+                if not m: continue
+                S = {}
+                for r in table(m.group(0)):
+                    sf = r.get('Surface', '').capitalize(); v = num(r.get('sElo'))
+                    if sf in ('Hard', 'Clay', 'Grass') and v and sf not in S: S[sf] = v
+                if S:
+                    put(n, S.get('Hard'), S.get('Clay'), S.get('Grass'), 'page'); got = True; break
+                time.sleep(0.6)
+            if got: break
+            time.sleep(0.4)
     if out:
+        out['_v'] = 2
         json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
-    print('ta elo', len(out), 'of', len(field))
+    print('ta elo', len(out) - 1, 'of', len(field), 'missing', sorted(field - set(out)))
 
 def main():
     for f in (ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
