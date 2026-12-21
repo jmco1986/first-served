@@ -523,6 +523,17 @@ def rankings():
             out['ids']['ATP' + pid] = rk
             out['men'][canon(m.group(1).replace('-', ' '))] = rk
     except Exception as e: print('atp rankings fail', e)
+    if len(out['men']) < 200:  # atptour.com refuses the job, so take the same ATP ranking from ESPN
+        for lim in ('?limit=1000', ''):
+            try: J = json.loads(get('https://site.api.espn.com/apis/site/v2/sports/tennis/atp/rankings' + lim))
+            except Exception as e: print('espn atp rankings fail', e); continue
+            R = ((J.get('rankings') or [{}])[0].get('ranks')) or []
+            for r in R:
+                a = r.get('athlete') or {}
+                n = canon(a.get('displayName') or '')
+                if n and r.get('current'): out['men'][n] = int(r['current'])
+            print('espn atp ranks', len(R))
+            if R: break
     for pg in range(10):
         try: L = json.loads(get(f'https://api.wtatennis.com/tennis/players/ranked?page={pg}&pageSize=100&type=rankSingles&sort=asc&metric=SINGLES'))
         except Exception as e: print('wta rankings fail', e); break
@@ -537,7 +548,7 @@ def rankings():
             if n: out['women'][n] = rk
         time.sleep(0.3)
     for t in ('men', 'women'):
-        if len(out[t]) < 200 and old.get(t): out[t] = old[t]; print(t, 'rankings kept from last run')
+        if len(out[t]) < 100 and old.get(t): out[t] = old[t]; print(t, 'rankings kept from last run')
     json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('rankings', {t: len(out[t]) for t in ('men', 'women')}, 'top', sorted(out['men'].items(), key=lambda x: x[1])[:5], sorted(out['women'].items(), key=lambda x: x[1])[:5])
 
