@@ -507,8 +507,42 @@ def ta_elo(pages=False):
         json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('ta elo', len(out) - 1, 'of', len(field), 'missing', sorted(field - set(out)))
 
+def rankings():
+    """Current singles rankings, straight from the ATP and WTA rankings, cached in data/ranks.json. Not seedings, not entry-list ranks."""
+    path = 'data/ranks.json'
+    if fresh(path, 6): return
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    out = dict(updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), men={}, women={}, ids={})
+    try:
+        html = get('https://www.atptour.com/en/rankings/singles?rankRange=0-5000')
+        for row in re.split(r'<tr[\s>]', html)[1:]:
+            m = re.search(r'/en/players/([a-z0-9-]+)/([a-z0-9]{4})/overview', row)
+            r = re.search(r'class="[^"]*\brank\b[^"]*"[^>]*>(?:\s*<[^>]+>)*\s*T?(\d{1,4})\b', row)
+            if not m or not r: continue
+            pid, rk = m.group(2).upper(), int(r.group(1))
+            out['ids']['ATP' + pid] = rk
+            out['men'][canon(m.group(1).replace('-', ' '))] = rk
+    except Exception as e: print('atp rankings fail', e)
+    for pg in range(10):
+        try: L = json.loads(get(f'https://api.wtatennis.com/tennis/players/ranked?page={pg}&pageSize=100&type=rankSingles&sort=asc&metric=SINGLES'))
+        except Exception as e: print('wta rankings fail', e); break
+        if not L: break
+        for r in L:
+            pl = r.get('player') or {}
+            rk = r.get('ranking') or r.get('rank')
+            try: rk = int(rk)
+            except Exception: continue
+            if pl.get('id'): out['ids'][f"WTA{pl['id']}"] = rk
+            n = canon(pl.get('fullName') or '')
+            if n: out['women'][n] = rk
+        time.sleep(0.3)
+    for t in ('men', 'women'):
+        if len(out[t]) < 200 and old.get(t): out[t] = old[t]; print(t, 'rankings kept from last run')
+    json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('rankings', {t: len(out[t]) for t in ('men', 'women')}, 'top', sorted(out['men'].items(), key=lambda x: x[1])[:5], sorted(out['women'].items(), key=lambda x: x[1])[:5])
+
 def main():
-    for f in (ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
+    for f in (rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
