@@ -1,1 +1,6 @@
-FAIL HTTP Error 403: Forbidden https://www.sportsbet.com.au/betting/tennis/mens-australian-open/mens-australian-open-winner-2027-10110704
+FAIL HTTP Error 403: Forbidden https://www.coretennis.net/tennis-player/dane-sweeny/81610/results.html
+OK 200 96543 https://www.coretennis.net/majic/pageServer/0r0100000c/en/tid/127154/Tournament-Rounds.html
+FAIL HTTP Error 401: Unauthorized https://api.wtatennis.com/tennis/players/334183/matches/?page=0&pageSize=20
+FAIL HTTP Error 401: Unauthorized https://api.wtatennis.com/tennis/players/334183/matches?page=0&pageSize=20&sort=desc
+FAIL HTTP Error 401: Unauthorized https://api.wtatennis.com/tennis/players/334183/results
+FAIL HTTP Error 401: Unauthorized https://api.wtatennis.com/tennis/players/334183/matches/2026
