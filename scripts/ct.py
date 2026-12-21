@@ -42,7 +42,7 @@ if cache.get('day') != today or not cache.get('itf'):
     seen = []
     for cc, kw in [('AUS', '')] + [(c, k) for c in CC for k in ('W100', 'W75')]:
         try:
-            for e in search(korg='400', kcntry=cc, ktn=kw):
+            for e in search(kcntry=cc, ktn=kw):
                 seen.append(e['tier'])
                 if SINCE <= e['d'] <= today and LV(e['tier']) == 'ITF' and not re.search(r'\bJ\d|Junior|Boys|Girls', e['tier']): found[e['tid']] = e
         except Exception as ex: print('search fail ITF', cc, kw, ex)
