@@ -1,0 +1,510 @@
+{
+"Adam Walton": {
+"sf": "hard",
+"shot": "serve"
+},
+"Adolfo Daniel Vallejo": {
+"sf": null,
+"shot": null
+},
+"Adrian Mannarino": {
+"sf": null,
+"shot": "volley"
+},
+"Alejandro Davidovich Fokina": {
+"sf": "grass",
+"shot": "backhand"
+},
+"Alejandro Tabilo": {
+"sf": "clay",
+"shot": "drop shot"
+},
+"Aleksandar Kovacevic": {
+"sf": "indoor hard",
+"shot": "forehand"
+},
+"Aleksandr Shevchenko": {
+"sf": null,
+"shot": null
+},
+"Alex Michelsen": {
+"sf": "hard",
+"shot": "backhand"
+},
+"Alex Molcan": {
+"sf": null,
+"shot": null
+},
+"Alex de Minaur": {
+"sf": "grass",
+"shot": "backhand"
+},
+"Alexander Blockx": {
+"sf": null,
+"shot": null
+},
+"Alexander Bublik": {
+"sf": null,
+"shot": null
+},
+"Alexander Zverev": {
+"sf": null,
+"shot": null
+},
+"Alexei Popyrin": {
+"sf": "clay, hard",
+"shot": "forehand"
+},
+"Andrey Rublev": {
+"sf": null,
+"shot": "forehand"
+},
+"Arthur Cazaux": {
+"sf": null,
+"shot": "ace"
+},
+"Arthur Fery": {
+"sf": null,
+"shot": null
+},
+"Arthur Fils": {
+"sf": null,
+"shot": null
+},
+"Arthur Gea": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Arthur Rinderknech": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Ben Shelton": {
+"sf": "hard",
+"shot": "serve"
+},
+"Benjamin Bonzi": {
+"sf": "clay",
+"shot": "volley"
+},
+"Botic van de Zandschulp": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Brandon Nakashima": {
+"sf": "hard",
+"shot": "backhand"
+},
+"Cameron Norrie": {
+"sf": "hard",
+"shot": "backhand"
+},
+"Camilo Ugo Carabelli": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Carlos Alcaraz": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Casper Ruud": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Clement Chidekh": {
+"sf": null,
+"shot": null
+},
+"Coleman Wong": {
+"sf": null,
+"shot": null
+},
+"Corentin Moutet": {
+"sf": null,
+"shot": "drop shot, volley"
+},
+"Cruz Hewitt": {
+"sf": null,
+"shot": null
+},
+"Dalibor Svrcina": {
+"sf": null,
+"shot": null
+},
+"Damir Dzumhur": {
+"sf": null,
+"shot": null
+},
+"Dane Sweeny": {
+"sf": null,
+"shot": null
+},
+"Daniel Altmaier": {
+"sf": "hard",
+"shot": "backhand"
+},
+"Daniel Merida": {
+"sf": null,
+"shot": null
+},
+"Daniil Medvedev": {
+"sf": "hard",
+"shot": "return"
+},
+"Denis Shapovalov": {
+"sf": "grass",
+"shot": "overhead smash"
+},
+"Dino Prizmic": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Ethan Quinn": {
+"sf": "hard",
+"shot": "inside-out forehand"
+},
+"Fabian Marozsan": {
+"sf": "clay",
+"shot": "drop shot"
+},
+"Facundo Diaz Acosta": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Felix Auger-Aliassime": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Flavio Cobolli": {
+"sf": "clay",
+"shot": null
+},
+"Frances Tiafoe": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Francisco Cerundolo": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Hamad Medjedovic": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Henrique Rocha": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Holger Rune": {
+"sf": null,
+"shot": "forehand"
+},
+"Hubert Hurkacz": {
+"sf": "hard",
+"shot": "serve"
+},
+"Hugo Dellien": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Hugo Gaston": {
+"sf": "clay",
+"shot": null
+},
+"Ignacio Buse": {
+"sf": null,
+"shot": null
+},
+"Jacob Fearnley": {
+"sf": null,
+"shot": null
+},
+"Jaime Faria": {
+"sf": "clay",
+"shot": "backhand"
+},
+"Jakub Mensik": {
+"sf": "hard",
+"shot": "backhand down the line"
+},
+"James Duckworth": {
+"sf": "grass",
+"shot": "serve"
+},
+"Jan Choinski": {
+"sf": null,
+"shot": null
+},
+"Jan-Lennard Struff": {
+"sf": "clay",
+"shot": "backhand"
+},
+"Jaume Munar": {
+"sf": "clay",
+"shot": "serve"
+},
+"Jenson Brooksby": {
+"sf": null,
+"shot": null
+},
+"Jesper de Jong": {
+"sf": "clay",
+"shot": "drop shot"
+},
+"Jiri Lehecka": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Joao Fonseca": {
+"sf": null,
+"shot": null
+},
+"Juan Manuel Cerundolo": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Jurij Rodionov": {
+"sf": "indoor hard",
+"shot": null
+},
+"Kamil Majchrzak": {
+"sf": "hard",
+"shot": "drop shot"
+},
+"Karen Khachanov": {
+"sf": "clay, indoor hard",
+"shot": "serve"
+},
+"Kyrian Jacquet": {
+"sf": null,
+"shot": null
+},
+"Learner Tien": {
+"sf": "hard",
+"shot": "backhand"
+},
+"Lloyd Harris": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Lorenzo Musetti": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Lorenzo Sonego": {
+"sf": "clay",
+"shot": "serve, forehand"
+},
+"Luca Van Assche": {
+"sf": null,
+"shot": null
+},
+"Luciano Darderi": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Marco Trungelliti": {
+"sf": "hard",
+"shot": "volley"
+},
+"Marcos Giron": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Mariano Navone": {
+"sf": null,
+"shot": null
+},
+"Marin Cilic": {
+"sf": "hard, grass",
+"shot": null
+},
+"Martin Damm": {
+"sf": "hard",
+"shot": "serve"
+},
+"Martin Landaluce": {
+"sf": "grass",
+"shot": "backhand down the line"
+},
+"Matteo Arnaldi": {
+"sf": null,
+"shot": null
+},
+"Matteo Berrettini": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Mattia Bellucci": {
+"sf": null,
+"shot": null
+},
+"Michael Zheng": {
+"sf": null,
+"shot": null
+},
+"Miomir Kecmanovic": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Moise Kouame": {
+"sf": "all surfaces",
+"shot": "forehand"
+},
+"Nikoloz Basilashvili": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Nishesh Basavareddy": {
+"sf": null,
+"shot": null
+},
+"Novak Djokovic": {
+"sf": "hard",
+"shot": "backhand down the line, return"
+},
+"Nuno Borges": {
+"sf": null,
+"shot": null
+},
+"Otto Virtanen": {
+"sf": "hard",
+"shot": "serve"
+},
+"Pablo Carreno Busta": {
+"sf": "clay",
+"shot": "backhand"
+},
+"Pedro Martinez": {
+"sf": "clay",
+"shot": "drop shot"
+},
+"Quentin Halys": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Rafael Jodar": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Raphael Collignon": {
+"sf": null,
+"shot": null
+},
+"Rinky Hijikata": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Roman Andres Burruchaga": {
+"sf": "clay",
+"shot": "backhand"
+},
+"Roman Safiullin": {
+"sf": "hard",
+"shot": "forehand, serve"
+},
+"Sebastian Baez": {
+"sf": null,
+"shot": null
+},
+"Sebastian Korda": {
+"sf": "hard",
+"shot": "backhand"
+},
+"Sho Shimabukuro": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Stefanos Tsitsipas": {
+"sf": "grass",
+"shot": "forehand"
+},
+"Tallon Griekspoor": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Taylor Fritz": {
+"sf": null,
+"shot": "serve, forehand"
+},
+"Terence Atmane": {
+"sf": null,
+"shot": null
+},
+"Thanasi Kokkinakis": {
+"sf": "hard, clay",
+"shot": "forehand, serve"
+},
+"Thiago Agustin Tirante": {
+"sf": "hard",
+"shot": "forehand"
+},
+"Thiago Seyboth Wild": {
+"sf": "clay",
+"shot": "forehand down the line"
+},
+"Titouan Droguet": {
+"sf": null,
+"shot": null
+},
+"Toby Samuel": {
+"sf": null,
+"shot": null
+},
+"Tomas Machac": {
+"sf": "hard",
+"shot": "tweener"
+},
+"Tomas Martin Etcheverry": {
+"sf": null,
+"shot": null
+},
+"Tommy Paul": {
+"sf": null,
+"shot": "overhead"
+},
+"Tristan Schoolkate": {
+"sf": null,
+"shot": null
+},
+"Ugo Humbert": {
+"sf": "hard",
+"shot": "backhand"
+},
+"Valentin Royer": {
+"sf": "clay",
+"shot": "forehand"
+},
+"Valentin Vacherot": {
+"sf": "clay",
+"shot": "serve"
+},
+"Vit Kopriva": {
+"sf": "clay",
+"shot": "backhand"
+},
+"Yannick Hanfmann": {
+"sf": null,
+"shot": "backhand"
+},
+"Yibing Wu": {
+"sf": "hard",
+"shot": "backhand"
+},
+"Yunchaokete Bu": {
+"sf": "grass",
+"shot": "forehand"
+},
+"Zachary Svajda": {
+"sf": "hard",
+"shot": "backhand"
+},
+"Zizou Bergs": {
+"sf": "indoor hard",
+"shot": "serve"
+},
+"Zsombor Piros": {
+"sf": "hard",
+"shot": "forehand, return"
+}
+}
