@@ -469,17 +469,12 @@ def ta_elo(pages=False):
             cgi = 'player' if TOUR.get(n) == 'men' else 'wplayer'
             slugs = {"Christopher O'Connell": ['ChristopherOconnell', 'ChrisOconnell'], 'Irina-Camelia Begu-Crivoi': ['IrinaCameliaBegu', 'IrinaBegu'], 'Aleksandr Shevchenko': ['AlexanderShevchenko', 'AleksandrShevchenko2'], 'Clement Chidekh': ['ClementChidekh', 'ClementChidekh1'], 'Yafan Wang': ['YaFanWang', 'YafanWang', 'Wangyafan']}.get(n, []) + slugs
             for sl in slugs:
-                full = True
-                try: html = ta_get(f'https://www.tennisabstract.com/cgi-bin/{cgi}-classic.cgi?p={sl}&f=e1')
-                except Exception as e: html = ''
+                # robots.txt bars the classic pages with f= or q=, so only the plain player page is read
+                full = False
+                try: html = ta_get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={sl}')
+                except Exception as e: print('ta page fail', n, sl, e); time.sleep(3); continue
                 time.sleep(2.5)
-                m = re.search(r'<table id="elo-odds".*?</table>', html, re.S) or re.search(r'<table[^>]*>(?:(?!</table>).)*sElo.*?</table>', html, re.S)
-                if not m:
-                    full = False
-                    try: html = ta_get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={sl}')
-                    except Exception as e: print('ta page fail', n, sl, e); time.sleep(3); continue
-                    time.sleep(2.5)
-                    m = re.search(r'<table id="elo-odds".*?</table>', html, re.S)
+                m = re.search(r'<table id="elo-odds".*?</table>', html, re.S)
                 if not m: continue
                 S = {}
                 for r in table(m.group(0)):
