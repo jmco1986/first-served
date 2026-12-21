@@ -1,40 +1,38 @@
-"""Probe 2: favourite surface/shot (WTA bios), backhand gaps (Tennis Abstract), ATP ids (Wikidata) for the whole field."""
-import json, re, time, urllib.request, urllib.parse, os
+"""Probe 4: why surface Elo misses players; check TA report coverage and player pages."""
+import json, re, time, urllib.request, sys
+sys.path.insert(0, 'scripts')
 H = {'User-Agent': 'FirstServedBot/1.0 (https://jmco1986.github.io/first-served; personal fan app)'}
-def get(u, t=25):
-    return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=t).read().decode('utf-8', 'replace')
-txt = lambda h: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', h))
-names = sorted(set(json.load(open('data/names.json')).values()))
-P = {p['name']: p for p in json.load(open('data/players-field.json'))} if os.path.exists('data/players-field.json') else {}
-bh = json.load(open('data/probe-bh.json'))
-prev = json.load(open('data/probe-fav.json'))
-out = {'wta': prev['wta'], 'ta_bh': prev['ta_bh'], 'atp_id': prev['atp_id'], 'log': []}
-log = out['log'].append
-
-# 1 WTA player pages: every sentence mentioning favourite surface or shot
-wb = json.load(open('data/wtabio.json'))
-for n, v in wb.items():
-    if not v.get('id') or n in out['wta']: continue
-    try: h = get(f"https://www.wtatennis.com/players/{v['id']}/x")
-    except Exception as e: log(f'wta fail {n} {e}'); continue
-    t = txt(h)
-    hits = sorted(set(m.strip() for m in re.findall(r'[^.<>]{0,160}favou?rite (?:surface|shot|stroke)[^.<>]{0,120}', t, re.I)))
-    bhm = re.search(r'(one|two|single|double)[- ]handed backhand', t, re.I)
-    out['wta'][n] = {'fav': hits, 'bh': bhm.group(0) if bhm else None}
-    time.sleep(4)
-log(f"wta pages {len(out['wta'])}, with surface {sum(1 for v in out['wta'].values() if any(re.search('surface', x, re.I) for x in v['fav']))}, with shot {sum(1 for v in out['wta'].values() if any(re.search('shot|stroke', x, re.I) for x in v['fav']))}, with backhand {sum(1 for v in out['wta'].values() if v['bh'])}")
-
-# 2 Tennis Abstract: backhand for players Wikipedia missed (and a cross-check sample)
-for n in names:
-    if n in bh or n in out['ta_bh']: continue
-    slug = re.sub(r'[^A-Za-z]', '', n)
-    for cgi in ('player', 'wplayer'):
-        try: t = get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={slug}')
-        except Exception: continue
-        m = re.search(r'Plays:\s*(\w+)\s*\(([^)]*)\)', txt(t))
-        if m: out['ta_bh'][n] = m.group(0); break
-    time.sleep(0.4)
-log(f"tennis abstract plays found {len(out['ta_bh'])}")
-
-json.dump(out, open('data/probe-fav.json', 'w'), ensure_ascii=False, indent=0, sort_keys=True)
-open('data/probe.txt', 'w').write('\n'.join(out['log']))
+def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30).read().decode('utf-8', 'replace')
+import fetch
+out = []; log = out.append
+elo = json.load(open('data/elo.json'))
+field = sorted(set(fetch.NAMES.values()))
+miss = [n for n in field if n not in elo]
+log(f'missing {len(miss)}: {miss}')
+cell = lambda c: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).replace('&nbsp;', ' ').strip()
+for tour in ('atp', 'wta'):
+    h = get(f'https://tennisabstract.com/reports/{tour}_elo_ratings.html')
+    rows = re.findall(r'<tr[^>]*>(.*?)</tr>', h, re.S)
+    head = [cell(c) for c in re.findall(r'<th[^>]*>(.*?)</th>', rows[0], re.S)] if rows else []
+    names = []
+    for r in rows:
+        td = [cell(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
+        if len(td) > 2: names.append(dict(zip(head, td)).get('Player', ''))
+    log(f'{tour}: header {head}; rows {len(names)}; sample {names[:3]} last {names[-3:]}')
+    for n in miss:
+        sn = n.split()[-1].lower()
+        hits = [x for x in names if sn in x.lower()]
+        if hits: log(f'  {n} ~ {hits[:3]} canon->{[fetch.canon(x) for x in hits[:3]]}')
+    time.sleep(1)
+# player page sample
+for slug, cgi in [('MiomirKecmanovic', 'player'), ('AdamWalton', 'player')]:
+    try:
+        t = get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={slug}')
+        for m in re.finditer(r'(?i)elo', t):
+            seg = re.sub(r'\s+', ' ', t[max(0, m.start()-100):m.end()+160])
+            log(f'  {slug} ~ {seg}')
+            if len([o for o in out if slug in o]) > 25: break
+        js = re.findall(r'var\s+(\w*elo\w*)\s*=\s*([^;]{0,200});', t, re.I)
+        log(f'  {slug} js elo vars: {js[:10]}')
+    except Exception as e: log(f'{slug} fail {e}')
+open('data/probe.txt', 'w').write('\n'.join(out))
