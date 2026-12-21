@@ -467,6 +467,7 @@ def ta_elo(pages=False):
             parts = re.split(r'[ -]', base)
             slugs = list(dict.fromkeys(s for s in [''.join(parts), ''.join(p[:1].upper() + p[1:] for p in parts), ''.join(base.split()[:1] + base.split()[-1:]).replace('-', ''), ''.join(parts[-1:] + parts[:-1])] if s))
             cgi = 'player' if TOUR.get(n) == 'men' else 'wplayer'
+            slugs = {"Christopher O'Connell": ['ChristopherOconnell', 'ChrisOconnell'], 'Irina-Camelia Begu-Crivoi': ['IrinaCameliaBegu', 'IrinaBegu'], 'Aleksandr Shevchenko': ['AlexanderShevchenko', 'AleksandrShevchenko2'], 'Clement Chidekh': ['ClementChidekh', 'ClementChidekh1'], 'Yafan Wang': ['YaFanWang', 'YafanWang', 'Wangyafan']}.get(n, []) + slugs
             for sl in slugs:
                 try: html = ta_get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={sl}')
                 except Exception as e: print('ta page fail', n, sl, e); time.sleep(3); continue
