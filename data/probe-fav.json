@@ -82,116 +82,8 @@
 "Valentin Vacherot": "VA25"
 },
 "log": [
-"wta fail Coco Gauff HTTP Error 429: Too Many Requests",
-"wta fail Cristina Bucsa HTTP Error 429: Too Many Requests",
-"wta fail Daria Kasatkina HTTP Error 429: Too Many Requests",
-"wta fail Daria Snigur HTTP Error 429: Too Many Requests",
-"wta fail Darja Vidmanova HTTP Error 429: Too Many Requests",
-"wta fail Diana Shnaider HTTP Error 429: Too Many Requests",
-"wta fail Diane Parry HTTP Error 429: Too Many Requests",
-"wta fail Donna Vekic HTTP Error 429: Too Many Requests",
-"wta fail Ekaterina Alexandrova HTTP Error 429: Too Many Requests",
-"wta fail Elena Rybakina HTTP Error 429: Too Many Requests",
-"wta fail Elena-Gabriela Ruse HTTP Error 429: Too Many Requests",
-"wta fail Elina Svitolina HTTP Error 429: Too Many Requests",
-"wta fail Elisabetta Cocciaretto HTTP Error 429: Too Many Requests",
-"wta fail Elise Mertens HTTP Error 429: Too Many Requests",
-"wta fail Emerson Jones HTTP Error 429: Too Many Requests",
-"wta fail Emma Navarro HTTP Error 429: Too Many Requests",
-"wta fail Emma Raducanu HTTP Error 429: Too Many Requests",
-"wta fail Fiona Ferro HTTP Error 429: Too Many Requests",
-"wta fail Francesca Jones HTTP Error 429: Too Many Requests",
-"wta fail Hailey Baptiste HTTP Error 429: Too Many Requests",
-"wta fail Han Shi HTTP Error 429: Too Many Requests",
-"wta fail Hanne Vandewinkel HTTP Error 429: Too Many Requests",
-"wta fail Harriet Dart HTTP Error 429: Too Many Requests",
-"wta fail Iga Swiatek HTTP Error 429: Too Many Requests",
-"wta fail Irina-Camelia Begu-Crivoi HTTP Error 429: Too Many Requests",
-"wta fail Iva Jovic HTTP Error 429: Too Many Requests",
-"wta fail Janice Tjen HTTP Error 429: Too Many Requests",
-"wta fail Jaqueline Cristian HTTP Error 429: Too Many Requests",
-"wta fail Jasmine Paolini HTTP Error 429: Too Many Requests",
-"wta fail Jelena Ostapenko HTTP Error 429: Too Many Requests",
-"wta fail Jessica Bouzas Maneiro HTTP Error 429: Too Many Requests",
-"wta fail Jessica Pegula HTTP Error 429: Too Many Requests",
-"wta fail Jil Teichmann HTTP Error 429: Too Many Requests",
-"wta fail Julia Grabher HTTP Error 429: Too Many Requests",
-"wta fail Kaitlin Quevedo HTTP Error 429: Too Many Requests",
-"wta fail Kamilla Rakhimova HTTP Error 429: Too Many Requests",
-"wta fail Karolina Muchova HTTP Error 429: Too Many Requests",
-"wta fail Karolina Pliskova HTTP Error 429: Too Many Requests",
-"wta fail Katarzyna Kawa HTTP Error 429: Too Many Requests",
-"wta fail Katerina Siniakova HTTP Error 429: Too Many Requests",
-"wta fail Katie Boulter HTTP Error 429: Too Many Requests",
-"wta fail Katie Volynets HTTP Error 429: Too Many Requests",
-"wta fail Kayla Day HTTP Error 429: Too Many Requests",
-"wta fail Kimberly Birrell HTTP Error 429: Too Many Requests",
-"wta fail Kristina Liutova HTTP Error 429: Too Many Requests",
-"wta fail Lanlana Tararudee HTTP Error 429: Too Many Requests",
-"wta fail Laura Samson HTTP Error 429: Too Many Requests",
-"wta fail Leolia Jeanjean HTTP Error 429: Too Many Requests",
-"wta fail Leylah Fernandez HTTP Error 429: Too Many Requests",
-"wta fail Leyre Romero Gormaz HTTP Error 429: Too Many Requests",
-"wta fail Lilli Tagger HTTP Error 429: Too Many Requests",
-"wta fail Linda Noskova HTTP Error 429: Too Many Requests",
-"wta fail Lisa Pigato HTTP Error 429: Too Many Requests",
-"wta fail Liudmila Samsonova HTTP Error 429: Too Many Requests",
-"wta fail Lois Boisson HTTP Error 429: Too Many Requests",
-"wta fail Lucrezia Stefanini HTTP Error 429: Too Many Requests",
-"wta fail Madison Keys HTTP Error 429: Too Many Requests",
-"wta fail Magda Linette HTTP Error 429: Too Many Requests",
-"wta fail Magdalena Frech HTTP Error 429: Too Many Requests",
-"wta fail Maja Chwalinska HTTP Error 429: Too Many Requests",
-"wta fail Mananchaya Sawangkaew HTTP Error 429: Too Many Requests",
-"wta fail Maria Sakkari HTTP Error 429: Too Many Requests",
-"wta fail Maria Timofeeva HTTP Error 429: Too Many Requests",
-"wta fail Marie Bouzkova HTTP Error 429: Too Many Requests",
-"wta fail Marta Kostyuk HTTP Error 429: Too Many Requests",
-"wta fail Maya Joint HTTP Error 429: Too Many Requests",
-"wta fail Mayar Sherif HTTP Error 429: Too Many Requests",
-"wta fail McCartney Kessler HTTP Error 429: Too Many Requests",
-"wta fail Mirra Andreeva HTTP Error 429: Too Many Requests",
-"wta fail Moyuka Uchijima HTTP Error 429: Too Many Requests",
-"wta fail Naomi Osaka HTTP Error 429: Too Many Requests",
-"wta fail Nikola Bartunkova HTTP Error 429: Too Many Requests",
-"wta fail Noma Noha Akugue HTTP Error 429: Too Many Requests",
-"wta fail Oleksandra Oliynykova HTTP Error 429: Too Many Requests",
-"wta fail Olivia Gadecki HTTP Error 429: Too Many Requests",
-"wta fail Panna Udvardy HTTP Error 429: Too Many Requests",
-"wta fail Paula Badosa HTTP Error 429: Too Many Requests",
-"wta fail Petra Marcinko HTTP Error 429: Too Many Requests",
-"wta fail Peyton Stearns HTTP Error 429: Too Many Requests",
-"wta fail Polina Kudermetova HTTP Error 429: Too Many Requests",
-"wta fail Priscilla Hon HTTP Error 429: Too Many Requests",
-"wta fail Qinwen Zheng HTTP Error 429: Too Many Requests",
-"wta fail Reese Brantmeier HTTP Error 429: Too Many Requests",
-"wta fail Renata Zarazua HTTP Error 429: Too Many Requests",
-"wta fail Sara Bejlek HTTP Error 429: Too Many Requests",
-"wta fail Shuai Zhang HTTP Error 429: Too Many Requests",
-"wta fail Sinja Kraus HTTP Error 429: Too Many Requests",
-"wta fail Sloane Stephens HTTP Error 429: Too Many Requests",
-"wta fail Solana Sierra HTTP Error 429: Too Many Requests",
-"wta fail Sonay Kartal HTTP Error 429: Too Many Requests",
-"wta fail Sorana Cirstea HTTP Error 429: Too Many Requests",
-"wta fail Talia Gibson HTTP Error 429: Too Many Requests",
-"wta fail Tamara Korpatsch HTTP Error 429: Too Many Requests",
-"wta fail Tatiana Prozorova HTTP Error 429: Too Many Requests",
-"wta fail Tatjana Maria HTTP Error 429: Too Many Requests",
-"wta fail Taylah Preston HTTP Error 429: Too Many Requests",
-"wta fail Taylor Townsend HTTP Error 429: Too Many Requests",
-"wta fail Tereza Valentova HTTP Error 429: Too Many Requests",
-"wta fail Veronika Podrez HTTP Error 429: Too Many Requests",
-"wta fail Victoria Mboko HTTP Error 429: Too Many Requests",
-"wta fail Viktorija Golubic HTTP Error 429: Too Many Requests",
-"wta fail Xinyu Wang HTTP Error 429: Too Many Requests",
-"wta fail Xiyu Wang HTTP Error 429: Too Many Requests",
-"wta fail Yafan Wang HTTP Error 429: Too Many Requests",
-"wta fail Yulia Putintseva HTTP Error 429: Too Many Requests",
-"wta fail Yuliia Starodubtseva HTTP Error 429: Too Many Requests",
-"wta fail Zeynep Sonmez HTTP Error 429: Too Many Requests",
-"wta pages 23, with surface 5, with shot 3, with backhand 0",
-"tennis abstract plays found 18",
-"atp ids 80"
+"wta pages 130, with surface 45, with shot 28, with backhand 2",
+"tennis abstract plays found 18"
 ],
 "ta_bh": {
 "Adam Walton": "Plays: Right (two-handed backhand)",
@@ -313,6 +205,527 @@
 ]
 },
 "Clara Tauson": {
+"bh": null,
+"fav": []
+},
+"Coco Gauff": {
+"bh": null,
+"fav": [
+"Candi, excelled in gymnastics before competing in track and field at Florida State University Previously worked with Diego Moyano Started playing tennis at six Favorite surface is hard, describes her playing style as aggressive as possible with a big serve; depends on her quickness and athletici"
+]
+},
+"Cristina Bucsa": {
+"bh": null,
+"fav": [
+"Bucsa (father) Trains and lives in Cantabria, Spain Hobbies include reading books and enjoying walks through nature Idolizes Serena Williams and Kim Clijsters Favorite surface is grass Plays Right-Handed Career High 30 Height 5' 9\" (1"
+]
+},
+"Daria Kasatkina": {
+"bh": null,
+"fav": [
+"Cipolla Parents are Sergey and Tatiana; brother is Alexsandr, who also serves as her fitness trainer; introduced to tennis by brother at age 6 Baseliner whose favorite surface is clay; favorite shot is forehand Loves soccer (favorite team is FC Barcelona) Best tennis memory is winning Roland Ga"
+]
+},
+"Daria Snigur": {
+"bh": null,
+"fav": [
+"Also reached QF at WTA 125 Warsaw and Caldas Da Rainha and won 11th career ITF title at W75 Glasgow In 2024, achieved her best Tour results on her favorite surface of grass at Wimbledon and Nottingham with 2r; also made Australian Open main draw for the first time reaching 1r as a q",
+"Mother Viktoria works in science Favorite surface is grass and tournament is Wimbledon Enjoyed watching Novak Djokovic matches when she was younger Plays Right-Handed Ca"
+]
+},
+"Darja Vidmanova": {
+"bh": null,
+"fav": []
+},
+"Diana Shnaider": {
+"bh": null,
+"fav": []
+},
+"Diane Parry": {
+"bh": null,
+"fav": [
+"ne Parry Stats\" } ] } Overview Matches Stats Record Stories Loading videos Biography Coached by Thomas Hogstedt and Julie Coin Started playing tennis aged five Favorite surface is hard Plays Right-Handed Career High 30 Height 5' 7\" (1"
+]
+},
+"Donna Vekic": {
+"bh": null,
+"fav": [
+"es Stats Record Stories Loading videos Biography Both parents played professional sports: mother, Brankica (track hurdler) and father, Igor (soccer goalkeeper) Favorite surface is hard Speaks Croatian, English and Italian Self-described as strong-willed, determined and extremely competitive Play"
+]
+},
+"Ekaterina Alexandrova": {
+"bh": null,
+"fav": [
+"Began playing tennis at age 6 Favorite shot is forehand; favorite surface is hard Speaks Russian, English and Czech Likes to cook, especially making cakes Admires Serena Williams Plays Right-Ha"
+]
+},
+"Elena Rybakina": {
+"bh": null,
+"fav": [
+"ndrei Cheshnokov (Elena Vesnina's former coach) and Evgenia Kulikovskaya Nominated for 2019 WTA Newcomer of the Year Award Started playing tennis aged five and favorite surface is hard Plays Right-Handed Career High 1 Height 6' 0'' (1"
+]
+},
+"Elena-Gabriela Ruse": {
+"bh": null,
+"fav": []
+},
+"Elina Svitolina": {
+"bh": null,
+"fav": []
+},
+"Elisabetta Cocciaretto": {
+"bh": null,
+"fav": []
+},
+"Elise Mertens": {
+"bh": null,
+"fav": []
+},
+"Emerson Jones": {
+"bh": null,
+"fav": []
+},
+"Emma Navarro": {
+"bh": null,
+"fav": []
+},
+"Emma Raducanu": {
+"bh": null,
+"fav": [
+"Born in Toronto and moved to Bromley, south of London, at the age of two Favorite shot is forehand and favorite surface is hard Started playing tennis aged five In the summer of 2021, completed her A-level exams in maths and English Has a"
+]
+},
+"Fiona Ferro": {
+"bh": null,
+"fav": [
+"Favorite shot is her forehand and favorite tournament is Roland Garros, although enjoys playing on every surface Best tennis memory s"
+]
+},
+"Francesca Jones": {
+"bh": null,
+"fav": []
+},
+"Hailey Baptiste": {
+"bh": null,
+"fav": []
+},
+"Han Shi": {
+"bh": null,
+"fav": []
+},
+"Hanne Vandewinkel": {
+"bh": null,
+"fav": []
+},
+"Harriet Dart": {
+"bh": null,
+"fav": []
+},
+"Iga Swiatek": {
+"bh": null,
+"fav": []
+},
+"Irina-Camelia Begu-Crivoi": {
+"bh": null,
+"fav": []
+},
+"Iva Jovic": {
+"bh": null,
+"fav": [
+"videos Biography Coached by Thomas Gutteridge Raised in Torrance, California Tennis idols are Novak Djokovic and Belinda Bencic Started playing tennis at age 5 Favorite surface is grass Plays with a Yonex VCORE racquet Plays Right-Handed Career High 11 Height 5' 8\" (1"
+]
+},
+"Janice Tjen": {
+"bh": null,
+"fav": []
+},
+"Jaqueline Cristian": {
+"bh": null,
+"fav": [
+"0319/jaqueline-cristian/stats\", \"name\": \"Jaqueline Cristian Stats\" } ] } Overview Matches Stats Record Stories Loading videos Biography Coached by Javier Marti Favorite surface is clay Started playing tennis aged five Plays Right-Handed Career High 28 Height 5' 11'' (1"
+]
+},
+"Jasmine Paolini": {
+"bh": null,
+"fav": [
+"Mother is of Ghanaian/Polish descent Idolizes Roger Federer Favorite shot is her forehand and favorite surface is clay Speaks Italian, English and Polish Plays Right-Handed Career High 4 Height 5' 4\" (1"
+]
+},
+"Jelena Ostapenko": {
+"bh": null,
+"fav": [
+"duated from art academy in California and lives there now); also has a dog named Juljeta Introduced to tennis at age 5 by mother (who was also her first coach) Favorite shots are serve and backhand; favorite surfaces are grass and hard; favorite tournament is Wimbledon Speaks Russian, Latvian"
+]
+},
+"Jessica Bouzas Maneiro": {
+"bh": null,
+"fav": [
+"ing videos Biography Currently working with coach Cesar Fabregas Started playing tennis at five years old; always enjoyed sports and chose tennis over football Favorite surface is clay, but also loves grass because of Wimbledon; favorite shot is backhand Was a fan of Garbiñe Muguruza and Rafa Na"
+]
+},
+"Jessica Pegula": {
+"bh": null,
+"fav": [
+"and Kelly; also has three pets - Laura played Division I college tennis at the University of Pittsburgh Introduced to tennis by family at age 7 Nickname is JP Favorite shot is backhand down the line; favorite tournament is the US Open Tennis idol was Martina Hingis One word to describe her w"
+]
+},
+"Jil Teichmann": {
+"bh": null,
+"fav": [
+"Favorite surface is clay and favorite tournament is the Australian Open Best tennis memory so far is winning her maiden title at 2019 Pr"
+]
+},
+"Julia Grabher": {
+"bh": null,
+"fav": [
+"ayers/320316/julia-grabher/stats\", \"name\": \"Julia Grabher Stats\" } ] } Overview Matches Stats Record Stories Loading videos Biography Coached by Gunter Bresnik Favorite surface is clay Started playing tennis aged six Plays Right-Handed Career High 54 Height 5' 7\" (1"
+]
+},
+"Kaitlin Quevedo": {
+"bh": null,
+"fav": []
+},
+"Kamilla Rakhimova": {
+"bh": null,
+"fav": [
+"e\": \"Kamilla Rakhimova Stats\" } ] } Overview Matches Stats Record Stories Loading videos Biography Coached by Yulia Pilchikova Started playing tennis aged five Favorite surface is hard Plays Right-Handed Career High 44 Height 5' 6'' (1"
+]
+},
+"Karolina Muchova": {
+"bh": null,
+"fav": []
+},
+"Karolina Pliskova": {
+"bh": null,
+"fav": []
+},
+"Katarzyna Kawa": {
+"bh": null,
+"fav": [
+"Lives and trains in Poznan, Poland Parents are Anna and Jacek, sister is Monika Hobbies include reading and traveling Idolizes Justine Henin and Novak Djokovic Favorite shot is her backhand and her favorite surfaces to compete on are both clay and grass Plays Right-Handed Career High 106 Heig"
+]
+},
+"Katerina Siniakova": {
+"bh": null,
+"fav": [
+"Favorite surface is hardcourt; favorite tournament is Australian Open Favorite city is Paris Tennis idol growing up was Maria Sharapova"
+]
+},
+"Katie Boulter": {
+"bh": null,
+"fav": []
+},
+"Katie Volynets": {
+"bh": null,
+"fav": [
+"ame\": \"Katie Volynets Stats\" } ] } Overview Matches Stats Record Stories Loading videos Biography Coached by Collin Altamirano Born in Walnut Creek, California Favorite surface is hard Plays Right-Handed Career High 56 Height 5' 7'' (1"
+]
+},
+"Kayla Day": {
+"bh": null,
+"fav": [
+"Mother is Dana; father is Andrew Started playing tennis aged eight after watching her mother play Favourite surface is clay, favourite shot is forehand; off-court enjoys cooking Speaks English and Czech (mother's family background) Plays Left-Handed Career Hi"
+]
+},
+"Kimberly Birrell": {
+"bh": null,
+"fav": [
+"Stats Record Stories Loading videos Biography Coached by Nicole Pratt and Chris Mahony Mother is Ros; brother is Cade Started playing at age 4; baseliner whose favorite shot is forehand; favorite surface is hard Enjoys reading, watching movies, hanging out with friends, the beach and spending"
+]
+},
+"Kristina Liutova": {
+"bh": null,
+"fav": []
+},
+"Lanlana Tararudee": {
+"bh": null,
+"fav": []
+},
+"Laura Samson": {
+"bh": null,
+"fav": []
+},
+"Leolia Jeanjean": {
+"bh": null,
+"fav": []
+},
+"Leylah Fernandez": {
+"bh": null,
+"fav": []
+},
+"Leyre Romero Gormaz": {
+"bh": null,
+"fav": []
+},
+"Lilli Tagger": {
+"bh": "one-handed backhand",
+"fav": []
+},
+"Linda Noskova": {
+"bh": null,
+"fav": []
+},
+"Lisa Pigato": {
+"bh": null,
+"fav": []
+},
+"Liudmila Samsonova": {
+"bh": null,
+"fav": [
+"rents are Dmitry Samsonov and Svetlana Samsonova Hobbies include listening to and playing music, attending concerts and watching films Idolizes Maria Sharapova Favorite shot is her forehand and favorite surface to play on is hard court Plays Right-Handed Career High 12 Height 5' 11\" (1"
+]
+},
+"Lois Boisson": {
+"bh": null,
+"fav": []
+},
+"Lucrezia Stefanini": {
+"bh": null,
+"fav": [
+"efanini Stats\" } ] } Overview Matches Stats Record Stories Loading videos Biography Coached by Ferdinando Bonuccelli Started playing tennis at the age of eight Favorite shot is longline backhand Mother is Roberta Ardinghi; Father is Marco Stefanini Plays Right-Handed Career High 99 Height 5'"
+]
+},
+"Madison Keys": {
+"bh": null,
+"fav": [
+"Was introduced to tennis by watching it on television as a little girl Favorite shot is serve; favorite surface is hard court Favorite food is tacos; favorite movie is Imitation Game; favorite singer is Beyonce; favorite types of m"
+]
+},
+"Magda Linette": {
+"bh": null,
+"fav": [
+"Previously worked with Nikola Horvat and Izo Zunic Parents are Tomasz and Beata; sister is Dagmara Started playing at age 6, favorite shot is backhand; favorite surfaces are hard and grass, and favorite tournament is Roland Garros Tennis idol growing up was Monica Seles Plays Right-Hande"
+]
+},
+"Magdalena Frech": {
+"bh": null,
+"fav": []
+},
+"Maja Chwalinska": {
+"bh": null,
+"fav": []
+},
+"Mananchaya Sawangkaew": {
+"bh": null,
+"fav": []
+},
+"Maria Sakkari": {
+"bh": null,
+"fav": [
+"uced to tennis by parents at age 6; mother played on WTA and achieved a Top 50 singles ranking Born and raised in Athens; moved to Barcelona at age 18 to train Favorite surfaces are hard and clay; favorite shot is serve Tennis idols are Serena Williams, Rafael Nadal and Roger Federer During free"
+]
+},
+"Maria Timofeeva": {
+"bh": null,
+"fav": [
+"Loading videos Biography Currently coached by Bastian Suwanprateep & Alexander Waske Training base is Koper, Slovenia Started playing tennis at the age of six Favorite shot is backhand Likes to listen to Jack Harlow and Post Malone Finished high school and is interested in psychology Growing"
+]
+},
+"Marie Bouzkova": {
+"bh": null,
+"fav": []
+},
+"Marta Kostyuk": {
+"bh": null,
+"fav": [
+"age five One of first coaches was her uncle Taras Beyko, a respected player for the USSR and Ukraine in the late 1980s and early 1990s Currently managed by IMG Favorite shot is her serve Plays Right-Handed Career High 10 Height 5' 9\" (1"
+]
+},
+"Maya Joint": {
+"bh": null,
+"fav": []
+},
+"Mayar Sherif": {
+"bh": null,
+"fav": []
+},
+"McCartney Kessler": {
+"bh": null,
+"fav": []
+},
+"Mirra Andreeva": {
+"bh": null,
+"fav": [
+"gan playing aged six, but moved to Sochi and then Cannes, France, with sister to set up training base with coaches Jean-Rene Lisnard and Jean-Christophe Faurel Favorite surface is clay Represented by IMG Plays Right-Handed Career High 2 Height 5' 9'' (1"
+]
+},
+"Moyuka Uchijima": {
+"bh": null,
+"fav": [
+"erview Matches Stats Record Stories Loading videos Biography Coached by Timothy Nichols Fitness coach is Mario Jelcic Started playing tennis at the age of nine Favorite surface is clay Favorite players growing up were Roger Federer and Kei Nishikori Likes to listen to BTS Plays Right-Handed Care"
+]
+},
+"Naomi Osaka": {
+"bh": null,
+"fav": []
+},
+"Nikola Bartunkova": {
+"bh": null,
+"fav": []
+},
+"Noma Noha Akugue": {
+"bh": null,
+"fav": [
+"ger brothers named Gideon and Joseph Enjoys dancing and music; favourite food is burger Father Roland signed her up for kindergarten tennis when she was little Favourite surface is hardcourt; favourite shot is forehand Role models include Naomi Osaka Achieved one of her first big goals in becomin"
+]
+},
+"Oleksandra Oliynykova": {
+"bh": null,
+"fav": [
+"Her younger brother Nazar also plays tennis Likes to play with a defensive style Favourite surface is clay Growing up looked up to Roger Federer Plays Right-Handed Career High 41 Height - Birthday Jan 3, 2001 January 3"
+]
+},
+"Olivia Gadecki": {
+"bh": null,
+"fav": []
+},
+"Panna Udvardy": {
+"bh": null,
+"fav": []
+},
+"Paula Badosa": {
+"bh": null,
+"fav": [
+"ledo & Jorge García Born in New York City, often trains in Barcelona, near her hometown Begur in the Costa Brava, but lives in Dubai Aggressive baseliner whose favorite shot is serve"
+]
+},
+"Petra Marcinko": {
+"bh": null,
+"fav": []
+},
+"Peyton Stearns": {
+"bh": null,
+"fav": [
+"ersity of Texas, helping the Longhorns capture back-to-back NCAA team titles; she became the first player in the program's history to win an NCAA Singles crown Favorite surface is hard Plays Right-Handed Career High 28 Height 5' 8\" (1"
+]
+},
+"Polina Kudermetova": {
+"bh": null,
+"fav": []
+},
+"Priscilla Hon": {
+"bh": null,
+"fav": [
+"gs are Hannah and Joannah Hobbies include going to the beach, food, getting lost exploring in a new place for vacation Idolizes Justine Henin and Roger Federer Favorite shot is her backhand and favorite surface to play on is hard court Plays Right-Handed Career High 94 Height 5' 8\" Birthday M"
+]
+},
+"Qinwen Zheng": {
+"bh": null,
+"fav": []
+},
+"Reese Brantmeier": {
+"bh": null,
+"fav": []
+},
+"Renata Zarazua": {
+"bh": null,
+"fav": []
+},
+"Sara Bejlek": {
+"bh": null,
+"fav": []
+},
+"Shuai Zhang": {
+"bh": null,
+"fav": []
+},
+"Sinja Kraus": {
+"bh": null,
+"fav": [
+"Best tennis memories are playing Billie Jean King Cup for Austria, winning her first WTA 125 at Cali and winning two ITF tournaments at home in Austria in 2025 Favorite surface is clay, favorite city is New York (where she first started playing tennis) Sponsored by Head and Lotto Plays Right-Han"
+]
+},
+"Sloane Stephens": {
+"bh": null,
+"fav": [
+"Kamau Murray; Also previously worked with Francisco Roig, Paul Annacone and Nick Saviano Mother is Sybil Smith, a collegiate swimmer; brother is Shawn Farrell Favorite surface is clay Started playing at age 9 when mother introduced her to the sport in Fresno, CA Extremely passionate about her f"
+]
+},
+"Solana Sierra": {
+"bh": null,
+"fav": []
+},
+"Sonay Kartal": {
+"bh": null,
+"fav": []
+},
+"Sorana Cirstea": {
+"bh": null,
+"fav": [
+"is Mihai; younger brother's name is Mihnea; full name is Sorana Mihaela Cirstea Speaks Romanian, English and Spanish and is studying French Likes all surfaces; favorite shot is forehand; most admires Steffi Graf Enjoys playing all ball sports, going shopping, watching movies, reading and doin"
+]
+},
+"Talia Gibson": {
+"bh": null,
+"fav": []
+},
+"Tamara Korpatsch": {
+"bh": null,
+"fav": []
+},
+"Tatiana Prozorova": {
+"bh": null,
+"fav": []
+},
+"Tatjana Maria": {
+"bh": "one-handed backhand",
+"fav": []
+},
+"Taylah Preston": {
+"bh": null,
+"fav": []
+},
+"Taylor Townsend": {
+"bh": null,
+"fav": []
+},
+"Tereza Valentova": {
+"bh": null,
+"fav": []
+},
+"Veronika Podrez": {
+"bh": null,
+"fav": []
+},
+"Victoria Mboko": {
+"bh": null,
+"fav": []
+},
+"Viktorija Golubic": {
+"bh": null,
+"fav": [
+"ow Swiss nationals Has a sister, Natalija and two brothers, Kristijan and David Began playing tennis at age 5; sister played tennis and family was fan of sport Favorite surface is hard; favorite shot is backhand Tennis idol growing up was Monica Seles (played with two hands both sides until age"
+]
+},
+"Xinyu Wang": {
+"bh": null,
+"fav": [
+"Describes her game as \"aggressive and decisive\" Best moment in tennis to date was playing Maria Sharapova at Shenzhen in 2019 Favorite surface is hard and favorite tournaments are the Australian and US Opens Li Na was her role model growing up Long-term goal is"
+]
+},
+"Xiyu Wang": {
+"bh": null,
+"fav": [
+"es Loading videos Biography Previously worked with Mico Ratkovic; trains in Beijing Father is Frank Wang, owner of a fabric factory, while mother is Ma Xiaodan Favorite surface is hard, started playing tennis aged eight In spare time, enjoys making Lego and watching anime Plays Left-Handed Caree"
+]
+},
+"Yafan Wang": {
+"bh": null,
+"fav": []
+},
+"Yulia Putintseva": {
+"bh": null,
+"fav": [
+"ticing at Spartak Club in Moscow Moved to Paris to attend Mouratoglou Academy after winning a big Under 14s event; has trained there ever since Baseliner whose favorite shot is forehand; favorite surface is clay"
+]
+},
+"Yuliia Starodubtseva": {
+"bh": null,
+"fav": [
+"/yuliia-starodubtseva/stats\", \"name\": \"Yuliia Starodubtseva Stats\" } ] } Overview Matches Stats Record Stories Loading videos Biography Coached by Pearse Dolan Favorite shot is forehand and favors playing on hardcourt At age of 17 went to Old Dominion University, Virginia Started playing tenn"
+]
+},
+"Zeynep Sonmez": {
 "bh": null,
 "fav": []
 }
