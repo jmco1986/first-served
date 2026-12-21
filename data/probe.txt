@@ -1,91 +1,110 @@
-AO player keys: ['birth_place', 'career_loses', 'career_prize_money', 'career_titles', 'career_wins', 'coach', 'dob', 'events_contested', 'first_name', 'full_name', 'gender', 'hero_image', 'hero_image_144', 'hero_image_240', 'image', 'last_name', 'nationality', 'nid', 'player_display_variant', 'player_height', 'player_icon', 'player_id', 'player_image', 'player_weight', 'profile_image_104', 'profile_image_32', 'profile_link', 'promoted', 'promoted_weight', 'rankings', 'resident_of', 'short_name', 'social_handles', 'tour_id', 'turned_pro', 'uuid']
-AO sample: {"player_id": "ATPBK92", "player_icon": {"url": "https://ausopen.com/sites/default/files/styles/96x96/public/202501/15/bublik-removebg.png?itok=MKD_vcKX"}, "player_image": {"2026": {"350": "https://ausopen.com/sites/default/files/styles/350x/public/trading-cards/2025/mpr16996-1.jpg?itok=piAXeY7K", "500": "https://ausopen.com/sites/default/files/styles/500x/public/trading-cards/2025/mpr16996-1.jpg?itok=9vwSN9eC", "768": "https://ausopen.com/sites/default/files/styles/768x/public/trading-cards/2025/mpr16996-1.jpg?itok=AIPe7bCn"}}, "player_display_variant": {"value": 10, "label": "Singles Seed"},
-WTA json https://api.wtatennis.com/tennis/players/324166 keys ['countryCode', 'dateOfBirth', 'firstName', 'fullName', 'id', 'lastName', 'metadata']
-   {}
-WTA fail https://api.wtatennis.com/tennis/players/324166/bio HTTP Error 404: Not Found
-WTA page https://www.wtatennis.com/players/324166/rybakina 229788
-   ~ ion failed: ",e)})}); Skip to mai
-   ~ <section class="profile-header js-player-item-favourite profile-header--a profile-header__page-grid" data-player-id="324166" data-player-name="Elena Rybakina" data-widget="player-
-   ~ <button class="profile-header__star js-favourite-player-button sbtn sbtn--large sbtn--fill sbtn--icon-large u-show-tablet" aria-label="Add to favorites" data-add-favour
-   ~ ourite-player-button sbtn sbtn--large sbtn--fill sbtn--icon-large u-show-tablet" aria-label="Add to favorites" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-
-   ~ tn--fill sbtn--icon-large u-show-tablet" aria-label="Add to favorites" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="
-   ~ ge u-show-tablet" aria-label="Add to favorites" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tra
-   ~ label="Add to favorites" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tracking-event="click_track" data-track
-   ~ " data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tracking-event="click_track" data-tracking-category="control"
-   ~ tton click" data-tracking-event="click_track" data-tracking-category="control" data-tracking-type="make favourite" data-tracking-detail="Elena Rybakina" data-tracking-widget-type="Tennis Player Info Widget" data-tracking-widget-name="Player Profile
-   ~ s.svg#icn-star-filled"> <button class="profile-header__star js-favourite-player-button sbtn sbtn--large sbtn--fill u-hide-tablet" data-add-favourite-text="Add to favorites" data-remove-favouri
-   ~ profile-header__star js-favourite-player-button sbtn sbtn--large sbtn--fill u-hide-tablet" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="
-   ~ -favourite-player-button sbtn sbtn--large sbtn--fill u-hide-tablet" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tra
-   ~ btn--fill u-hide-tablet" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tracking-event="click_track" data-track
-   ~ " data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tracking-event="click_track" data-tracking-category="control"
-   ~ tton click" data-tracking-event="click_track" data-tracking-category="control" data-tracking-type="make favourite" data-tracking-detail="Elena Rybakina" data-tracking-widget-type="Tennis Player Info Widget" data-tracking-widget-name="Player Profile
-   ~ resources/v7.58.12/i/svg-output/icons.svg#icn-star-filled"> Favorite <h1 class="profile-header__name h-2
-   ~ r_header" data-widget="wsc/wsc" data-page="1" data-visibility="both" data-min-required="3" data-use-favourites="false" data-max-count="30" data-horizontal-stories="true" >
-   ~ Started playing tennis aged five and favorite surface is hard
-   ~ e/sticky-page-hero"> .page-background { --page-bg-color: var(--surface-container-surface-container); } <section class="profile-header js-player-
-   ~ "> .page-background { --page-bg-color: var(--surface-container-surface-container); } <section class="profile-header js-player-item-favourite pro
-   ~ Started playing tennis aged five and favorite surface is hard
-   ~ data-is-inactive="false" data-is-legend="false" > <source cla
-   ~ "false" data-is-legend="false" > <source class="" srcset="https:/
-   ~ class="profile-header__headshot-wrap player-headshot full-body lazy-image-wrapper "> <source class="" srcset="https://photoresources.wtatennis.com/photo-resources/2026/04/08/4df9f8fa-4f03-4
-   ~ loading="eager" > Inactive <button cl
-WTA json https://api.wtatennis.com/tennis/players/320760 keys ['countryCode', 'dateOfBirth', 'firstName', 'fullName', 'id', 'lastName', 'metadata']
-   {}
-WTA fail https://api.wtatennis.com/tennis/players/320760/bio HTTP Error 404: Not Found
-WTA page https://www.wtatennis.com/players/320760/sabalenka 231389
-   ~ ion failed: ",e)})}); Skip to mai
-   ~ <section class="profile-header js-player-item-favourite profile-header--a profile-header__page-grid" data-player-id="320760" data-player-name="Aryna Sabalenka" data-widget="player
-   ~ <button class="profile-header__star js-favourite-player-button sbtn sbtn--large sbtn--fill sbtn--icon-large u-show-tablet" aria-label="Add to favorites" data-add-favour
-   ~ ourite-player-button sbtn sbtn--large sbtn--fill sbtn--icon-large u-show-tablet" aria-label="Add to favorites" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-
-   ~ tn--fill sbtn--icon-large u-show-tablet" aria-label="Add to favorites" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="
-   ~ ge u-show-tablet" aria-label="Add to favorites" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tra
-   ~ label="Add to favorites" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tracking-event="click_track" data-track
-   ~ " data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tracking-event="click_track" data-tracking-category="control"
-   ~ tton click" data-tracking-event="click_track" data-tracking-category="control" data-tracking-type="make favourite" data-tracking-detail="Aryna Sabalenka" data-tracking-widget-type="Tennis Player Info Widget" data-tracking-widget-name="Player Profile
-   ~ s.svg#icn-star-filled"> <button class="profile-header__star js-favourite-player-button sbtn sbtn--large sbtn--fill u-hide-tablet" data-add-favourite-text="Add to favorites" data-remove-favouri
-   ~ profile-header__star js-favourite-player-button sbtn sbtn--large sbtn--fill u-hide-tablet" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="
-   ~ -favourite-player-button sbtn sbtn--large sbtn--fill u-hide-tablet" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tra
-   ~ btn--fill u-hide-tablet" data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tracking-event="click_track" data-track
-   ~ " data-add-favourite-text="Add to favorites" data-remove-favourite-text="Remove favorite" data-tracking="true" data-tracking-component="button click" data-tracking-event="click_track" data-tracking-category="control"
-   ~ tton click" data-tracking-event="click_track" data-tracking-category="control" data-tracking-type="make favourite" data-tracking-detail="Aryna Sabalenka" data-tracking-widget-type="Tennis Player Info Widget" data-tracking-widget-name="Player Profile
-   ~ resources/v7.58.12/i/svg-output/icons.svg#icn-star-filled"> Favorite <h1 class="profile-header__name h-2
-   ~ r_header" data-widget="wsc/wsc" data-page="1" data-visibility="both" data-min-required="3" data-use-favourites="false" data-max-count="30" data-horizontal-stories="true" >
-   ~ file-bio__summary-item b-m-m dt:b-xl-m"> She spends her time off with family, catching up with friends, or reading; her favorite book is "The Count of Monte Cristo" <div class="profile-bio__info-container theme-pu
-   ~ e/sticky-page-hero"> .page-background { --page-bg-color: var(--surface-container-surface-container); } <section class="profile-header js-player-
-   ~ "> .page-background { --page-bg-color: var(--surface-container-surface-container); } <section class="profile-header js-player-item-favourite pro
-   ~ data-is-inactive="false" data-is-legend="false" > <source cla
-   ~ "false" data-is-legend="false" > <source class="" srcset="https:/
-   ~ class="profile-header__headshot-wrap player-headshot full-body lazy-image-wrapper "> <source class="" srcset="https://photoresources.wtatennis.com/photo-resources/2026/04/08/090f76a3-1b82-4
-   ~ loading="eager" > Inactive <button cl
-   ~ /www.wtatennis.com/players/320760/aryna-sabalenka", "image": "https://wtafiles.blob.core.windows.net/images/headshots/320760.jpg", "award": [], "knows": "Tennis", "memberOf": { "@id": "https://www.wtatennis.com#organization" },
-ATP fail https://www.atptour.com/en/-/www/players/hero/s0ag?v=1 HTTP Error 403: Forbidden
-ATP fail https://www.atptour.com/en/-/www/players/bio/s0ag?v=1 HTTP Error 403: Forbidden
-ATP fail https://www.atptour.com/en/players/jannik-sinner/s0ag/bio HTTP Error 403: Forbidden
-ATP fail https://www.atptour.com/en/players/jannik-sinner/s0ag/overview HTTP Error 403: Forbidden
-ATP fail https://www.atptour.com/en/-/www/players/hero/a0e2?v=1 HTTP Error 403: Forbidden
-ATP fail https://www.atptour.com/en/-/www/players/bio/a0e2?v=1 HTTP Error 403: Forbidden
-ATP fail https://www.atptour.com/en/players/carlos-alcaraz/a0e2/bio HTTP Error 403: Forbidden
-ATP fail https://www.atptour.com/en/players/carlos-alcaraz/a0e2/overview HTTP Error 403: Forbidden
-ATP search fail HTTP Error 403: Forbidden
-WIKI backhand: field 262, one-handed 10, two-handed 235, unknown 17
-WIKI unknown sample: ['Aleksandr Shevchenko', 'Alina Charaeva', 'Anastasia Zakharova', 'Anna Blinkova', 'Han Shi', 'Julia Grabher', 'Laura Samson', 'Lisa Pigato', 'McCartney Kessler', 'Oleksandra Oliynykova', 'Olivia Gadecki', 'Polina Kudermetova', 'Reese Brantmeier', 'Renata Zarazua', 'Sinja Kraus', 'Veronika Podrez', 'Xinyu Wang']
-ESPN keys ['$ref', 'active', 'age', 'birthPlace', 'citizenshipCountry', 'competitions', 'dateOfBirth', 'debutYear', 'displayHeight', 'displayName', 'displayWeight', 'eventLog', 'experience', 'firstName', 'flag', 'fullName', 'guid', 'hand', 'headshot', 'height', 'id', 'lastName', 'linked', 'links', 'ranks', 'shortName', 'slug', 'statistics', 'status', 'type', 'uid', 'weight']
-   {"displayName": "Carlos Alcaraz", "displayWeight": "163 lbs", "displayHeight": "6' 0\"", "headshot": {"href": "https://a.espncdn.com/i/headshots/tennis/players/full/3782.png", "alt": "Carlos Alcaraz"}, "hand": {"type": "RIGHT", "abbreviation": "R", "displayValue": "Right"}}
-TA https://www.tennisabstract.com/cgi-bin/player.cgi?p=JannikSinner 265713
-   ~ p;v=elo&amp;find=JannikSinner">rating: 2292 ) Age: 25 (16-Aug-2001) Plays: Right (two-handed backhand) @janniksin <a href="https://en.wikipedia.org/wiki/Jannik_S
-   ~ title="Forehand winners per (non-ace, non-double fault) point">FH&nbsp;Wnr/Pt BH&nbsp;Wnr/Pt vs&nbsp
-   ~ h> FH/GS BH&nbsp;Slice% FHP <span ti
-   ~ th> FHP/100 BHP BHP/100 <tbody
-   ~ align="right"> BHP BHP/100 <a href="https://www.tennisabstract.com/charting/20260712-M-Wimbledon-F-Jannik_Sinn
-   ~ ="Backhand Potency per match (higher is better)">BHP BHP/100 <a href="https://www.tennisabstract.com/charting/20260712-M-Wimbledon-F-Jannik_Sinner-Alexander_Zverev.html"
-   ~ -out forehand">IO&nbsp;Wnr% BH:&nbsp;Wnr% DTL&nbsp;Wnr% <th
-   ~ BH:&nbsp;Wnr% DTL&nbsp;Wnr% Drop:&nbsp;Freq <span tit
-TA https://www.tennisabstract.com/cgi-bin/wplayer.cgi?p=ElenaRybakina 273661
-   ~ ;v=elo&amp;find=ElenaRybakina">rating: 2159 ) Age: 27 (17-Jun-1999) Plays: Right (two-handed backhand) Wikipedia </di
-   ~ title="Forehand winners per (non-ace, non-double fault) point">FH&nbsp;Wnr/Pt BH&nbsp;Wnr/Pt vs&nbsp
-   ~ h> FH/GS BH&nbsp;Slice% FHP <span ti
-   ~ th> FHP/100 BHP BHP/100 <tbody
-   ~ align="right"> BHP BHP/100 <a href="https://www.tennisabstract.com/charting/20261025-W-Ningbo-F-Leylah_Fernand
-   ~ ="Backhand Potency per match (higher is better)">BHP BHP/100 2
-   ~ -out forehand">IO&nbsp;Wnr% BH:&nbsp;Wnr% DTL&nbsp;Wnr% <th
-   ~ BH:&nbsp;Wnr% DTL&nbsp;Wnr% Drop:&nbsp;Freq <span tit
+wta fail Coco Gauff HTTP Error 429: Too Many Requests
+wta fail Cristina Bucsa HTTP Error 429: Too Many Requests
+wta fail Daria Kasatkina HTTP Error 429: Too Many Requests
+wta fail Daria Snigur HTTP Error 429: Too Many Requests
+wta fail Darja Vidmanova HTTP Error 429: Too Many Requests
+wta fail Diana Shnaider HTTP Error 429: Too Many Requests
+wta fail Diane Parry HTTP Error 429: Too Many Requests
+wta fail Donna Vekic HTTP Error 429: Too Many Requests
+wta fail Ekaterina Alexandrova HTTP Error 429: Too Many Requests
+wta fail Elena Rybakina HTTP Error 429: Too Many Requests
+wta fail Elena-Gabriela Ruse HTTP Error 429: Too Many Requests
+wta fail Elina Svitolina HTTP Error 429: Too Many Requests
+wta fail Elisabetta Cocciaretto HTTP Error 429: Too Many Requests
+wta fail Elise Mertens HTTP Error 429: Too Many Requests
+wta fail Emerson Jones HTTP Error 429: Too Many Requests
+wta fail Emma Navarro HTTP Error 429: Too Many Requests
+wta fail Emma Raducanu HTTP Error 429: Too Many Requests
+wta fail Fiona Ferro HTTP Error 429: Too Many Requests
+wta fail Francesca Jones HTTP Error 429: Too Many Requests
+wta fail Hailey Baptiste HTTP Error 429: Too Many Requests
+wta fail Han Shi HTTP Error 429: Too Many Requests
+wta fail Hanne Vandewinkel HTTP Error 429: Too Many Requests
+wta fail Harriet Dart HTTP Error 429: Too Many Requests
+wta fail Iga Swiatek HTTP Error 429: Too Many Requests
+wta fail Irina-Camelia Begu-Crivoi HTTP Error 429: Too Many Requests
+wta fail Iva Jovic HTTP Error 429: Too Many Requests
+wta fail Janice Tjen HTTP Error 429: Too Many Requests
+wta fail Jaqueline Cristian HTTP Error 429: Too Many Requests
+wta fail Jasmine Paolini HTTP Error 429: Too Many Requests
+wta fail Jelena Ostapenko HTTP Error 429: Too Many Requests
+wta fail Jessica Bouzas Maneiro HTTP Error 429: Too Many Requests
+wta fail Jessica Pegula HTTP Error 429: Too Many Requests
+wta fail Jil Teichmann HTTP Error 429: Too Many Requests
+wta fail Julia Grabher HTTP Error 429: Too Many Requests
+wta fail Kaitlin Quevedo HTTP Error 429: Too Many Requests
+wta fail Kamilla Rakhimova HTTP Error 429: Too Many Requests
+wta fail Karolina Muchova HTTP Error 429: Too Many Requests
+wta fail Karolina Pliskova HTTP Error 429: Too Many Requests
+wta fail Katarzyna Kawa HTTP Error 429: Too Many Requests
+wta fail Katerina Siniakova HTTP Error 429: Too Many Requests
+wta fail Katie Boulter HTTP Error 429: Too Many Requests
+wta fail Katie Volynets HTTP Error 429: Too Many Requests
+wta fail Kayla Day HTTP Error 429: Too Many Requests
+wta fail Kimberly Birrell HTTP Error 429: Too Many Requests
+wta fail Kristina Liutova HTTP Error 429: Too Many Requests
+wta fail Lanlana Tararudee HTTP Error 429: Too Many Requests
+wta fail Laura Samson HTTP Error 429: Too Many Requests
+wta fail Leolia Jeanjean HTTP Error 429: Too Many Requests
+wta fail Leylah Fernandez HTTP Error 429: Too Many Requests
+wta fail Leyre Romero Gormaz HTTP Error 429: Too Many Requests
+wta fail Lilli Tagger HTTP Error 429: Too Many Requests
+wta fail Linda Noskova HTTP Error 429: Too Many Requests
+wta fail Lisa Pigato HTTP Error 429: Too Many Requests
+wta fail Liudmila Samsonova HTTP Error 429: Too Many Requests
+wta fail Lois Boisson HTTP Error 429: Too Many Requests
+wta fail Lucrezia Stefanini HTTP Error 429: Too Many Requests
+wta fail Madison Keys HTTP Error 429: Too Many Requests
+wta fail Magda Linette HTTP Error 429: Too Many Requests
+wta fail Magdalena Frech HTTP Error 429: Too Many Requests
+wta fail Maja Chwalinska HTTP Error 429: Too Many Requests
+wta fail Mananchaya Sawangkaew HTTP Error 429: Too Many Requests
+wta fail Maria Sakkari HTTP Error 429: Too Many Requests
+wta fail Maria Timofeeva HTTP Error 429: Too Many Requests
+wta fail Marie Bouzkova HTTP Error 429: Too Many Requests
+wta fail Marta Kostyuk HTTP Error 429: Too Many Requests
+wta fail Maya Joint HTTP Error 429: Too Many Requests
+wta fail Mayar Sherif HTTP Error 429: Too Many Requests
+wta fail McCartney Kessler HTTP Error 429: Too Many Requests
+wta fail Mirra Andreeva HTTP Error 429: Too Many Requests
+wta fail Moyuka Uchijima HTTP Error 429: Too Many Requests
+wta fail Naomi Osaka HTTP Error 429: Too Many Requests
+wta fail Nikola Bartunkova HTTP Error 429: Too Many Requests
+wta fail Noma Noha Akugue HTTP Error 429: Too Many Requests
+wta fail Oleksandra Oliynykova HTTP Error 429: Too Many Requests
+wta fail Olivia Gadecki HTTP Error 429: Too Many Requests
+wta fail Panna Udvardy HTTP Error 429: Too Many Requests
+wta fail Paula Badosa HTTP Error 429: Too Many Requests
+wta fail Petra Marcinko HTTP Error 429: Too Many Requests
+wta fail Peyton Stearns HTTP Error 429: Too Many Requests
+wta fail Polina Kudermetova HTTP Error 429: Too Many Requests
+wta fail Priscilla Hon HTTP Error 429: Too Many Requests
+wta fail Qinwen Zheng HTTP Error 429: Too Many Requests
+wta fail Reese Brantmeier HTTP Error 429: Too Many Requests
+wta fail Renata Zarazua HTTP Error 429: Too Many Requests
+wta fail Sara Bejlek HTTP Error 429: Too Many Requests
+wta fail Shuai Zhang HTTP Error 429: Too Many Requests
+wta fail Sinja Kraus HTTP Error 429: Too Many Requests
+wta fail Sloane Stephens HTTP Error 429: Too Many Requests
+wta fail Solana Sierra HTTP Error 429: Too Many Requests
+wta fail Sonay Kartal HTTP Error 429: Too Many Requests
+wta fail Sorana Cirstea HTTP Error 429: Too Many Requests
+wta fail Talia Gibson HTTP Error 429: Too Many Requests
+wta fail Tamara Korpatsch HTTP Error 429: Too Many Requests
+wta fail Tatiana Prozorova HTTP Error 429: Too Many Requests
+wta fail Tatjana Maria HTTP Error 429: Too Many Requests
+wta fail Taylah Preston HTTP Error 429: Too Many Requests
+wta fail Taylor Townsend HTTP Error 429: Too Many Requests
+wta fail Tereza Valentova HTTP Error 429: Too Many Requests
+wta fail Veronika Podrez HTTP Error 429: Too Many Requests
+wta fail Victoria Mboko HTTP Error 429: Too Many Requests
+wta fail Viktorija Golubic HTTP Error 429: Too Many Requests
+wta fail Xinyu Wang HTTP Error 429: Too Many Requests
+wta fail Xiyu Wang HTTP Error 429: Too Many Requests
+wta fail Yafan Wang HTTP Error 429: Too Many Requests
+wta fail Yulia Putintseva HTTP Error 429: Too Many Requests
+wta fail Yuliia Starodubtseva HTTP Error 429: Too Many Requests
+wta fail Zeynep Sonmez HTTP Error 429: Too Many Requests
+wta pages 23, with surface 5, with shot 3, with backhand 0
+tennis abstract plays found 18
+atp ids 80

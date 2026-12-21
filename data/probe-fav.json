@@ -1,0 +1,320 @@
+{
+"atp_id": {
+"Adam Walton": "W09E",
+"Adolfo Daniel Vallejo": "V0DP",
+"Adrian Mannarino": "ME82",
+"Alejandro Davidovich Fokina": "DH50",
+"Alejandro Tabilo": "TE30",
+"Aleksandar Kovacevic": "K0AZ",
+"Aleksandar Vukic": "V832",
+"Alex Michelsen": "M0QI",
+"Alex de Minaur": "DH58",
+"Alexander Blockx": "B0PG",
+"Alexander Bublik": "BK92",
+"Alexander Zverev": "Z355",
+"Alexei Popyrin": "P09Z",
+"Andrey Rublev": "RE44",
+"Arthur Cazaux": "C0H0",
+"Arthur Fery": "F0DM",
+"Arthur Fils": "F0F1",
+"Arthur Rinderknech": "RC91",
+"Ben Shelton": "S0S1",
+"Benjamin Bonzi": "BM95",
+"Botic van de Zandschulp": "V812",
+"Brandon Nakashima": "N0AE",
+"Cameron Norrie": "N771",
+"Camilo Ugo Carabelli": "U182",
+"Carlos Alcaraz": "A0E2",
+"Casper Ruud": "RH16",
+"Christopher O'Connell": "O483",
+"Coleman Wong": "W0BH",
+"Corentin Moutet": "MW02",
+"Cruz Hewitt": "H0K0",
+"Dane Sweeny": "S0IA",
+"Daniel Altmaier": "AE14",
+"Daniil Medvedev": "MM58",
+"Denis Shapovalov": "SU55",
+"Ethan Quinn": "Q02L",
+"Flavio Cobolli": "C0E9",
+"Frances Tiafoe": "TD51",
+"Hamad Medjedovic": "M0JF",
+"Henrique Rocha": "R0GO",
+"Holger Rune": "R0DG",
+"Hubert Hurkacz": "HB71",
+"Hugo Dellien": "DA31",
+"Hugo Gaston": "G09O",
+"Learner Tien": "T0HA",
+"Lloyd Harris": "HG86",
+"Lorenzo Musetti": "M0EJ",
+"Lorenzo Sonego": "SU87",
+"Luca Van Assche": "V0DZ",
+"Luciano Darderi": "D0FJ",
+"Marco Trungelliti": "TA29",
+"Marcos Giron": "GC88",
+"Mariano Navone": "N0BS",
+"Martin Damm": "D214",
+"Matteo Arnaldi": "A0FC",
+"Matteo Berrettini": "BK40",
+"Mattia Bellucci": "B0GG",
+"Michael Zheng": "Z0BZ",
+"Nick Kyrgios": "KE17",
+"Nikoloz Basilashvili": "BG23",
+"Nishesh Basavareddy": "B0NN",
+"Novak Djokovic": "D643",
+"Nuno Borges": "BT72",
+"Otto Virtanen": "V0AM",
+"Quentin Halys": "HB64",
+"Rinky Hijikata": "H0BH",
+"Roman Safiullin": "SX50",
+"Sebastian Korda": "K0AH",
+"Sho Shimabukuro": "SY67",
+"Stefanos Tsitsipas": "TE51",
+"Tallon Griekspoor": "GJ37",
+"Taylor Fritz": "FB98",
+"Thanasi Kokkinakis": "KD46",
+"Thiago Seyboth Wild": "SX91",
+"Titouan Droguet": "D0DW",
+"Toby Samuel": "S0TM",
+"Tommy Paul": "PL56",
+"Tristan Schoolkate": "S0N0",
+"Ugo Humbert": "HH26",
+"Valentin Royer": "R0EB",
+"Valentin Vacherot": "VA25"
+},
+"log": [
+"wta fail Coco Gauff HTTP Error 429: Too Many Requests",
+"wta fail Cristina Bucsa HTTP Error 429: Too Many Requests",
+"wta fail Daria Kasatkina HTTP Error 429: Too Many Requests",
+"wta fail Daria Snigur HTTP Error 429: Too Many Requests",
+"wta fail Darja Vidmanova HTTP Error 429: Too Many Requests",
+"wta fail Diana Shnaider HTTP Error 429: Too Many Requests",
+"wta fail Diane Parry HTTP Error 429: Too Many Requests",
+"wta fail Donna Vekic HTTP Error 429: Too Many Requests",
+"wta fail Ekaterina Alexandrova HTTP Error 429: Too Many Requests",
+"wta fail Elena Rybakina HTTP Error 429: Too Many Requests",
+"wta fail Elena-Gabriela Ruse HTTP Error 429: Too Many Requests",
+"wta fail Elina Svitolina HTTP Error 429: Too Many Requests",
+"wta fail Elisabetta Cocciaretto HTTP Error 429: Too Many Requests",
+"wta fail Elise Mertens HTTP Error 429: Too Many Requests",
+"wta fail Emerson Jones HTTP Error 429: Too Many Requests",
+"wta fail Emma Navarro HTTP Error 429: Too Many Requests",
+"wta fail Emma Raducanu HTTP Error 429: Too Many Requests",
+"wta fail Fiona Ferro HTTP Error 429: Too Many Requests",
+"wta fail Francesca Jones HTTP Error 429: Too Many Requests",
+"wta fail Hailey Baptiste HTTP Error 429: Too Many Requests",
+"wta fail Han Shi HTTP Error 429: Too Many Requests",
+"wta fail Hanne Vandewinkel HTTP Error 429: Too Many Requests",
+"wta fail Harriet Dart HTTP Error 429: Too Many Requests",
+"wta fail Iga Swiatek HTTP Error 429: Too Many Requests",
+"wta fail Irina-Camelia Begu-Crivoi HTTP Error 429: Too Many Requests",
+"wta fail Iva Jovic HTTP Error 429: Too Many Requests",
+"wta fail Janice Tjen HTTP Error 429: Too Many Requests",
+"wta fail Jaqueline Cristian HTTP Error 429: Too Many Requests",
+"wta fail Jasmine Paolini HTTP Error 429: Too Many Requests",
+"wta fail Jelena Ostapenko HTTP Error 429: Too Many Requests",
+"wta fail Jessica Bouzas Maneiro HTTP Error 429: Too Many Requests",
+"wta fail Jessica Pegula HTTP Error 429: Too Many Requests",
+"wta fail Jil Teichmann HTTP Error 429: Too Many Requests",
+"wta fail Julia Grabher HTTP Error 429: Too Many Requests",
+"wta fail Kaitlin Quevedo HTTP Error 429: Too Many Requests",
+"wta fail Kamilla Rakhimova HTTP Error 429: Too Many Requests",
+"wta fail Karolina Muchova HTTP Error 429: Too Many Requests",
+"wta fail Karolina Pliskova HTTP Error 429: Too Many Requests",
+"wta fail Katarzyna Kawa HTTP Error 429: Too Many Requests",
+"wta fail Katerina Siniakova HTTP Error 429: Too Many Requests",
+"wta fail Katie Boulter HTTP Error 429: Too Many Requests",
+"wta fail Katie Volynets HTTP Error 429: Too Many Requests",
+"wta fail Kayla Day HTTP Error 429: Too Many Requests",
+"wta fail Kimberly Birrell HTTP Error 429: Too Many Requests",
+"wta fail Kristina Liutova HTTP Error 429: Too Many Requests",
+"wta fail Lanlana Tararudee HTTP Error 429: Too Many Requests",
+"wta fail Laura Samson HTTP Error 429: Too Many Requests",
+"wta fail Leolia Jeanjean HTTP Error 429: Too Many Requests",
+"wta fail Leylah Fernandez HTTP Error 429: Too Many Requests",
+"wta fail Leyre Romero Gormaz HTTP Error 429: Too Many Requests",
+"wta fail Lilli Tagger HTTP Error 429: Too Many Requests",
+"wta fail Linda Noskova HTTP Error 429: Too Many Requests",
+"wta fail Lisa Pigato HTTP Error 429: Too Many Requests",
+"wta fail Liudmila Samsonova HTTP Error 429: Too Many Requests",
+"wta fail Lois Boisson HTTP Error 429: Too Many Requests",
+"wta fail Lucrezia Stefanini HTTP Error 429: Too Many Requests",
+"wta fail Madison Keys HTTP Error 429: Too Many Requests",
+"wta fail Magda Linette HTTP Error 429: Too Many Requests",
+"wta fail Magdalena Frech HTTP Error 429: Too Many Requests",
+"wta fail Maja Chwalinska HTTP Error 429: Too Many Requests",
+"wta fail Mananchaya Sawangkaew HTTP Error 429: Too Many Requests",
+"wta fail Maria Sakkari HTTP Error 429: Too Many Requests",
+"wta fail Maria Timofeeva HTTP Error 429: Too Many Requests",
+"wta fail Marie Bouzkova HTTP Error 429: Too Many Requests",
+"wta fail Marta Kostyuk HTTP Error 429: Too Many Requests",
+"wta fail Maya Joint HTTP Error 429: Too Many Requests",
+"wta fail Mayar Sherif HTTP Error 429: Too Many Requests",
+"wta fail McCartney Kessler HTTP Error 429: Too Many Requests",
+"wta fail Mirra Andreeva HTTP Error 429: Too Many Requests",
+"wta fail Moyuka Uchijima HTTP Error 429: Too Many Requests",
+"wta fail Naomi Osaka HTTP Error 429: Too Many Requests",
+"wta fail Nikola Bartunkova HTTP Error 429: Too Many Requests",
+"wta fail Noma Noha Akugue HTTP Error 429: Too Many Requests",
+"wta fail Oleksandra Oliynykova HTTP Error 429: Too Many Requests",
+"wta fail Olivia Gadecki HTTP Error 429: Too Many Requests",
+"wta fail Panna Udvardy HTTP Error 429: Too Many Requests",
+"wta fail Paula Badosa HTTP Error 429: Too Many Requests",
+"wta fail Petra Marcinko HTTP Error 429: Too Many Requests",
+"wta fail Peyton Stearns HTTP Error 429: Too Many Requests",
+"wta fail Polina Kudermetova HTTP Error 429: Too Many Requests",
+"wta fail Priscilla Hon HTTP Error 429: Too Many Requests",
+"wta fail Qinwen Zheng HTTP Error 429: Too Many Requests",
+"wta fail Reese Brantmeier HTTP Error 429: Too Many Requests",
+"wta fail Renata Zarazua HTTP Error 429: Too Many Requests",
+"wta fail Sara Bejlek HTTP Error 429: Too Many Requests",
+"wta fail Shuai Zhang HTTP Error 429: Too Many Requests",
+"wta fail Sinja Kraus HTTP Error 429: Too Many Requests",
+"wta fail Sloane Stephens HTTP Error 429: Too Many Requests",
+"wta fail Solana Sierra HTTP Error 429: Too Many Requests",
+"wta fail Sonay Kartal HTTP Error 429: Too Many Requests",
+"wta fail Sorana Cirstea HTTP Error 429: Too Many Requests",
+"wta fail Talia Gibson HTTP Error 429: Too Many Requests",
+"wta fail Tamara Korpatsch HTTP Error 429: Too Many Requests",
+"wta fail Tatiana Prozorova HTTP Error 429: Too Many Requests",
+"wta fail Tatjana Maria HTTP Error 429: Too Many Requests",
+"wta fail Taylah Preston HTTP Error 429: Too Many Requests",
+"wta fail Taylor Townsend HTTP Error 429: Too Many Requests",
+"wta fail Tereza Valentova HTTP Error 429: Too Many Requests",
+"wta fail Veronika Podrez HTTP Error 429: Too Many Requests",
+"wta fail Victoria Mboko HTTP Error 429: Too Many Requests",
+"wta fail Viktorija Golubic HTTP Error 429: Too Many Requests",
+"wta fail Xinyu Wang HTTP Error 429: Too Many Requests",
+"wta fail Xiyu Wang HTTP Error 429: Too Many Requests",
+"wta fail Yafan Wang HTTP Error 429: Too Many Requests",
+"wta fail Yulia Putintseva HTTP Error 429: Too Many Requests",
+"wta fail Yuliia Starodubtseva HTTP Error 429: Too Many Requests",
+"wta fail Zeynep Sonmez HTTP Error 429: Too Many Requests",
+"wta pages 23, with surface 5, with shot 3, with backhand 0",
+"tennis abstract plays found 18",
+"atp ids 80"
+],
+"ta_bh": {
+"Adam Walton": "Plays: Right (two-handed backhand)",
+"Adolfo Daniel Vallejo": "Plays: Right (two-handed backhand)",
+"Adrian Mannarino": "Plays: Left (two-handed backhand)",
+"Andrey Rublev": "Plays: Right (two-handed backhand)",
+"Anhelina Kalinina": "Plays: Right (two-handed backhand)",
+"Arthur Cazaux": "Plays: Right (two-handed backhand)",
+"Barbora Krejcikova": "Plays: Right (two-handed backhand)",
+"Camilo Ugo Carabelli": "Plays: Right (two-handed backhand)",
+"Daria Snigur": "Plays: Right (two-handed backhand)",
+"Francisco Cerundolo": "Plays: Right (two-handed backhand)",
+"Kaitlin Quevedo": "Plays: Right (two-handed backhand)",
+"Linda Noskova": "Plays: Right (two-handed backhand)",
+"Marie Bouzkova": "Plays: Right (two-handed backhand)",
+"Oleksandra Oliynykova": "Plays: Right (two-handed backhand)",
+"Otto Virtanen": "Plays: Right (two-handed backhand)",
+"Sinja Kraus": "Plays: Right (two-handed backhand)",
+"Toby Samuel": "Plays: Right (two-handed backhand)",
+"Zsombor Piros": "Plays: Right (two-handed backhand)"
+},
+"wta": {
+"Alexandra Eala": {
+"bh": null,
+"fav": []
+},
+"Aliaksandra Sasnovich": {
+"bh": null,
+"fav": [
+"ding videos Biography Currently coached by Dzmitry Klimenko Mother is Natalia; younger sister is Polina Started playing at age 9; introduced to sport by father Favorite shot is backhand down the line; favorite surface is indoor hardcourt; favorite tournaments are US Open and Stuttgart Studyin"
+]
+},
+"Alina Charaeva": {
+"bh": null,
+"fav": []
+},
+"Alycia Parks": {
+"bh": null,
+"fav": []
+},
+"Amanda Anisimova": {
+"bh": null,
+"fav": []
+},
+"Anastasia Potapova": {
+"bh": null,
+"fav": []
+},
+"Anastasia Zakharova": {
+"bh": null,
+"fav": []
+},
+"Anhelina Kalinina": {
+"bh": null,
+"fav": [
+": \"Anhelina Kalinina Stats\" } ] } Overview Matches Stats Record Stories Loading videos Biography Working with Anton Korchevskyi Started playing tennis aged six Favorite surface is hard Plays Right-Handed Career High 25 Height 5' 11' (1"
+]
+},
+"Ann Li": {
+"bh": null,
+"fav": [
+"Favorite surface to compete on is grass Hobbies include listening to music, watching movies, and reading Plays Right-Handed Career High"
+]
+},
+"Anna Blinkova": {
+"bh": null,
+"fav": []
+},
+"Anna Bondar": {
+"bh": null,
+"fav": []
+},
+"Anna Kalinskaya": {
+"bh": null,
+"fav": [
+"e after watching cousin play while spending summer at her grandmother's house Thinks she has a good reading of the game and likes to mix up her shot selection; favorite surface is hard Did not have a tennis idol when growing up but watched a lot of Justine Henin, Rafael Nadal, Roger Federer and"
+]
+},
+"Antonia Ruzic": {
+"bh": null,
+"fav": []
+},
+"Aryna Sabalenka": {
+"bh": null,
+"fav": []
+},
+"Ashlyn Krueger": {
+"bh": null,
+"fav": []
+},
+"Barbora Krejcikova": {
+"bh": null,
+"fav": []
+},
+"Belinda Bencic": {
+"bh": null,
+"fav": []
+},
+"Bianca Andreescu": {
+"bh": null,
+"fav": []
+},
+"Camila Osorio": {
+"bh": null,
+"fav": []
+},
+"Caty McNally": {
+"bh": null,
+"fav": []
+},
+"Claire Liu": {
+"bh": null,
+"fav": []
+},
+"Clara Burel": {
+"bh": null,
+"fav": [
+"haume in summer of 2019; also works with Thierry Champion Mother is Stephanie, father is Vincent and sisters are Lola and Jade Started playing tennis aged six; favorite surface is hard and favorite shot is forehand Away from the court likes listening to all types music, spending time with family"
+]
+},
+"Clara Tauson": {
+"bh": null,
+"fav": []
+}
+}
+}
