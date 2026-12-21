@@ -55,9 +55,10 @@ def parse_rounds(s):
     RN = {'Finals': 'F', 'Semi-Finals': 'SF', 'Quarter-Finals': 'QF'}
     n = len(labs); out = []
     for k, (tc, lab) in enumerate(labs):
-        m = re.search(r'id="%s"(.*?)(?=<div id="tcontent|</div>\s*</div>\s*<div style="clear)' % tc, s, re.S)
-        if not m: continue
-        body = m.group(1)
+        i = s.find('id="%s"' % tc)
+        if i < 0: continue
+        j = s.find('<div id="tcontent', i + 10)
+        body = s[i:j if j > 0 else len(s)]
         P = re.findall(r'<td class="player[^"]*">(.*?)</td>', body, re.S)
         W = re.findall(r'<td class="winner[^"]*">(.*?)</td>', body, re.S)
         R = re.findall(r'<td class="res[^"]*">(.*?)</td>', body, re.S)
