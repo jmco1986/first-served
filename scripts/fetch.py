@@ -432,14 +432,20 @@ def atp_say(cap=50):
     json.dump(A, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('atp say', sum(1 for v in A.values() if v), 'of', len(A), 'tried', done)
 
+def ta_get(u, tries=4):
+    for k in range(tries):
+        try: return get(u)
+        except Exception as e:
+            if '429' in str(e) and k < tries - 1: time.sleep(20 * (k + 1)); continue
+            raise
+
 def ta_elo(pages=False):
     """Surface Elo (hard, clay, grass) for the whole field from Tennis Abstract.
-    1) leader tables (top of tour), 2) each missing player's own page: the latest surface-specific
-    Elo (sElo) from their match-by-match Elo table. Best surface = highest of the three. Cached in data/elo.json."""
-    path = 'data/elo.json'
-    old = json.load(open(path)) if os.path.exists(path) else {}
-    if not pages and old and fresh(path, 24 * 6) and old.get('_v') == 2: return
-    field = set(NAMES.values()); out = {k: v for k, v in old.items() if k != '_v'}
+    Leader tables cover the top of each tour (data job, weekly). Everyone else comes from their own
+    player page: the latest surface-specific Elo (sElo) in their match-by-match Elo table. That slow pass
+    runs from the probe workflow and is kept in data/elo-pages.json. data/elo.json = both merged."""
+    path, ppath = 'data/elo.json', 'data/elo-pages.json'
+    field = set(NAMES.values())
     cell = lambda c: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).replace('&nbsp;', ' ').replace('&#9660;', '').strip()
     num = lambda v: float(v) if re.match(r'^\d{3,4}(\.\d+)?$', v or '') else None
     def table(html):
@@ -449,44 +455,46 @@ def ta_elo(pages=False):
             if th and not head: head = [cell(c) for c in th]; continue
             td = [cell(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
             if head and len(td) >= len(head) - 1: yield dict(zip(head, td))
-    def put(n, h, c, g, src):
+    def rec(h, c, g, src):
         S = {k: v for k, v in (('Hard', h), ('Clay', c), ('Grass', g)) if v}
-        if S: out[n] = dict(h=h, c=c, g=g, best=max(S, key=S.get), src=src)
-    for tour in ('atp', 'wta'):
-        for u in (f'https://www.tennisabstract.com/cgi-bin/elo-ratings.cgi?t={tour}', f'https://tennisabstract.com/reports/{tour}_elo_ratings.html'):
-            try: html = get(u)
-            except Exception as e: print('ta elo fail', u, e); continue
-            for r in table(html):
-                n = canon(r.get('Player', ''))
-                if n in field: put(n, num(r.get('hElo')), num(r.get('cElo')), num(r.get('gElo')), 'list')
-            time.sleep(1)
-    # player pages for anyone still missing (slow: run from the probe workflow)
-    for n in (sorted(field - set(out)) if pages else []):
-        base = re.sub(r"[^A-Za-z ]", '', unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode())
-        parts = base.split()
-        slugs = [''.join(parts), ''.join(p.capitalize() for p in parts), ''.join(parts[:1] + parts[-1:])]
-        slugs = list(dict.fromkeys(s for s in slugs if s))
-        got = False
-        men = TOUR.get(n) == 'men'
-        for sl in slugs[:2]:
-            for cgi in (('player',) if men else ('wplayer',)):
-                try: html = get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={sl}')
-                except Exception: continue
+        return dict(h=h, c=c, g=g, best=max(S, key=S.get), src=src) if S else None
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    P = json.load(open(ppath)) if os.path.exists(ppath) else {}
+    L = {k: v for k, v in old.items() if k != '_v' and v.get('src') == 'list'}
+    if pages:
+        for n in sorted(field - set(L) - set(P)):
+            base = re.sub(r"[^A-Za-z -]", '', unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode())
+            parts = re.split(r'[ -]', base)
+            slugs = list(dict.fromkeys(s for s in [''.join(parts), ''.join(p[:1].upper() + p[1:] for p in parts), ''.join(base.split()[:1] + base.split()[-1:]).replace('-', ''), ''.join(parts[-1:] + parts[:-1])] if s))
+            cgi = 'player' if TOUR.get(n) == 'men' else 'wplayer'
+            for sl in slugs:
+                try: html = ta_get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={sl}')
+                except Exception as e: print('ta page fail', n, sl, e); time.sleep(3); continue
+                time.sleep(2.5)
                 m = re.search(r'<table id="elo-odds".*?</table>', html, re.S)
                 if not m: continue
                 S = {}
                 for r in table(m.group(0)):
                     sf = r.get('Surface', '').capitalize(); v = num(r.get('sElo'))
                     if sf in ('Hard', 'Clay', 'Grass') and v and sf not in S: S[sf] = v
-                if S:
-                    put(n, S.get('Hard'), S.get('Clay'), S.get('Grass'), 'page'); got = True
-                    out['_v'] = 2; json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True); out.pop('_v')
-                    break
-                time.sleep(0.6)
-            if got: break
-            time.sleep(0.4)
+                x = rec(S.get('Hard'), S.get('Clay'), S.get('Grass'), 'page')
+                if x:
+                    P[n] = x; json.dump(P, open(ppath, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True); break
+        print('ta elo pages', len(P), 'missing', sorted(field - set(L) - set(P)))
+        return
+    if old and fresh(path, 24 * 6) and old.get('_v') == 3 and not (set(P) - set(old)): return
+    for tour in ('atp', 'wta'):
+        for u in (f'https://www.tennisabstract.com/cgi-bin/elo-ratings.cgi?t={tour}', f'https://tennisabstract.com/reports/{tour}_elo_ratings.html'):
+            try: html = ta_get(u)
+            except Exception as e: print('ta elo fail', u, e); continue
+            for r in table(html):
+                n = canon(r.get('Player', ''))
+                x = rec(num(r.get('hElo')), num(r.get('cElo')), num(r.get('gElo')), 'list') if n in field else None
+                if x: L[n] = x
+            time.sleep(2)
+    out = {**P, **L}
     if out:
-        out['_v'] = 2
+        out['_v'] = 3
         json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('ta elo', len(out) - 1, 'of', len(field), 'missing', sorted(field - set(out)))
 
