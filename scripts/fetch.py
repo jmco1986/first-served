@@ -511,7 +511,7 @@ def rankings():
     """Current singles rankings, straight from the ATP and WTA rankings, cached in data/ranks.json. Not seedings, not entry-list ranks."""
     path = 'data/ranks.json'
     old = json.load(open(path)) if os.path.exists(path) else {}
-    if fresh(path, 6) and len(old.get('men') or {}) > 100 and len(old.get('women') or {}) > 100: return
+    if fresh(path, 6) and len(old.get('men') or {}) > 300 and len(old.get('women') or {}) > 100: return
     out = dict(updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), men={}, women={}, ids={})
     try:
         html = get('https://www.atptour.com/en/rankings/singles?rankRange=0-5000')
@@ -534,6 +534,21 @@ def rankings():
                 if n and r.get('current'): out['men'][n] = int(r['current'])
             print('espn atp ranks', len(R))
             if R: break
+    if len(out['men']) < 400:  # ESPN stops at 150, so fill the rest of the ATP ranking from Tennis Abstract's weekly report
+        cell = lambda c: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).replace('&nbsp;', ' ').strip()
+        for u in ('https://tennisabstract.com/reports/atp_elo_ratings.html', 'https://www.tennisabstract.com/cgi-bin/elo-ratings.cgi?t=atp'):
+            try: html = ta_get(u)
+            except Exception as e: print('ta atp ranks fail', e); continue
+            head, k = None, 0
+            for row in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S):
+                th = re.findall(r'<th[^>]*>(.*?)</th>', row, re.S)
+                if th and not head: head = [cell(c) for c in th]; continue
+                td = [cell(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
+                if not head: continue
+                r = dict(zip(head, td)); n = canon(r.get('Player', '')); rk = next((r[h] for h in head if re.match(r'^ATP ?Rank$', h, re.I)), '')
+                if n and n not in out['men'] and re.match(r'^\d+$', rk or ''): out['men'][n] = int(rk); k += 1
+            print('ta atp ranks added', k, 'head', head)
+            if k: break
     for pg in range(10):
         try: L = json.loads(get(f'https://api.wtatennis.com/tennis/players/ranked?page={pg}&pageSize=100&type=rankSingles&sort=asc&metric=SINGLES'))
         except Exception as e: print('wta rankings fail', e); break
