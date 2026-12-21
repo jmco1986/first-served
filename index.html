@@ -1311,7 +1311,7 @@ for(const t of ['men','women']){
   DRAWS[t]=lines;
 }
 const injIco=(n,sz=14)=>RT.inj?.[n]?`<span class="inj" role="img" aria-label="Injury concern" title="Injury concern">${svg('plaster',sz,2.2)}</span>`:'';
-const sd=n=>{const p=byName[n];const s=p&&SEEDS[p.tour][n];return s?`<span class="mut tiny" style="margin-left:4px">${s}</span>`:''};
+const sd=n=>{const p=byName[n];const s=p&&SEEDS[p.tour][n];return s?`<span class="mut tiny" style="margin-left:7px">${s}</span>`:''};
 const scoreSets=(r,men,winIdx)=>{const need=men?3:2,lose=Math.floor(r()*need),sets=[];let w=0,l=0;const order=shuffle([...Array(need).fill(1),...Array(lose).fill(0)],r);if(order[order.length-1]===0){order.splice(order.indexOf(1),1);order.push(1)}
   for(const s of order){const a=r()<.2?7:6,b=a===7?(r()<.5?5:6):Math.floor(r()*5);sets.push(s?(winIdx?[b,a]:[a,b]):(winIdx?[a,b]:[b,a]))}return sets};
 const R1={};for(const t of ['men','women']){const r=rng(t==='men'?77:88),L=DRAWS[t];R1[t]=[];for(let m=0;m<64;m++){const a=L[2*m],b=L[2*m+1],pa=winp(a,b,t==='men');const w=r()*100<pa?0:1;const sets=scoreSets(r,t==='men',w);R1[t].push(t==='men'&&MFRESH?{a,b,tour:t,round:0,status:'next',key:`r1-${t}-${m}`}:{a,b,tour:t,round:0,w,sets,status:'done'})}}
