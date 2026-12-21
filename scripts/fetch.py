@@ -431,8 +431,35 @@ def atp_say(cap=50):
     json.dump(A, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('atp say', sum(1 for v in A.values() if v), 'of', len(A), 'tried', done)
 
+def ta_elo():
+    """Surface Elo (hard, clay, grass) from Tennis Abstract's rating reports. Best surface = highest of the three. Cached in data/elo.json."""
+    path = 'data/elo.json'
+    if os.path.exists(path) and fresh(path, 24 * 6): return
+    field = set(NAMES.values()); out = {}
+    for tour in ('atp', 'wta'):
+        try: html = get(f'https://tennisabstract.com/reports/{tour}_elo_ratings.html')
+        except Exception as e: print('ta elo fail', tour, e); continue
+        cell = lambda c: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).replace('&nbsp;', ' ').strip()
+        head = None
+        for row in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S):
+            th = re.findall(r'<th[^>]*>(.*?)</th>', row, re.S)
+            if th and not head:
+                head = [cell(c) for c in th]; continue
+            td = [cell(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
+            if not head or len(td) < len(head): continue
+            r = dict(zip(head, td)); n = canon(r.get('Player', ''))
+            if n not in field: continue
+            num = lambda k: float(r[k]) if re.match(r'^\d+(\.\d+)?$', r.get(k, '')) else None
+            S = {'Hard': num('hElo'), 'Clay': num('cElo'), 'Grass': num('gElo')}
+            S = {k: v for k, v in S.items() if v}
+            if S: out[n] = dict(h=S.get('Hard'), c=S.get('Clay'), g=S.get('Grass'), best=max(S, key=S.get))
+        time.sleep(1)
+    if out:
+        json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('ta elo', len(out), 'of', len(field))
+
 def main():
-    for f in (ao_profiles, wiki_highs, espn_bios, wta_say, atp_say):
+    for f in (ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
