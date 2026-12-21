@@ -2,17 +2,17 @@ name: Stats probe
 on:
   workflow_dispatch:
   push:
-    paths: ['scripts/probe.py','.github/workflows/probe.yml']
+    paths: ['scripts/probe.py','scripts/ct.py','.github/workflows/probe.yml']
 permissions:
   contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/probe.py
+      - run: python3 scripts/ct.py
       - run: |
           git config user.name "First Served bot"; git config user.email "bot@users.noreply.github.com"
-          cat data/probe.txt | cut -c1-400; git add -A data/; git commit -m "Stats probe results" || true
+          git add -A data/; git commit -m "CoreTennis results" || true
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
