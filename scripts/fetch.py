@@ -510,8 +510,8 @@ def ta_elo(pages=False):
 def rankings():
     """Current singles rankings, straight from the ATP and WTA rankings, cached in data/ranks.json. Not seedings, not entry-list ranks."""
     path = 'data/ranks.json'
-    if fresh(path, 6): return
     old = json.load(open(path)) if os.path.exists(path) else {}
+    if fresh(path, 6) and len(old.get('men') or {}) > 100 and len(old.get('women') or {}) > 100: return
     out = dict(updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), men={}, women={}, ids={})
     try:
         html = get('https://www.atptour.com/en/rankings/singles?rankRange=0-5000')
