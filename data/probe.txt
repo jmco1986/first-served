@@ -1,4 +1,2 @@
-OK 200 13714 0j01000008/en/Calendar.html
-OK 200 16860 0t0100009d/en/Last-Weeks-Results.html
-OK 200 88723 0t0100000d/en/tid/127154/Tournament-Info.html
-OK 200 26923 0p0100000b/en/Search-Tournaments.html
+OK 200 41516 search=1&ktn=&ddfked=1&dmfked=5&dyfked=2026&korg=101
+OK 200 41639 search=1&ktn=&ddfked=1&dmfked=5&dyfked=2026&korg=201
