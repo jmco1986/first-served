@@ -11,8 +11,9 @@ for u, f in [('https://www.coretennis.net/tennis-player/dane-sweeny/81610/result
     except Exception as e: out.append(f'FAIL {e} {u}')
     time.sleep(3)
 W = json.load(open('data/wtabio.json'))
-for n in ['Maddison Inglis', 'Storm Hunter']:
-    i = (W.get(n) or {}).get('id')
+for n, i in [('Mia Pohankova', 334183), ('Maddison Inglis', None)]:
+    i = i or (W.get(n) or {}).get('id')
+    if not i: continue
     for u in [f'https://api.wtatennis.com/tennis/players/{i}/matches/?page=0&pageSize=20', f'https://api.wtatennis.com/tennis/players/{i}/matches?page=0&pageSize=20&sort=desc',
               f'https://api.wtatennis.com/tennis/players/{i}/results', f'https://api.wtatennis.com/tennis/players/{i}/matches/2026']:
         try:
