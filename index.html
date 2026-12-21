@@ -2609,7 +2609,7 @@ function ov5Block(name,O0,per){const E=RT.ex?.[name]||{},O=(per==='5'?E.ov5:E.ov
  const fin=ok(O.fin)?[per!=='5'&&ti!=null&&ti>=O.fin[0]-1&&ti<=O.fin[0]+1?ti:O.fin[0],O.fin[1]]:null;
  const G=[['srf','Surface',[['Hard',O.hard,bdg('Hard')],['Clay',O.clay,bdg('Clay')],['Grass',O.grass,bdg('Grass')]]],
   ['big','Big stage',[['Slams',O.slam],['Australian Open',O.ao],[men?'Masters 1000s':'WTA 1000s',O.m1k],['Finals',fin]]],
-  ['prs','Pressure',[...(men?[['Five-setters',O.five]]:[]),['Deciding sets',O.dec],['Tiebreaks',O.tb],['After losing the 1st set',O.cb]]],
+  ['prs','Pressure',[...(men?[['Five-setters',O.five]]:[]),['Deciding sets',O.dec],['Tiebreaks',O.tb],['After losing 1st set',O.cb]]],
   ['opp','Opponents',[['vs top 10',O.t10],['vs top 50',O.t50],['vs right-handers',O.vr],['vs left-handers',O.vl]]]].map(([k,l,r])=>[k,l,r.filter(x=>ok(x[1]))]).filter(g=>g[2].length);
  if(!G.length)return '';const cur=G.find(g=>g[0]===S.cgrp)||G[0],she=men?'He':'She',his=men?'his':'her';
  const best=(r)=>r.slice().sort((a,b)=>pc(b[1])-pc(a[1]))[0];
@@ -2625,7 +2625,7 @@ function ov5Block(name,O0,per){const E=RT.ex?.[name]||{},O=(per==='5'?E.ov5:E.ov
    if(dp!=null&&dp>=58)return [`Wins ${dp}% of ${noun}. A fighter`,`Wins ${dp}% of ${noun}`];
    if(dp!=null&&dp<=45)return [`Wins ${dp}% of ${noun}. Can fade late`,`Wins just ${dp}% of ${noun}`];
    if(tb!=null&&tb>=58)return [`Wins ${tb}% of tiebreaks. Nerves of steel`,`Wins ${tb}% of tiebreaks`];
-   if(cb!=null&&cb>=38)return ['Often fights back after losing the 1st set','Often fights back from a set down'];
+   if(cb!=null&&cb>=38)return ['Often fights back after losing 1st set','Often fights back from a set down'];
    return dp==null?null:[`Wins ${dp}% of ${noun}, about even`,`Wins ${dp}% of ${noun}`]}
   const t1=P(O.t10),t5=P(O.t50),l=P(O.vl),rr=P(O.vr);
   if(t1!=null&&t1>=55)return [`Wins ${t1}% vs the top 10. A real threat`,`Wins ${t1}% against the top 10`];
