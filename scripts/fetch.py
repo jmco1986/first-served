@@ -491,7 +491,7 @@ def ta_elo(pages=False):
                     P[n] = x; json.dump(P, open(ppath, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True); break
         print('ta elo pages', len(P), 'full', sum(1 for v in P.values() if v.get('full')), 'surfaces', __import__('collections').Counter(sum(1 for k in 'hcg' if v.get(k)) for v in P.values()), 'missing', sorted(field - set(L) - set(P)))
         return
-    if old and fresh(path, 24 * 6) and old.get('_v') == 3 and not (set(P) - set(old)): return
+    if old and fresh(path, 24 * 6) and old.get('_v') == 3 and all(old.get(k) == v for k, v in P.items()): return
     for tour in ('atp', 'wta'):
         for u in (f'https://www.tennisabstract.com/cgi-bin/elo-ratings.cgi?t={tour}', f'https://tennisabstract.com/reports/{tour}_elo_ratings.html'):
             try: html = ta_get(u)
