@@ -17,7 +17,7 @@ def get(u):
 def norm(s): return re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
 NAMES = json.load(open('data/names.json'))
 D = json.load(open(OUT)) if os.path.exists(OUT) else {'events': {}, 'matches': []}
-LV = lambda t: 'CH' if re.search(r'Challenger', t) else '125' if re.search(r'WTA 125|WTA125', t) else 'ITF' if re.match(r'^[WM]\d+', t) else None
+LV = lambda t: 'CH' if re.search(r'Challenger', t) else '125' if re.search(r'WTA 125|WTA125', t) else 'ITF' if re.search(r'\b[WM]\d{2,3}\b', t) else None
 def search(**k):
     q = urllib.parse.urlencode({'search': 1, 'ktn': '', 'ddfked': int(SINCE[8:]), 'dmfked': int(SINCE[5:7]) - 1, 'dyfked': int(SINCE[:4]), **k})
     s = get(B + '0p0100000b/en/Search-Tournaments.html?' + q)
@@ -27,18 +27,29 @@ def search(**k):
         if t and len(c) >= 6: yield dict(tid=t.group(1), name=c[1], tier=c[2], d=c[3], city=c[4], cc=c[5].strip('[]'))
 CC = 'ITA ESP FRA GER USA CHN ARG BRA CHI COL PER BOL ECU MEX AUS JPN KOR IND THA TUR POR CZE SVK POL AUT SUI NED BEL GBR CAN ROU BUL SRB CRO BIH SLO HUN FIN SWE DEN NOR KAZ UZB TPE HKG PHI INA VIE URU PAR DOM GUA ESA TUN EGY MAR CIV RSA NZL ISR GRE CYP LTU LAT EST IRL MON LUX UAE QAT KSA BAH GEO ARM AZE MDA UKR MKD MNE ALB JAM PUR CRC PAN VEN'.split()
 today = dt.date.today().isoformat()
+T0 = time.time()
 found = {}
-for cc in CC:
+cache = D.get('found') or {}
+if cache.get('day') == today: found = cache['ev']
+for cc in ([] if found else CC):
     for org, kw in (('101', 'Challenger'), ('201', '')):
         try:
             for e in search(korg=org, kcntry=cc, ktn=kw):
                 if SINCE <= e['d'] <= today and LV(e['tier']): found[e['tid']] = e
         except Exception as ex: print('search fail', cc, org, ex)
-try:
-    for e in search(korg='400', kcntry='AUS'):
-        if SINCE <= e['d'] <= today and LV(e['tier']) == 'ITF': found[e['tid']] = e
-except Exception as ex: print('search fail AUS ITF', ex)
-print('events found', len(found))
+D['found'] = {'day': today, 'ev': found}
+if cache.get('day') != today or not cache.get('itf'):
+    seen = []
+    for cc, kw in [('AUS', '')] + [(c, k) for c in CC for k in ('W100', 'W75')]:
+        try:
+            for e in search(korg='400', kcntry=cc, ktn=kw):
+                seen.append(e['tier'])
+                if SINCE <= e['d'] <= today and LV(e['tier']) == 'ITF' and not re.search(r'\bJ\d|Junior|Boys|Girls', e['tier']): found[e['tid']] = e
+        except Exception as ex: print('search fail ITF', cc, kw, ex)
+    print('ITF tiers seen', sorted(set(seen))[:40], flush=True)
+    D['found'] = {'day': today, 'ev': found, 'itf': 1}
+D['found'] = {'day': today, 'ev': found}
+print('events found', len(found), flush=True)
 def parse_rounds(s):
     labs = re.findall(r'rel="(tcontent\d+)">([^<]+)<', s)
     RN = {'Finals': 'F', 'Semi-Finals': 'SF', 'Quarter-Finals': 'QF'}
@@ -62,10 +73,19 @@ def parse_rounds(s):
 done = 0
 for tid, e in sorted(found.items(), key=lambda x: x[1]['d']):
     old = D['events'].get(tid)
-    if old and old.get('final') and old.get('n'): continue
+    if old and old.get('final') and old.get('n') and old.get('sf'): continue
     try:
+        if old and old.get('final') and old.get('n'):  # only the surface was missing
+            info = get(B + f'0t0100000d/en/tid/{tid}/Tournament-Info.html')
+            sm = re.search(r'<b>Surface</b></td>\s*<td[^>]*>([^<]+)<', info); old['sf'] = html.unescape(sm.group(1)).strip() if sm else 'Hard'
+            for m in D['matches']:
+                if m['tid'] == tid: m['sf'] = old['sf']
+            done += 1
+            if done % 20 == 0: json.dump(D, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+            if time.time() - T0 > float(os.environ.get('CT_BUDGET', 2400)): print('time budget reached; the next run carries on'); break
+            continue
         info = get(B + f'0t0100000d/en/tid/{tid}/Tournament-Info.html')
-        sm = re.search(r'Surface\s*</td>.*?<td[^>]*>([^<]+)<', info, re.S); sf = html.unescape(sm.group(1)).strip() if sm else ''
+        sm = re.search(r'<b>Surface</b></td>\s*<td[^>]*>([^<]+)<', info); sf = html.unescape(sm.group(1)).strip() if sm else ''
         dm = re.search(r'(\d{4}-\d\d-\d\d)\s*/\s*(\d{4}-\d\d-\d\d)', info); end = dm.group(2) if dm else e['d']
         ms = parse_rounds(get(B + f'0r0100000c/en/tid/{tid}/Tournament-Rounds.html'))
     except Exception as ex: print('event fail', tid, e['name'], ex); continue
@@ -78,6 +98,8 @@ for tid, e in sorted(found.items(), key=lambda x: x[1]['d']):
         keep += 1
     D['events'][tid] = dict(name=e['name'], tier=e['tier'], d=e['d'], end=end, sf=sf, n=len(ms), final=end < today and any(m['rd'] == 'F' for m in ms))
     done += 1
-    print(e['d'], e['tier'], e['name'], sf, len(ms), 'kept', keep)
+    print(e['d'], e['tier'], e['name'], sf, len(ms), 'kept', keep, flush=True)
+    if done % 10 == 0: json.dump(D, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+    if time.time() - T0 > float(os.environ.get('CT_BUDGET', 2400)): print('time budget reached; the next run carries on'); break
 json.dump(D, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('read', done, 'events; matches kept', len(D['matches']))
