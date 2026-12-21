@@ -462,26 +462,34 @@ def ta_elo(pages=False):
     P = json.load(open(ppath)) if os.path.exists(ppath) else {}
     L = {k: v for k, v in old.items() if k != '_v' and v.get('src') == 'list'}
     if pages:
-        for n in sorted(field - set(L) - set(P)):
+        for n in sorted(n for n in field - set(L) if n not in P or sum(1 for k in 'hcg' if P[n].get(k)) < 3 and not P[n].get('full')):
             base = re.sub(r"[^A-Za-z -]", '', unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode())
             parts = re.split(r'[ -]', base)
             slugs = list(dict.fromkeys(s for s in [''.join(parts), ''.join(p[:1].upper() + p[1:] for p in parts), ''.join(base.split()[:1] + base.split()[-1:]).replace('-', ''), ''.join(parts[-1:] + parts[:-1])] if s))
             cgi = 'player' if TOUR.get(n) == 'men' else 'wplayer'
             slugs = {"Christopher O'Connell": ['ChristopherOconnell', 'ChrisOconnell'], 'Irina-Camelia Begu-Crivoi': ['IrinaCameliaBegu', 'IrinaBegu'], 'Aleksandr Shevchenko': ['AlexanderShevchenko', 'AleksandrShevchenko2'], 'Clement Chidekh': ['ClementChidekh', 'ClementChidekh1'], 'Yafan Wang': ['YaFanWang', 'YafanWang', 'Wangyafan']}.get(n, []) + slugs
             for sl in slugs:
-                try: html = ta_get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={sl}')
-                except Exception as e: print('ta page fail', n, sl, e); time.sleep(3); continue
+                full = True
+                try: html = ta_get(f'https://www.tennisabstract.com/cgi-bin/{cgi}-classic.cgi?p={sl}&f=e1')
+                except Exception as e: html = ''
                 time.sleep(2.5)
-                m = re.search(r'<table id="elo-odds".*?</table>', html, re.S)
+                m = re.search(r'<table id="elo-odds".*?</table>', html, re.S) or re.search(r'<table[^>]*>(?:(?!</table>).)*sElo.*?</table>', html, re.S)
+                if not m:
+                    full = False
+                    try: html = ta_get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={sl}')
+                    except Exception as e: print('ta page fail', n, sl, e); time.sleep(3); continue
+                    time.sleep(2.5)
+                    m = re.search(r'<table id="elo-odds".*?</table>', html, re.S)
                 if not m: continue
                 S = {}
                 for r in table(m.group(0)):
                     sf = r.get('Surface', '').capitalize(); v = num(r.get('sElo'))
                     if sf in ('Hard', 'Clay', 'Grass') and v and sf not in S: S[sf] = v
                 x = rec(S.get('Hard'), S.get('Clay'), S.get('Grass'), 'page')
+                if x and full: x['full'] = 1
                 if x:
                     P[n] = x; json.dump(P, open(ppath, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True); break
-        print('ta elo pages', len(P), 'missing', sorted(field - set(L) - set(P)))
+        print('ta elo pages', len(P), 'full', sum(1 for v in P.values() if v.get('full')), 'surfaces', __import__('collections').Counter(sum(1 for k in 'hcg' if v.get(k)) for v in P.values()), 'missing', sorted(field - set(L) - set(P)))
         return
     if old and fresh(path, 24 * 6) and old.get('_v') == 3 and not (set(P) - set(old)): return
     for tour in ('atp', 'wta'):
