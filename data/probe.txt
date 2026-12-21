@@ -1,6 +1,4 @@
-FAIL HTTP Error 403: Forbidden https://www.coretennis.net/tennis-player/dane-sweeny/81610/results.html
-OK 200 96543 https://www.coretennis.net/majic/pageServer/0r0100000c/en/tid/127154/Tournament-Rounds.html
-FAIL HTTP Error 401: Unauthorized https://api.wtatennis.com/tennis/players/334183/matches/?page=0&pageSize=20
-FAIL HTTP Error 401: Unauthorized https://api.wtatennis.com/tennis/players/334183/matches?page=0&pageSize=20&sort=desc
-FAIL HTTP Error 401: Unauthorized https://api.wtatennis.com/tennis/players/334183/results
-FAIL HTTP Error 401: Unauthorized https://api.wtatennis.com/tennis/players/334183/matches/2026
+OK 200 13714 0j01000008/en/Calendar.html
+OK 200 16860 0t0100009d/en/Last-Weeks-Results.html
+OK 200 88723 0t0100000d/en/tid/127154/Tournament-Info.html
+OK 200 26923 0p0100000b/en/Search-Tournaments.html
