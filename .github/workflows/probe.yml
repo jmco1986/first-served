@@ -11,7 +11,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -c "import urllib.request;H={'User-Agent':'FirstServedBot/1.0 (https://jmco1986.github.io/first-served; personal fan app)'};open('data/probe-van.html','w').write(urllib.request.urlopen(urllib.request.Request('https://www.coretennis.net/majic/pageServer/0r0100000c/en/tid/134805/Tournament-Rounds.html',headers=H)).read().decode('utf-8','replace'))"
+      - run: python3 scripts/ct.py
+        env:
+          CT_BUDGET: "3600"
       - run: |
           git config user.name "First Served bot"; git config user.email "bot@users.noreply.github.com"
           git add -A data/; git commit -m "CoreTennis results" || true
