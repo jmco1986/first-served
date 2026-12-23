@@ -772,8 +772,29 @@ def ao_news_probe():
     open('data/probe-aonews.html', 'w').write(html)
     print('ao news page saved', len(html))
 
+def quali_live():
+    """Qualifying scores and order of play for Opening Week, from the same ESPN feed as the main draw.
+    2027 goes to data/quali-live.json; a 2026 run writes the test copy the app can replay."""
+    d1 = DAY1[YEAR]; now = dt.datetime.now(MEL)
+    if YEAR == 2027 and not (d1 - dt.timedelta(days=8) <= now.date() <= d1 + dt.timedelta(days=1)): return
+    seen, rounds = {}, {}
+    for k in range(-8, 1):
+        day = d1 + dt.timedelta(days=k)
+        for t in ('men', 'women'):
+            for m in espn_day(t, day):
+                rounds[m['round']] = rounds.get(m['round'], 0) + 1
+                if 'qualif' in m['round'].lower(): seen[m['id']] = m
+        time.sleep(0.4)
+    out = 'data/quali-live.json' if YEAR == 2027 else f'data/quali-test-{YEAR}.json'
+    L = sorted(seen.values(), key=lambda m: (m['start'], m['court'], m['id']))
+    print('quali', len(L), 'rounds seen', rounds)
+    if not L: return
+    old = json.load(open(out)) if os.path.exists(out) else {}
+    if old.get('m') != L:
+        json.dump(dict(year=YEAR, updated=now.isoformat(timespec='minutes'), m=L), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
+
 def main():
-    for f in (quali_2026, tt_heights, ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
+    for f in (quali_live, quali_2026, tt_heights, ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
