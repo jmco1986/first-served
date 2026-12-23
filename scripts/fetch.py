@@ -611,8 +611,15 @@ def rankings():
     json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('rankings', {t: len(out[t]) for t in ('men', 'women')}, 'top', sorted(out['men'].items(), key=lambda x: x[1])[:5], sorted(out['women'].items(), key=lambda x: x[1])[:5])
 
+def ao_news_probe():
+    """One-off: keep a copy of the AO news page so we can see where its article list loads from."""
+    if os.path.exists('data/probe-aonews.html'): return
+    html = get('https://ausopen.com/news')
+    open('data/probe-aonews.html', 'w').write(html)
+    print('ao news page saved', len(html))
+
 def main():
-    for f in (rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
+    for f in (ao_news_probe, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
