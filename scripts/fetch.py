@@ -626,10 +626,34 @@ def ao_news():
             if u: found.append(dict(url=u, title=sl.get('title'), tag=sl.get('tagline'), img=(sl.get('image') or {}).get('imageSrc')))
     for u in dict.fromkeys(re.findall(r'https://ausopen\.com/articles/[a-z-]+/[a-z0-9-]+', page)):
         if u not in [f['url'] for f in found]: found.append(dict(url=u))
+    # the site's own news list (the "Latest news" grid), for the full list and real publish times
+    try:
+        J = json.loads(get('https://ausopen.com/api/news.json?items_per_page=20'))
+        if not os.path.exists('data/probe-aonewsapi.json'): open('data/probe-aonewsapi.json', 'w').write(json.dumps(J)[:20000])
+        def walk(o):
+            if isinstance(o, dict):
+                vals = {k: v for k, v in o.items() if isinstance(v, (str, int))}
+                u = next((v for v in vals.values() if isinstance(v, str) and '/articles/' in v), None)
+                t = o.get('title') or o.get('name')
+                if u and isinstance(t, str):
+                    u = u if u.startswith('http') else 'https://ausopen.com' + u
+                    img = next((v for k, v in vals.items() if isinstance(v, str) and re.search(r'\.(jpe?g|png|webp)', v) and 'image' in k.lower() or isinstance(v, str) and '/sites/default/files/' in v), None)
+                    when = next((v for k, v in vals.items() if re.search(r'date|time|created|published', k, re.I) and v), None)
+                    yield dict(url=u, title=H.unescape(re.sub('<[^>]+>', '', t)).strip(), img=(img if not img or img.startswith('http') else 'https://ausopen.com' + img), api_at=when, tag=o.get('tag') or o.get('topic') or o.get('category') if isinstance(o.get('tag') or o.get('topic') or o.get('category'), str) else None)
+                for v in o.values(): yield from walk(v)
+            elif isinstance(o, list):
+                for v in o: yield from walk(v)
+        api = list(walk(J))
+        print('ao news api', len(api))
+        for x in api:
+            hit = next((f for f in found if f['url'] == x['url']), None)
+            if hit: hit.update({k: v for k, v in x.items() if v and not hit.get(k)})
+            else: found.append({k: v for k, v in x.items() if v})
+    except Exception as e: print('ao news api fail', e)
     items = []
     for f in found[:20]:
         a = dict(known.get(f['url']) or {}, **{k: v for k, v in f.items() if v})
-        if not a.get('at') or not a.get('sum'):
+        if not a.get('at') or not a.get('sum') or a.get('fresh'):
             try:
                 art = get(a['url']); time.sleep(1)
                 meta = lambda p: (re.search(r'<meta[^>]+(?:property|name)="' + p + r'"[^>]+content="([^"]*)"', art) or [None, None])[1]
@@ -637,7 +661,9 @@ def ao_news():
                 a['sum'] = H.unescape(meta('og:description') or meta('description') or '')
                 a['img'] = a.get('img') or meta('og:image')
                 t = meta('article:published_time') or (re.search(r'<time[^>]+datetime="([^"]+)"', art) or [None, None])[1]
-                a['at'] = t or a.get('at') or dt.datetime.now(MEL).isoformat(timespec='minutes')
+                at = a.get('api_at')
+                if isinstance(at, int) or (isinstance(at, str) and at.isdigit()): at = dt.datetime.fromtimestamp(int(at), MEL).isoformat(timespec='minutes')
+                a['at'] = t or at or a.get('at') or dt.datetime.now(MEL).isoformat(timespec='minutes')
             except Exception as e: print('ao news article fail', a['url'], e); continue
         if a.get('title'): items.append(a)
     for a in old.get('items', []):
