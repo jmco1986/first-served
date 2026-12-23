@@ -375,37 +375,58 @@ def wiki_bio(txt, year):
     hand = 'Left' if re.match(r'left', pl) else 'Right' if re.match(r'right', pl) else None
     return dict(coach=wiki_coach(wiki_raw(txt, 'coach'), year), tp=tp, w=wkg, h=hcm if hcm and 150 <= hcm <= 215 else None, bp=f(r'birth_?place') or f('placeofbirth'), dob=dob, hand=hand)
 
-def wiki_highs(cap=170):
-    """Career-high ranking and bio facts from each player's Wikipedia infobox. Cached in data/highs.json."""
+def wiki_pages(titles):
+    """Lead wikitext for many pages at once, 50 a request: {asked title: text}."""
+    out = {}
+    for i in range(0, len(titles), 50):
+        q = urllib.parse.urlencode({'action': 'query', 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main', 'redirects': 1, 'titles': '|'.join(titles[i:i + 50]), 'format': 'json', 'formatversion': 2})
+        cont = {}
+        for _ in range(6):
+            try: j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q + ('&' + urllib.parse.urlencode(cont) if cont else '')))
+            except Exception as e: print('  wiki batch fail', e); break
+            Q = j.get('query') or {}; mp = {x['from']: x['to'] for x in (Q.get('normalized') or []) + (Q.get('redirects') or [])}
+            txt = {}
+            for pg in Q.get('pages') or []:
+                rv = pg.get('revisions') or []
+                if rv: txt[pg['title']] = rv[0]['slots']['main'].get('content') or ''
+            for t0 in titles[i:i + 50]:
+                u = t0
+                for _k in range(4): u = mp.get(u, u)
+                if u in txt: out[t0] = txt[u][:12000]
+            cont = j.get('continue') or {}
+            if not cont: break
+        time.sleep(1)
+    return out
+
+def wiki_highs():
+    """Career-high ranking and bio facts from each player's Wikipedia infobox. Cached in data/highs.json, refreshed weekly."""
     path = 'data/highs.json'
     H = json.load(open(path)) if os.path.exists(path) else {}
     DB = json.load(open('data/dobs.json')) if os.path.exists('data/dobs.json') else {}
     today = dt.date.today(); week = today.isocalendar()[1]
     todo = [n for n in sorted(set(NAMES.values())) if n not in H or H[n].get('v') != 4 or H[n].get('wk') != week]
-    todo.sort(key=lambda n: H.get(n, {}).get('v') == 4)
-    done = 0
+    if not todo: return
+    left, got = list(todo), {}
+    for pat in ('{n} (tennis, born {y})', '{n} (tennis)', '{n} (tennis player)', '{n}'):
+        ask = {n: pat.format(n=n, y=(DB.get(n) or '')[:4]) for n in left if '{y}' not in pat or DB.get(n)}
+        pg = wiki_pages(sorted(set(ask.values())))
+        for n, t in ask.items():
+            w = pg.get(t) or ''
+            if not re.search(r'highest_?singles_?ranking', w): continue
+            # a namesake (Martin Damm's father, say) is a different person: birth years must agree
+            b, by = wiki_bio(w, today.year)['dob'], (DB.get(n) or '')[:4]
+            if by and b and abs(int(b[:4]) - int(by)) > 1: print('  namesake skipped', t, b); continue
+            got[n] = w
+        left = [n for n in left if n not in got]
+    if len(got) < len(todo) * .3: print('wiki highs: too few pages came back, keeping what we have', len(got)); return
     for n in todo:
-        if done >= cap: break
-        txt = None; by = (DB.get(n) or '')[:4]
-        for t in ([f'{n} (tennis, born {by})'] if by else []) + [n + ' (tennis)', n + ' (tennis player)', n]:
-            try:
-                q = urllib.parse.urlencode({'action': 'parse', 'page': t, 'prop': 'wikitext', 'section': 0, 'format': 'json', 'formatversion': 2, 'redirects': 1})
-                j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
-                w = (j.get('parse') or {}).get('wikitext') or ''
-                if re.search(r'highest_?singles_?ranking', w):
-                    # a namesake (Martin Damm's father, say) is a different person: birth years must agree
-                    b = wiki_bio(w, today.year)['dob']
-                    if by and b and abs(int(b[:4]) - int(by)) > 1: print('  namesake skipped', t, b); continue
-                    txt = w; break
-            except Exception: pass
-            time.sleep(0.2)
-        done += 1
+        txt = got.get(n)
         if not txt: H[n] = dict(wk=week, v=4); continue
         r, d = parse_high(wiki_raw(txt, r'highest_?singles_?ranking'))
         cr, cd = parse_high(wiki_raw(txt, r'current_?singles_?ranking'))
         H[n] = dict(wk=week, v=4, v3=1, r=r, d=d, cr=cr, cd=cd, **wiki_bio(txt, today.year))
     json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
-    print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'v4', sum(1 for v in H.values() if v.get('v') == 4), 'fetched', done)
+    print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', len(got), 'no page', left[:60])
 
 def espn_bios(cap=110):
     """Weight (and ESPN id) for every player in the field, from ESPN's public athlete API. Cached in data/espn.json."""
