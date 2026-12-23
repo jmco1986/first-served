@@ -611,6 +611,31 @@ def rankings():
     json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('rankings', {t: len(out[t]) for t in ('men', 'women')}, 'top', sorted(out['men'].items(), key=lambda x: x[1])[:5], sorted(out['women'].items(), key=lambda x: x[1])[:5])
 
+def tt_heights():
+    """Heights for players the other feeds lack, from their Tennis Temple player page (robots.txt allows /player/)."""
+    need = json.load(open('data/need_height.json')) if os.path.exists('data/need_height.json') else []
+    path = 'data/heights.json'
+    out = json.load(open(path)) if os.path.exists(path) else {}
+    todo = [n for n in need if n not in out or (not out[n].get('h') and out[n].get('tries', 0) < 2)][:60]
+    if not todo: return
+    for n in todo:
+        base = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower()
+        parts = re.sub(r"[^a-z -]", '', base).replace('-', ' ').split()
+        slugs = list(dict.fromkeys(['-'.join(parts), '-'.join(parts[-1:] + parts[:-1]), ''.join(parts)]))
+        h = None
+        for sl in slugs:
+            try: html = get(f'https://en.tennistemple.com/player/{sl}')
+            except Exception: time.sleep(2); continue
+            time.sleep(2)
+            txt = re.sub(r'<[^>]+>', ' ', html)
+            if not re.search(re.escape(parts[-1]), txt, re.I): continue
+            m = re.search(r'\b(1[4-9]\d|2[0-2]\d)\s*cm\b', txt)
+            if m: h = int(m.group(1)); break
+        prev = out.get(n, {})
+        out[n] = dict(h=h, src='tennistemple' if h else None, tries=prev.get('tries', 0) + 1)
+        json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('tt heights', sum(1 for v in out.values() if v.get('h')), 'of', len(need), 'missing', [n for n in need if not out.get(n, {}).get('h')])
+
 def ao_news():
     """Latest AO stories for the app: headline, tag, picture, summary and link. The article stays on ausopen.com (robots.txt allows these pages)."""
     import html as H
@@ -690,7 +715,7 @@ def ao_news_probe():
     print('ao news page saved', len(html))
 
 def main():
-    for f in (ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
+    for f in (tt_heights, ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
