@@ -330,6 +330,16 @@ def parse_high(v):
         if im and 1 <= int(im.group(2)) <= 12: d = MON3[int(im.group(2)) - 1] + ' ' + im.group(1)
     return (int(r.group(1)) if r else None), d
 
+def quali_2026():
+    """Last year's qualifying draws, once, to compare fields."""
+    path = 'data/quali2026.json'
+    if os.path.exists(path): return
+    out = {}
+    for tour, w in (('men', "Men's"), ('women', "Women's")):
+        out[tour] = wiki_raw(f"2026 Australian Open \u2013 {w} singles qualifying")
+    if all(out.values()): json.dump(out, open(path, 'w'), ensure_ascii=False)
+    print('quali 2026', {k: len(v or '') for k, v in out.items()})
+
 def wiki_clean(v):
     """Plain text from one infobox value."""
     v = re.sub(r'<ref[^>]*/>|<ref.*?</ref>|<ref[^>]*>.*$|<!--.*?-->', '', v, flags=re.S)
@@ -763,7 +773,7 @@ def ao_news_probe():
     print('ao news page saved', len(html))
 
 def main():
-    for f in (tt_heights, ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
+    for f in (quali_2026, tt_heights, ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
