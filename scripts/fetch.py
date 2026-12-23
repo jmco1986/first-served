@@ -772,6 +772,36 @@ def ao_news_probe():
     open('data/probe-aonews.html', 'w').write(html)
     print('ao news page saved', len(html))
 
+def insta():
+    """Instagram handles from Wikidata, matched on name and date of birth. Cached in data/insta.json, refreshed weekly."""
+    path = 'data/insta.json'
+    if os.path.exists(path) and json.load(open(path)).get('wk') == dt.date.today().isocalendar()[1]: return
+    import unicodedata
+    fold = lambda t: re.sub(r'[^a-z]+', ' ', unicodedata.normalize('NFKD', t.replace('ø', 'o').replace('Ø', 'O').replace('ł', 'l').replace('Ł', 'L').replace('đ', 'd').replace('Đ', 'D')).encode('ascii', 'ignore').decode().lower()).split()
+    q = """SELECT ?p ?ig ?dob ?l WHERE { ?p wdt:P106 wd:Q10833314; wdt:P2003 ?ig; wdt:P569 ?dob. FILTER(YEAR(?dob) >= 1980)
+      { ?p rdfs:label ?l } UNION { ?p skos:altLabel ?l } FILTER(LANG(?l) IN ("en", "mul")) }"""
+    j = json.loads(get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q)))
+    R = {}
+    for b in j['results']['bindings']:
+        x = R.setdefault(b['p']['value'], dict(ig=set(), dob=set(), n=[]))
+        x['ig'].add(b['ig']['value']); x['dob'].add(b['dob']['value'][:10]); x['n'].append(fold(b['l']['value']))
+    DB = json.load(open('data/dobs.json')) if os.path.exists('data/dobs.json') else {}
+    out, multi, nodob = {}, [], []
+    for n in sorted(set(NAMES.values())):
+        f = fold(n); dob = DB.get(n) or ''
+        same = [x for x in R.values() if any(sorted(k) == sorted(f) for k in x['n'])]
+        if dob:
+            hit = [x for x in same if dob in x['dob']] or [x for x in R.values() if dob in x['dob'] and any(len(set(k) & set(f)) >= 2 or (k and k[-1] == f[-1] and k[0][0] == f[0][0]) for k in x['n'])] \
+                or [x for x in same if any(d[:4] == dob[:4] for d in x['dob'])]
+        else:
+            hit = same; 
+            if same: nodob.append(n)
+        if len(hit) == 1:
+            if len(hit[0]['ig']) > 1: multi.append((n, sorted(hit[0]['ig'])))
+            out[n] = sorted(hit[0]['ig'])[0]
+    print('insta', len(out), 'of', len(set(NAMES.values())), 'wikidata players', len(R), 'several handles', multi, 'no dob', nodob)
+    if len(out) > 50: json.dump(dict(wk=dt.date.today().isocalendar()[1], ig=out), open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+
 def quali_live():
     """Qualifying scores and order of play for Opening Week, from the same ESPN feed as the main draw.
     2027 goes to data/quali-live.json; a 2026 run writes the test copy the app can replay."""
@@ -794,7 +824,7 @@ def quali_live():
         json.dump(dict(year=YEAR, updated=now.isoformat(timespec='minutes'), m=L), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 
 def main():
-    for f in (quali_live, quali_2026, tt_heights, ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
+    for f in (quali_live, insta, quali_2026, tt_heights, ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
