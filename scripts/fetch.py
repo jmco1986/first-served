@@ -639,7 +639,7 @@ def ao_news():
                     u = u if u.startswith('http') else 'https://ausopen.com' + u
                     img = next((v for k, v in vals.items() if isinstance(v, str) and re.search(r'\.(jpe?g|png|webp)', v) and 'image' in k.lower() or isinstance(v, str) and '/sites/default/files/' in v), None)
                     when = next((v for k, v in vals.items() if re.search(r'date|time|created|published', k, re.I) and v), None)
-                    yield dict(url=u, title=H.unescape(re.sub('<[^>]+>', '', t)).strip(), img=(img if not img or img.startswith('http') else 'https://ausopen.com' + img), api_at=when, tag=o.get('tag') or o.get('topic') or o.get('category') if isinstance(o.get('tag') or o.get('topic') or o.get('category'), str) else None)
+                    yield dict(url=u, title=H.unescape(re.sub('<[^>]+>', '', t)).strip(), img=o.get('480x') or (img if not img or img.startswith('http') else 'https://ausopen.com' + img), api_at=when, tag=o.get('field_news_topic') or None)
                 for v in o.values(): yield from walk(v)
             elif isinstance(o, list):
                 for v in o: yield from walk(v)
