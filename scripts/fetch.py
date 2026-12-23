@@ -341,7 +341,7 @@ def wiki_clean(v):
     v = re.sub(r'\s+', ' ', v).strip(' ,;*|')
     return None if not v or re.search(r'[|={}\[\]<>]', v) else v
 
-def wiki_raw(txt, k):
+def wiki_field(txt, k):
     """One infobox value as written. It ends at the next field, so an empty field stays empty."""
     m = re.search(r'\|[ \t]*' + k + r'[ \t]*=(.*?)(?=\n[ \t]*\|[ \t]*[\w ]+[ \t]*=|\n[ \t]*\}\}[ \t]*(?:\n|$)|\Z)', txt, re.S | re.I)
     return m.group(1).strip() if m else ''
@@ -361,19 +361,19 @@ def wiki_coach(raw, year):
     return ', '.join(out[:3]) or None
 
 def wiki_bio(txt, year):
-    f = lambda k: wiki_clean(wiki_raw(txt, k))
+    f = lambda k: wiki_clean(wiki_field(txt, k))
     tp = f(r'turned_?pro'); tp = int(re.search(r'(?:19|20)\d\d', tp).group(0)) if tp and re.search(r'(?:19|20)\d\d', tp) else None
     wt = f('weight') or ''; mk = re.search(r'([\d.]+)\s*kg', wt); ml = re.search(r'([\d.]+)\s*lb', wt)
     wkg = round(float(mk.group(1))) if mk else (round(float(ml.group(1)) * 0.4536) if ml else None)
     ht = f('height') or ''; mc = re.search(r'([\d.]+)\s*(cm|m)\b', ht); hcm = round(float(mc.group(1)) * (100 if mc.group(2) == 'm' else 1)) if mc else None
-    bd = wiki_raw(txt, r'birth_?date'); dob = None
+    bd = wiki_field(txt, r'birth_?date'); dob = None
     m = re.search(r'\{\{\s*(?:birth[^|}]*|bda|dob[^|}]*)\|([^}]*)\}\}', bd, re.I)
     if m:
         d = [int(x) for x in m.group(1).split('|') if re.fullmatch(r'\s*\d+\s*', x)]
         if len(d) >= 3 and 1900 < d[0] < 2015: dob = '%04d-%02d-%02d' % tuple(d[:3])
     pl = (f('plays') or '').lower()
     hand = 'Left' if re.match(r'left', pl) else 'Right' if re.match(r'right', pl) else None
-    return dict(coach=wiki_coach(wiki_raw(txt, 'coach'), year), tp=tp, w=wkg, h=hcm if hcm and 150 <= hcm <= 215 else None, bp=f(r'birth_?place') or f('placeofbirth'), dob=dob, hand=hand)
+    return dict(coach=wiki_coach(wiki_field(txt, 'coach'), year), tp=tp, w=wkg, h=hcm if hcm and 150 <= hcm <= 215 else None, bp=f(r'birth_?place') or f('placeofbirth'), dob=dob, hand=hand)
 
 def wiki_pages(titles):
     """Lead wikitext for many pages at once, 50 a request: {asked title: text}."""
@@ -422,8 +422,8 @@ def wiki_highs():
     for n in todo:
         txt = got.get(n)
         if not txt: H[n] = dict(wk=week, v=4); continue
-        r, d = parse_high(wiki_raw(txt, r'highest_?singles_?ranking'))
-        cr, cd = parse_high(wiki_raw(txt, r'current_?singles_?ranking'))
+        r, d = parse_high(wiki_field(txt, r'highest_?singles_?ranking'))
+        cr, cd = parse_high(wiki_field(txt, r'current_?singles_?ranking'))
         H[n] = dict(wk=week, v=4, v3=1, r=r, d=d, cr=cr, cd=cd, **wiki_bio(txt, today.year))
     json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', len(got), 'no page', left[:60])
