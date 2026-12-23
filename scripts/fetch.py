@@ -628,7 +628,7 @@ def ao_news():
         if u not in [f['url'] for f in found]: found.append(dict(url=u))
     # the site's own news list (the "Latest news" grid), for the full list and real publish times
     try:
-        J = json.loads(get('https://ausopen.com/api/news.json?items_per_page=20'))
+        J = json.loads(get('https://ausopen.com/api/news.json?items_per_page=50'))
         if not os.path.exists('data/probe-aonewsapi.json'): open('data/probe-aonewsapi.json', 'w').write(json.dumps(J)[:20000])
         def walk(o):
             if isinstance(o, dict):
@@ -653,7 +653,8 @@ def ao_news():
     items = []
     for f in found[:20]:
         a = dict(known.get(f['url']) or {}, **{k: v for k, v in f.items() if v})
-        if not a.get('at') or not a.get('sum') or a.get('fresh'):
+        if a.get('api_at') and not a.get('at'): a['at'] = a['api_at']
+        if not a.get('sum') or not a.get('at') and not a.get('tried'):
             try:
                 art = get(a['url']); time.sleep(1)
                 meta = lambda p: (re.search(r'<meta[^>]+(?:property|name)="' + p + r'"[^>]+content="([^"]*)"', art) or [None, None])[1]
@@ -663,8 +664,9 @@ def ao_news():
                 t = meta('article:published_time') or (re.search(r'<time[^>]+datetime="([^"]+)"', art) or [None, None])[1]
                 at = a.get('api_at')
                 if isinstance(at, int) or (isinstance(at, str) and at.isdigit()): at = dt.datetime.fromtimestamp(int(at), MEL).isoformat(timespec='minutes')
-                a['at'] = t or at or a.get('at') or dt.datetime.now(MEL).isoformat(timespec='minutes')
+                a['at'] = t or at or a.get('at')
             except Exception as e: print('ao news article fail', a['url'], e); continue
+            a['tried'] = 1
         if a.get('title'): items.append(a)
     for a in old.get('items', []):
         if a['url'] not in [x['url'] for x in items]: items.append(a)
