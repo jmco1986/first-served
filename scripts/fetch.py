@@ -506,7 +506,10 @@ def rankings():
     """Current singles rankings, straight from the ATP and WTA rankings, cached in data/ranks.json. Not seedings, not entry-list ranks."""
     path = 'data/ranks.json'
     old = json.load(open(path)) if os.path.exists(path) else {}
-    if fresh(path, 6) and len(old.get('men') or {}) > 300 and len(old.get('women') or {}) > 100: return
+    try: age = (dt.datetime.now(MEL) - dt.datetime.fromisoformat(old['updated'])).total_seconds() / 3600
+    except Exception: age = 99
+    # a fresh checkout makes every file look new, so go by when the ranks were last fetched
+    if age < 6 and len(old.get('men') or {}) > 300 and len(old.get('women') or {}) > 100 and not any(TOUR.get(n) in ('men', 'women') and n not in old[TOUR[n]] and n not in (old.get('ta') or {}) for n in set(NAMES.values())): return
     out = dict(updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), men={}, women={}, ids={})
     try:
         html = get('https://www.atptour.com/en/rankings/singles?rankRange=0-5000')
@@ -559,6 +562,36 @@ def rankings():
         time.sleep(0.3)
     for t in ('men', 'women'):
         if len(out[t]) < 100 and old.get(t): out[t] = old[t]; print(t, 'rankings kept from last run')
+    # below the feeds' cut-off: the ranking on each player's ausopen.com profile (it matches the ATP ranking where both exist)
+    AOP = json.load(open('data/players.json')) if os.path.exists('data/players.json') else {}
+    k = {'men': 0, 'women': 0}
+    for n, v in AOP.items():
+        t = 'men' if str(v.get('id') or '').startswith('ATP') else 'women' if str(v.get('id') or '').startswith('WTA') else None
+        if t and v.get('rk') and n not in out[t]: out[t][n] = int(v['rk']); k[t] += 1
+    print('ao profile ranks added', k)
+    # still none (a wildcard with no profile yet): the current rank on the player's Tennis Abstract page, kept for a week
+    tc = old.get('ta') or {}
+    out['ta'] = {}
+    for n in sorted(set(NAMES.values())):
+        t = TOUR.get(n)
+        if t not in ('men', 'women') or n in out[t]: continue
+        c = tc.get(n)
+        if c and (dt.datetime.now(MEL) - dt.datetime.fromisoformat(c['at'])).days < 7:
+            out['ta'][n] = c
+            if c.get('rk'): out[t][n] = c['rk']
+            continue
+        base = re.sub(r"[^A-Za-z ]", '', unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode())
+        cgi = 'player' if t == 'men' else 'wplayer'
+        rk = None
+        try:
+            html = ta_get(f'https://www.tennisabstract.com/cgi-bin/{cgi}.cgi?p={base.replace(" ", "")}')
+            m = re.search(r'var\s+currentrank\s*=\s*(\d+)', html) or re.search(r'Current rank:\s*(?:<[^>]*>\s*)*(\d+)', html)
+            rk = int(m.group(1)) if m else None
+        except Exception as e: print('ta rank fail', n, e)
+        time.sleep(2.5)
+        out['ta'][n] = dict(rk=rk, at=dt.datetime.now(MEL).isoformat(timespec='minutes'))
+        if rk: out[t][n] = rk
+    print('ta page ranks', {n: v.get('rk') for n, v in out['ta'].items()})
     json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('rankings', {t: len(out[t]) for t in ('men', 'women')}, 'top', sorted(out['men'].items(), key=lambda x: x[1])[:5], sorted(out['women'].items(), key=lambda x: x[1])[:5])
 
