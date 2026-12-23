@@ -330,55 +330,82 @@ def parse_high(v):
         if im and 1 <= int(im.group(2)) <= 12: d = MON3[int(im.group(2)) - 1] + ' ' + im.group(1)
     return (int(r.group(1)) if r else None), d
 
+def wiki_clean(v):
+    """Plain text from one infobox value."""
+    v = re.sub(r'<ref[^>]*/>|<ref.*?</ref>|<ref[^>]*>.*$|<!--.*?-->', '', v, flags=re.S)
+    v = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', v)
+    v = re.sub(r'\{\{(?:convert|cvt)\|([\d.]+)\|(\w+)[^}]*\}\}', r'\1 \2', v, flags=re.I)
+    v = re.sub(r'\{\{nowrap\|([^}]*)\}\}', r'\1', v, flags=re.I)
+    v = re.sub(r'\{\{[^}]*\}\}', '', v)
+    v = re.sub(r'<[^>]*>', ' ', v).replace('&nbsp;', ' ').replace("\'\'\'", '').replace("\'\'", '')
+    v = re.sub(r'\s+', ' ', v).strip(' ,;*|')
+    return None if not v or re.search(r'[|={}\[\]<>]', v) else v
+
+def wiki_raw(txt, k):
+    """One infobox value as written. It ends at the next field, so an empty field stays empty."""
+    m = re.search(r'\|[ \t]*' + k + r'[ \t]*=(.*?)(?=\n[ \t]*\|[ \t]*[\w ]+[ \t]*=|\n[ \t]*\}\}[ \t]*(?:\n|$)|\Z)', txt, re.S | re.I)
+    return m.group(1).strip() if m else ''
+
+def wiki_coach(raw, year):
+    """Current coaches only: anyone whose dates have an end year before this one is left out."""
+    raw = re.sub(r'<ref[^>]*/>|<ref.*?</ref>|<!--.*?-->', '', raw, flags=re.S)
+    raw = re.sub(r'\{\{(?:plain ?list|ubl|unbulleted list|flatlist)\s*\|', '\n', raw, flags=re.I)
+    raw = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', raw)
+    out = []
+    for x in re.split(r'<br\s*/?>|\n|\*|,(?![^(]*\))|\|', raw):
+        par = ' '.join(re.findall(r'\(([^)]*)\)', x)); ys = [int(y) for y in re.findall(r'\b(?:19|20)\d\d\b', x)]
+        if ys and not re.search(r'present|current|since|[-\u2013]\s*(?:</small>)?\s*\)', x, re.I) and max(ys) < year: continue
+        if re.search(r'\b(former|until|till)\b', x, re.I): continue
+        n = wiki_clean(re.sub(r'\([^)]*\)', '', x.replace('}}', '')))
+        if n and re.search(r'[A-Za-z]{2}', n) and not re.search(r'\d', n) and n not in out: out.append(n)
+    return ', '.join(out[:3]) or None
+
+def wiki_bio(txt, year):
+    f = lambda k: wiki_clean(wiki_raw(txt, k))
+    tp = f(r'turned_?pro'); tp = int(re.search(r'(?:19|20)\d\d', tp).group(0)) if tp and re.search(r'(?:19|20)\d\d', tp) else None
+    wt = f('weight') or ''; mk = re.search(r'([\d.]+)\s*kg', wt); ml = re.search(r'([\d.]+)\s*lb', wt)
+    wkg = round(float(mk.group(1))) if mk else (round(float(ml.group(1)) * 0.4536) if ml else None)
+    ht = f('height') or ''; mc = re.search(r'([\d.]+)\s*(cm|m)\b', ht); hcm = round(float(mc.group(1)) * (100 if mc.group(2) == 'm' else 1)) if mc else None
+    bd = wiki_raw(txt, r'birth_?date'); dob = None
+    m = re.search(r'\{\{\s*(?:birth[^|}]*|bda|dob[^|}]*)\|([^}]*)\}\}', bd, re.I)
+    if m:
+        d = [int(x) for x in m.group(1).split('|') if re.fullmatch(r'\s*\d+\s*', x)]
+        if len(d) >= 3 and 1900 < d[0] < 2015: dob = '%04d-%02d-%02d' % tuple(d[:3])
+    pl = (f('plays') or '').lower()
+    hand = 'Left' if re.match(r'left', pl) else 'Right' if re.match(r'right', pl) else None
+    return dict(coach=wiki_coach(wiki_raw(txt, 'coach'), year), tp=tp, w=wkg, h=hcm if hcm and 150 <= hcm <= 215 else None, bp=f(r'birth_?place') or f('placeofbirth'), dob=dob, hand=hand)
+
 def wiki_highs(cap=170):
-    """Career-high singles ranking and when it was reached, from each player's Wikipedia infobox. Cached in data/highs.json."""
+    """Career-high ranking and bio facts from each player's Wikipedia infobox. Cached in data/highs.json."""
     path = 'data/highs.json'
     H = json.load(open(path)) if os.path.exists(path) else {}
-    week = dt.date.today().isocalendar()[1]
-    todo = [n for n in sorted(set(NAMES.values())) if n not in H or not H[n].get('v3') or H[n].get('wk') != week]
+    DB = json.load(open('data/dobs.json')) if os.path.exists('data/dobs.json') else {}
+    today = dt.date.today(); week = today.isocalendar()[1]
+    todo = [n for n in sorted(set(NAMES.values())) if n not in H or H[n].get('v') != 4 or H[n].get('wk') != week]
+    todo.sort(key=lambda n: H.get(n, {}).get('v') == 4)
     done = 0
     for n in todo:
         if done >= cap: break
-        txt = None
-        for t in (n + ' (tennis)', n):
+        txt = None; by = (DB.get(n) or '')[:4]
+        for t in ([f'{n} (tennis, born {by})'] if by else []) + [n + ' (tennis)', n + ' (tennis player)', n]:
             try:
                 q = urllib.parse.urlencode({'action': 'parse', 'page': t, 'prop': 'wikitext', 'section': 0, 'format': 'json', 'formatversion': 2, 'redirects': 1})
                 j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
                 w = (j.get('parse') or {}).get('wikitext') or ''
-                if re.search(r'highest_?singles_?ranking', w): txt = w; break
+                if re.search(r'highest_?singles_?ranking', w):
+                    # a namesake (Martin Damm's father, say) is a different person: birth years must agree
+                    b = wiki_bio(w, today.year)['dob']
+                    if by and b and abs(int(b[:4]) - int(by)) > 1: print('  namesake skipped', t, b); continue
+                    txt = w; break
             except Exception: pass
-            time.sleep(0.3)
+            time.sleep(0.2)
         done += 1
-        if not txt: H[n] = dict(wk=week); continue
-        m = re.search(r'highest_?singles_?ranking\s*=\s*([^\n]*)', txt)
-        r, d = parse_high(m.group(1)) if m else (None, None)
-        c = re.search(r'current_?singles_?ranking\s*=\s*([^\n]*)', txt)
-        cr, cd = parse_high(c.group(1)) if c else (None, None)
-        def fld(k):
-            mm = re.search(r'\|\s*' + k + r'\s*=\s*([^\n]*)', txt)
-            if not mm: return None
-            v = re.sub(r"<ref.*?(</ref>|/>)|<ref[^>]*>.*$|<!--.*?-->|<br\s*/?>.*$", '', mm.group(1))
-            v = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', v)
-            v = re.sub(r'\{\{(?:flagicon|flag)[^}]*\}\}', '', v)
-            v = re.sub(r'\{\{convert\|([\d.]+)\|(\w+)[^}]*\}\}', r'\1 \2', v)
-            v = re.sub(r'\{\{[^}]*\}\}', '', v).replace("'''", '').replace("''", '').strip(' ,;')
-            return v or None
-        co = fld('coach')
-        if co: co = re.sub(r'\s*\([^)]*\)', '', co).strip(' ,;')
-        tp = fld('turned_?pro'); tp = int(re.search(r'(\d{4})', tp).group(1)) if tp and re.search(r'\d{4}', tp) else None
-        wt = fld('weight'); wkg = None
-        if wt:
-            mk = re.search(r'([\d.]+)\s*kg', wt); ml = re.search(r'([\d.]+)\s*lb', wt)
-            wkg = round(float(mk.group(1))) if mk else (round(float(ml.group(1)) * 0.4536) if ml else None)
-        bp = fld('birth_?place') or fld('placeofbirth')
-        if bp: bp = re.sub(r'\s+', ' ', bp).strip(' ,')
-        ht = fld('height'); hcm = None
-        if ht:
-            mc = re.search(r'([\d.]+)\s*(cm|m)\b', ht)
-            if mc: hcm = round(float(mc.group(1)) * (100 if mc.group(2) == 'm' else 1))
-        H[n] = dict(wk=week, v3=1, r=r, d=d, cr=cr, cd=cd, coach=co, tp=tp, w=wkg, bp=bp, h=hcm)
+        if not txt: H[n] = dict(wk=week, v=4); continue
+        r, d = parse_high(wiki_raw(txt, r'highest_?singles_?ranking'))
+        cr, cd = parse_high(wiki_raw(txt, r'current_?singles_?ranking'))
+        H[n] = dict(wk=week, v=4, v3=1, r=r, d=d, cr=cr, cd=cd, **wiki_bio(txt, today.year))
     json.dump(H, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
-    print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'fetched', done)
+    print('wiki highs', sum(1 for v in H.values() if v.get('r')), 'of', len(H), 'v4', sum(1 for v in H.values() if v.get('v') == 4), 'fetched', done)
 
 def espn_bios(cap=110):
     """Weight (and ESPN id) for every player in the field, from ESPN's public athlete API. Cached in data/espn.json."""
