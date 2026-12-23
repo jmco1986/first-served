@@ -611,6 +611,49 @@ def rankings():
     json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('rankings', {t: len(out[t]) for t in ('men', 'women')}, 'top', sorted(out['men'].items(), key=lambda x: x[1])[:5], sorted(out['women'].items(), key=lambda x: x[1])[:5])
 
+def ao_news():
+    """Latest AO stories for the app: headline, tag, picture, summary and link. The article stays on ausopen.com (robots.txt allows these pages)."""
+    import html as H
+    path = 'data/news.json'
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    known = {a['url']: a for a in old.get('items', [])}
+    page = get('https://ausopen.com/news')
+    found = []
+    m = re.search(r'data-vue-component="VideoCampaignCarousel"[^>]*data-vue-component-props="([^"]*)"', page)
+    if m:
+        for sl in json.loads(H.unescape(m.group(1))).get('slides', []):
+            u = next((b.get('url') for b in sl.get('buttons') or [] if '/articles/' in (b.get('url') or '')), None)
+            if u: found.append(dict(url=u, title=sl.get('title'), tag=sl.get('tagline'), img=(sl.get('image') or {}).get('imageSrc')))
+    for u in dict.fromkeys(re.findall(r'https://ausopen\.com/articles/[a-z-]+/[a-z0-9-]+', page)):
+        if u not in [f['url'] for f in found]: found.append(dict(url=u))
+    items = []
+    for f in found[:20]:
+        a = dict(known.get(f['url']) or {}, **{k: v for k, v in f.items() if v})
+        if not a.get('at') or not a.get('sum'):
+            try:
+                art = get(a['url']); time.sleep(1)
+                meta = lambda p: (re.search(r'<meta[^>]+(?:property|name)="' + p + r'"[^>]+content="([^"]*)"', art) or [None, None])[1]
+                a['title'] = a.get('title') or H.unescape(meta('og:title') or '').replace(' | AO', '')
+                a['sum'] = H.unescape(meta('og:description') or meta('description') or '')
+                a['img'] = a.get('img') or meta('og:image')
+                t = meta('article:published_time') or (re.search(r'<time[^>]+datetime="([^"]+)"', art) or [None, None])[1]
+                a['at'] = t or a.get('at') or dt.datetime.now(MEL).isoformat(timespec='minutes')
+            except Exception as e: print('ao news article fail', a['url'], e); continue
+        if a.get('title'): items.append(a)
+    for a in old.get('items', []):
+        if a['url'] not in [x['url'] for x in items]: items.append(a)
+    items.sort(key=lambda a: a.get('at') or '', reverse=True)
+    json.dump(dict(updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), items=items[:20]), open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('ao news', len(items), [a['title'] for a in items[:3]])
+    # where the full "Latest news" list loads from: note the API paths in the site's main script
+    if not os.path.exists('data/probe-aojs.txt'):
+        js = re.search(r'src="(/themes/custom/ausopen_official/main\.[a-z0-9]+\.js)', page)
+        if js:
+            src = get('https://ausopen.com' + js.group(1))
+            hits = sorted(set(re.findall(r'["\'`]((?:https://[a-z0-9.-]+)?/[a-zA-Z0-9_/.{}$-]*(?:api|news|content|articles)[a-zA-Z0-9_/.{}$?=&-]*)["\'`]', src)))
+            ctx = [src[max(0, i.start() - 200):i.start() + 300] for i in re.finditer('NewsComponent', src)][:3]
+            open('data/probe-aojs.txt', 'w').write('\n'.join(hits) + '\n\n----\n' + '\n\n'.join(ctx))
+
 def ao_news_probe():
     """One-off: keep a copy of the AO news page so we can see where its article list loads from."""
     if os.path.exists('data/probe-aonews.html'): return
@@ -619,7 +662,7 @@ def ao_news_probe():
     print('ao news page saved', len(html))
 
 def main():
-    for f in (ao_news_probe, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
+    for f in (ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
