@@ -532,6 +532,22 @@ def rankings():
                 if n and r.get('current'): out['men'][n] = int(r['current'])
             print('espn atp ranks', len(R))
             if R: break
+    # the full official ATP ranking (2,000+ places) from live-tennis.eu, whose robots.txt allows it
+    try:
+        html = get('https://live-tennis.eu/en/official-atp-ranking')
+        cell = lambda c: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', c)).replace('&nbsp;', ' ').strip()
+        k = 0
+        for row in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S):
+            td = [cell(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
+            if len(td) < 3 or not re.match(r'^\d{1,4}$', td[0]): continue
+            rk = int(td[0])
+            nm = next((c for c in td[1:5] if re.search(r'[A-Za-z\u00C0-\u024F]{2,}\s+[A-Za-z\u00C0-\u024F]', c) and not re.match(r'^[A-Z]{3}$', c)), None)
+            if not nm: continue
+            n = canon(nm)
+            if n and n not in out['men']: out['men'][n] = rk; k += 1
+        print('live-tennis atp ranks added', k)
+        if k < 300: open('data/probe-lt.html', 'w').write(html[:60000])
+    except Exception as e: print('live-tennis atp rankings fail', e)
     if len(out['men']) < 400:  # ESPN stops at 150, so fill the rest of the ATP ranking from Tennis Abstract's weekly report
         cell = lambda c: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).replace('&nbsp;', ' ').strip()
         for u in ('https://tennisabstract.com/reports/atp_elo_ratings.html', 'https://www.tennisabstract.com/cgi-bin/elo-ratings.cgi?t=atp'):
