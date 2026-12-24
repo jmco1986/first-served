@@ -1,2 +1,18 @@
-OK 200 41516 search=1&ktn=&ddfked=1&dmfked=5&dyfked=2026&korg=101
-OK 200 41639 search=1&ktn=&ddfked=1&dmfked=5&dyfked=2026&korg=201
+OK 200 110 /year/2018/period/MD/day/2/results
+  2018: 0 singles, []
+OK 200 110 /year/2019/period/MD/day/2/results
+  2019: 0 singles, []
+OK 200 110 /year/2020/period/MD/day/2/results
+  2020: 0 singles, []
+OK 200 110 /year/2021/period/MD/day/2/results
+  2021: 0 singles, []
+OK 200 110 /year/2022/period/MD/day/2/results
+  2022: 0 singles, []
+OK 200 110 /year/2023/period/MD/day/2/results
+  2023: 0 singles, []
+OK 200 110 /year/2024/period/MD/day/2/results
+  2024: 0 singles, []
+OK 200 110 /year/2025/period/MD/day/2/results
+  2025: 0 singles, []
+OK 200 110 /year/2026/period/MD/day/2/results
+  2026: 0 singles, []
