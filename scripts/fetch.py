@@ -173,10 +173,48 @@ def ao_side(st, name):
         if x.get('name') == name: return x
     return None
 
+# how a point ended, one letter each. Capital letter: the winner of the point ended it; the rest are the loser's mistakes
+HOW = [('an Ace', 'A'), ('Service Winner', 'S'), ('Double Fault', 'd'), ('Forehand Winner', 'F'), ('Backhand Winner', 'B'), ('Winner', 'W'),
+       ('Forehand Unforced', 'f'), ('Backhand Unforced', 'b'), ('Unforced', 'u'), ('Forced', 'o')]
+def ao_points(c, who):
+    """Every point of a match from the feed's commentary, by set and game: [server, '0A1f...'] where 0/1 won the point and the letter is how.
+    Returns None unless the games add up to the scoreboard, so a gap in the feed is never shown as fact."""
+    C = sorted((x for x in c.get('commentary') or [] if x.get('id')), key=lambda x: x['id'])
+    sn = [((t.get('players') or [{}])[0].get('short_name') or '') for t in c.get('teams') or []]
+    sets, start, end = {}, {}, {}
+    for x in C:
+        try: _, st, gm, pt = x['id'].rsplit('-', 3); st, gm, pt = int(st), int(gm), int(pt)
+        except ValueError: continue
+        G = sets.setdefault(st, {}).setdefault(gm, [None, ''])
+        t = x.get('commentary') or ''
+        if x.get('type') == 'serve':
+            i = next((i for i, n in enumerate(sn) if n and t.startswith(n)), None)
+            if i is not None: G[0] = i
+        elif x.get('winner') in (1, 2):
+            G[1] += str(x['winner'] - 1) + next((k for w, k in HOW if w in t), 'x')
+            if x.get('timestamp'): start.setdefault(st, x['timestamp']); end[st] = x['timestamp']
+    out = [[sets[k][j] for j in sorted(sets[k])] for k in sorted(sets)]
+    if not out: return None
+    score = [[int(v.get('game') or 0) for v in (t.get('score') or [])] for t in c.get('teams') or []]
+    for i, L in enumerate(out):
+        w = [sum(1 for s_, p_ in L[:-1] if p_ and p_[-2] == str(k)) for k in (0, 1)]
+        last = L[-1][1]
+        try: want = [score[0][i], score[1][i]]
+        except IndexError: return None
+        if want != w and last: w[int(last[-2])] += 1
+        if want != w: return None
+    return dict(n=who, s=out, d=[max(1, round((end[k] - start[k]) / 60)) if k in start else None for k in sorted(sets)])
+
+PTS = {}
+def pts_path(): return 'data/pts.json' if YEAR == 2027 else f'data/pts-{YEAR}.json'
+
 def ao_stats(last, prev, cap=320):
     """Per-match player stats for Deuce Bags, keyed 'tour|player a|player b' (names sorted).
     Finished matches are kept from the last run, so only live and new ones are fetched."""
     out = dict(prev or {})
+    if os.path.exists(pts_path()):
+        try: PTS.update(json.load(open(pts_path())))
+        except Exception: pass
     fetched = 0
     for k in range(1, last + 1):
         for kind in ('results', 'schedule'):
@@ -196,6 +234,10 @@ def ao_stats(last, prev, cap=320):
                 if out.get(key, {}).get('done') or fetched >= cap: continue
                 try: c = ao(f'/match-centre/{mid}'); fetched += 1; time.sleep(0.25)
                 except Exception as e: print('ao match fail', mid, e); continue
+                try:
+                    P_ = ao_points(c, who)
+                    if P_: PTS[key] = P_
+                except Exception as e: print('points fail', mid, e)
                 ks = ((c.get('stats') or {}).get('key_stats') or [{}])[0].get('sets') or []
                 allset = next((x for x in ks if str(x.get('set')) == 'All'), None)
                 st = allset.get('stats', []) if allset else []
@@ -233,7 +275,8 @@ def ao_stats(last, prev, cap=320):
                            w=win, state=state, ret=bool(re.search(r'retir|walk ?over|w/o|default', state, re.I)),
                            done=state.lower().startswith(('complete', 'retir', 'walk', 'default')))
                 out[key] = rec
-    print('ao stats', len(out), 'fetched', fetched)
+    if PTS and fetched: json.dump(PTS, open(pts_path(), 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('ao stats', len(out), 'fetched', fetched, 'point by point', len(PTS))
     return out
 
 
