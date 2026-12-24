@@ -5,6 +5,11 @@ YEAR = sys.argv[1] if len(sys.argv) > 1 else '2026'
 sys.argv = ['fetch.py', YEAR]
 sys.path.insert(0, 'scripts')
 import fetch
+for yr, per, k, kind in ((YEAR, 'MD', 3, 'results'), (YEAR, 'MD', 15, 'results'), (YEAR, 'MD', 3, 'schedule'), (YEAR, 'Q', 1, 'results')):
+    try:
+        d = fetch.ao(f'/year/{yr}/period/{per}/day/{k}/{kind}')
+        print('feed', per, k, kind, {a: (len(b) if hasattr(b, '__len__') else b) for a, b in d.items()}, str((d.get('matches') or [None])[0])[:300])
+    except Exception as e: print('feed fail', per, k, kind, e)
 st = fetch.ao_stats(15, {}, cap=400)
 out = []
 for k, v in st.items():
