@@ -209,10 +209,16 @@ def ao_stats(last, prev, cap=320):
                 state = (c.get('match_status') or {}).get('name') or c.get('match_state') or ''
                 win = next((i for i, t in enumerate(c.get('teams') or T) if t.get('status') == 'Winner'), None)
                 SK = {'Aces': 'ace', 'Double faults': 'df', '1st serve in': 's1', 'Win 1st serve': 'w1', 'Win 2nd serve': 'w2',
-                      'Break points won': 'bp', 'Winners': 'win', 'Unforced errors': 'ue', 'Total points won': 'tp', 'Fastest serve': 'fs'}
-                def setstats(L):
+                      'Break points won': 'bp', 'Winners': 'win', 'Unforced errors': 'ue', 'Total points won': 'tp', 'Fastest serve': 'fs',
+                      '1st Serve Average': 'a1', '2nd serve average': 'a2'}
+                # won/played counts, so a tournament percentage can be worked out properly across matches
+                NK = {'1st serve in': 'n1', 'Win 1st serve': 'nw1', 'Win 2nd serve': 'nw2', 'Receiving points won': 'nr', 'Net points won': 'nn'}
+                def setstats(L, full=False):
                     o = {}
                     for x in L:
+                        if full and x.get('name') in NK:
+                            try: o[NK[x['name']]] = [[int(v) for v in str((x.get(t) or {}).get('secondary', '0/0')).split('/')] for t in ('teamA', 'teamB')]
+                            except Exception: pass
                         k = SK.get(x.get('name'))
                         if not k: continue
                         try:
@@ -221,7 +227,7 @@ def ao_stats(last, prev, cap=320):
                             else: o[k] = [int(float(A.get('primary'))), int(float(B.get('primary')))]
                         except Exception: pass
                     return o
-                ps = {str(x.get('set')): setstats(x.get('stats') or []) for x in ks}
+                ps = {str(x.get('set')): setstats(x.get('stats') or [], str(x.get('set')) == 'All') for x in ks}
                 tbk = [[(s0 or {}).get('tie_break') or (s0 or {}).get('tiebreak'), (s1_ or {}).get('tie_break') or (s1_ or {}).get('tiebreak')] for s0, s1_ in zip((T[0].get('score') or []), (T[1].get('score') or []))] if len(T) == 2 else []
                 rec = dict(n=who, ps=ps, dur=c.get('duration') or None, tb=tbk if any(a or b for a, b in tbk) else None, aces=pair('Aces'), df=pair('Double faults'), bk=pair('Break points won', bkf),
                            w=win, state=state, ret=bool(re.search(r'retir|walk ?over|w/o|default', state, re.I)),
