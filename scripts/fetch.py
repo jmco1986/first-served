@@ -550,7 +550,7 @@ def ta_elo(pages=False):
                     P[n] = x; json.dump(P, open(ppath, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True); break
         print('ta elo pages', len(P), 'full', sum(1 for v in P.values() if v.get('full')), 'surfaces', __import__('collections').Counter(sum(1 for k in 'hcg' if v.get(k)) for v in P.values()), 'missing', sorted(field - set(L) - set(P)))
         return
-    if old and fresh(path, 24 * 6) and old.get('_v') == 3 and all(old.get(k) == v for k, v in P.items()): return
+    if old and fresh(path, 24 * 6) and old.get('_v') == 4 and all(old.get(k) == v for k, v in P.items()): return
     for tour in ('atp', 'wta'):
         for u in (f'https://www.tennisabstract.com/cgi-bin/elo-ratings.cgi?t={tour}', f'https://tennisabstract.com/reports/{tour}_elo_ratings.html'):
             try: html = ta_get(u)
@@ -558,11 +558,11 @@ def ta_elo(pages=False):
             for r in table(html):
                 n = canon(r.get('Player', ''))
                 x = rec(num(r.get('hElo')), num(r.get('cElo')), num(r.get('gElo')), 'list') if n in field else None
-                if x: L[n] = x
+                if x: x['a'] = num(r.get('Elo')); L[n] = x
             time.sleep(2)
     out = {**P, **L}
     if out:
-        out['_v'] = 3
+        out['_v'] = 4
         json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('ta elo', len(out) - 1, 'of', len(field), 'missing', sorted(field - set(out)))
 
