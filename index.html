@@ -58,13 +58,13 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-decoration
 @keyframes fxGm{0%{transform:scale(1);background:transparent}30%{transform:scale(1.45);background:var(--ball);color:var(--deep)}100%{transform:scale(1);background:transparent}}
 @keyframes fxRow{0%{background:transparent}25%{background:var(--ball)}100%{background:transparent}}
 @keyframes fxRing{0%{box-shadow:0 0 0 0 rgba(216,240,78,.9)}100%{box-shadow:0 0 0 14px rgba(216,240,78,0)}}
-@keyframes fxCard{0%,100%{box-shadow:0 0 0 0 rgba(216,240,78,0)}20%{box-shadow:0 0 0 4px var(--ball)}60%{box-shadow:0 0 0 2px var(--ball)}}
+@keyframes fxCard{0%,100%{box-shadow:inset 0 0 0 0 rgba(216,240,78,0)}20%{box-shadow:inset 0 0 0 3px var(--ball)}60%{box-shadow:inset 0 0 0 2px var(--ball)}}
 .fx-pt{animation:fxPt .35s ease-out}
 .fx-gm{animation:fxGm .7s cubic-bezier(.3,1.6,.5,1);border-radius:6px}
 .fx-set{animation:fxGm .9s cubic-bezier(.3,1.6,.5,1),fxRing .9s ease-out .1s;border-radius:6px}
-.fx-setrow{animation:fxRow 1.1s ease-out}
-.fx-match{animation:fxCard 1.8s ease-out 2}
-@media (prefers-reduced-motion:reduce){.fx-pt,.fx-gm,.fx-set,.fx-setrow,.fx-match{animation:none}}
+.fx-setrow{isolation:isolate}.fx-setrow::after{content:'';position:absolute;z-index:-1;inset:0 -8px;border-radius:12px;background:transparent;animation:fxRow 1.1s ease-out}
+.fx-match{position:relative}.fx-match::after{content:'';position:absolute;inset:4px -12px;border-radius:18px;pointer-events:none;animation:fxCard 1.8s ease-out 2}
+@media (prefers-reduced-motion:reduce){.fx-pt,.fx-gm,.fx-set,.fx-setrow,.fx-match,.fx-setrow::after,.fx-match::after{animation:none}}
 @keyframes heat{0%,100%{transform:scale(.92);opacity:.85}50%{transform:scale(1.08);opacity:1}}.heat{animation:heat 2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.heat{animation:none}}
 @keyframes wxspin{to{transform:rotate(360deg)}}.wx-moon{animation:wxmoon 6s ease-in-out infinite}.wx-star{animation:wxtw 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes wxmoon{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}}@keyframes wxtw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.5)}}@keyframes wxspinX{to{transform:rotate(360deg)}}@keyframes wxdrift{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}@keyframes wxrain{0%{opacity:0;transform:translateY(-4px)}40%{opacity:1}100%{opacity:0;transform:translateY(6px)}}.wxsun{animation:wxspin 18s linear infinite}.wxcloud{animation:wxdrift 4s ease-in-out infinite}.wxrain{animation:wxrain 1s linear infinite}@media (prefers-reduced-motion:reduce){.wxsun,.wxcloud,.wxrain{animation:none}}
 @keyframes pollgrow{from{width:0}}.pollbar{animation:pollgrow .6s cubic-bezier(.2,.8,.2,1)}
@@ -381,7 +381,7 @@ input.field{width:100%;padding:14px 16px 14px 46px;border-radius:999px;border:1p
 </style>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Prototype controls"><div class="scrim" data-x="close"></div><div class="pane">
 <div class="grab"></div><div id="sheetlogo" style="margin-bottom:12px"></div><h2 class="d" style="font-size:22px">Prototype controls</h2><div class="tiny mut" style="margin-top:4px">For testing only. These go before launch.</div>
-<div class="small" style="font-weight:700;margin-top:16px">Preview score animations</div><div class="opt"><button class="chip" data-fxd="pt">Point</button><button class="chip" data-fxd="gm">Game</button><button class="chip" data-fxd="set">Set</button><button class="chip" data-fxd="match">Match</button></div>
+<div class="small" style="font-weight:700;margin-top:16px">Score animations, on a live match</div><div class="opt"><button class="chip" data-fxd="pt">Point</button><button class="chip" data-fxd="gm">Game</button><button class="chip" data-fxd="set">Set</button><button class="chip" data-fxd="match">Match</button></div>
 <div class="small" style="font-weight:700;margin-top:18px">Show the app as it looks</div>
 <div class="opt" id="o-phase" style="flex-wrap:wrap"><button class="chip" data-phase="pre">Before the draw</button><button class="chip" data-phase="pre" data-preat="2027-01-12T15:00:00+11:00">Qualifying</button><button class="chip" data-phase="pre" data-preat="2027-01-14T17:30:00+11:00">Draw day</button><button class="chip" data-phase="drawn">Draw is out</button><button class="chip" data-phase="drawn" data-upm="1">Tips and video up</button><button class="chip" data-phase="live">Day 3</button></div>
 <div class="small" style="font-weight:700;margin-top:14px">Latest ticker</div><div class="opt" id="o-tk"><button class="chip" data-tkm="1">Every news type</button><button class="chip" data-tkm="0">Real mock day</button></div>
@@ -2523,7 +2523,7 @@ const tipList=()=>!tipsUp()?[]:TD().length?tipsRealList():LV27()?[]:tipsSampleLi
 const bnTips=()=>{if(!tipsUp())return [];if(!LV27())return TIPS.map(t=>t.line);const d=tipDayNow();return tipsRealList().filter(t=>t.day===d&&t.result==null).map(t=>tipShTxt(t).line)};
 let _mp=0;const mediaPoll=()=>{if(!LV27()||Date.now()-_mp<3e5||document.hidden)return;_mp=Date.now();const k=()=>`${TD().length}|${epUp()}`,a=k(),w=[];if(SB)w.push(tipsLoad().catch(()=>{}));if(!epUp())w.push(fetch('studio/ep1.json?'+_mp).then(r=>r.json()).then(j=>{if(j.published){EP=null;EPL=null;return epLoad()}}).catch(()=>{}));Promise.all(w).then(()=>{if(k()!==a&&!document.getElementById('tsheet')?.classList.contains('open'))rerender()})};
 /* a Home Screen app stays in memory for days, so reopening it checks for a newer build and swaps to it. Never mid-task: not with a sheet open, typing or audio playing */
-const BUILD='18c9ff598e';let _vc=Date.now(),_vn=null;
+const BUILD='0c51cd6eaf';let _vc=Date.now(),_vn=null;
 const verBusy=()=>!!document.querySelector('#tsheet.open,#sheet.open,#sxo.open')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||[typeof EPA!=='undefined'&&EPA,window._sayA].some(a=>a&&!a.paused)||curView()==='player';
 const verSwap=()=>{if(!_vn||verBusy())return;try{if(sessionStorage.getItem('fs-upd')===_vn)return;sessionStorage.setItem('fs-upd',_vn)}catch(e){return}location.reload()};
 const verCheck=()=>{if(!REALAPP||document.hidden)return;if(_vn)return verSwap();if(Date.now()-_vc<30000)return;_vc=Date.now();fetch('version.txt?'+_vc,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[0-9a-f]{10}$/.test(v)&&v!==BUILD){_vn=v;verSwap()}}).catch(()=>{})};
@@ -3578,7 +3578,8 @@ else if(d.rm){S.squad=S.squad.filter(n=>n!==d.rm);render()}
 else if(d.f){if(d.f==='all'){S.filter='all';S.stour='all'}else S.filter=S.filter===d.f?'all':d.f;render()}
 else if(d.st){S.stour=S.stour===d.st?'all':d.st;render()}
 else if(d.ptab){S.ptab=+d.ptab;render()}
-else if(d.fxd){document.getElementById('sheet').classList.remove('open');const el=view.querySelector('[data-mk]');if(el){const k=el.dataset.mk,f=d.fxd,c=(sel,cl)=>view.querySelectorAll(sel).forEach(e=>{e.classList.remove(cl);void e.offsetWidth;e.classList.add(cl)});el.scrollIntoView({block:'center'});setTimeout(()=>{if(f==='pt')c(`[data-lp="${k}-0"]`,'fx-pt');if(f==='gm')c(`[data-lg="${k}-0"]`,'fx-gm');if(f==='set'){c(`[data-lg="${k}-0"]`,'fx-set');c(`[data-row="${k}-0"]`,'fx-setrow')}if(f==='match'){c(`[data-mk="${k}"]`,'fx-match');c(`[data-row="${k}-0"]`,'fx-setrow')}},350)}}
+else if(d.fxd){document.getElementById('sheet').classList.remove('open');const f=d.fxd,L=()=>view.querySelector('[data-mk]:has([data-lp])');if(S.phase!=='live'||S.oday!=null||!L()){if(S.phase!=='live'){S.phase='live';S.upMock=false;S.preAt=null;S.day=3;QL=null;mockR1();Object.keys(SCHED).forEach(k=>delete SCHED[k])}S.oday=null;S.day=3;S.lmode='full';S.lonly=false;S.cq='';S.cqPick=null;S.stack=[];S.tab='schedule';view.scrollTop=0;render();sheetSync()}
+ const el=L();if(el){const k=el.dataset.mk,c=(q,cl)=>view.querySelectorAll(q).forEach(e=>{e.classList.remove(cl);void e.offsetWidth;e.classList.add(cl)});el.scrollIntoView({block:'center'});const go=()=>{if(f==='pt')c(`[data-lp="${k}-0"]`,'fx-pt');if(f==='gm')c(`[data-lg="${k}-0"]`,'fx-gm');if(f==='set'){c(`[data-lg="${k}-0"]`,'fx-set');c(`[data-row="${k}-0"]`,'fx-setrow')}if(f==='match'){c(`[data-mk="${k}"]`,'fx-match');c(`[data-row="${k}-0"]`,'fx-setrow')}};setTimeout(go,700);if(f!=='match'){setTimeout(go,2000);setTimeout(go,3300)}}}
 else if(d.rg){S.rg=d.rg;S.fcap=0;S.pmc=null;const st=view.scrollTop;render();view.scrollTop=st}
 else if(d.fset){S.fset=d.fset;S.fcap=0;const st=view.scrollTop;render();view.scrollTop=st} else if(d.rall){S.fcap=+d.rall;const st=view.scrollTop;render();view.scrollTop=st;if(!S.fcap)document.getElementById('fieldtop')?.scrollIntoView({block:'start'})}
 else if(d.pexp){S.pexp=S.pexp===d.pexp?null:d.pexp;const st=view.scrollTop;render();view.scrollTop=st}
