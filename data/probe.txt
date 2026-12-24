@@ -1,18 +1,20 @@
-OK 200 110 /year/2018/period/MD/day/2/results
-  2018: 0 singles, []
-OK 200 110 /year/2019/period/MD/day/2/results
-  2019: 0 singles, []
-OK 200 110 /year/2020/period/MD/day/2/results
-  2020: 0 singles, []
-OK 200 110 /year/2021/period/MD/day/2/results
-  2021: 0 singles, []
-OK 200 110 /year/2022/period/MD/day/2/results
-  2022: 0 singles, []
-OK 200 110 /year/2023/period/MD/day/2/results
-  2023: 0 singles, []
-OK 200 110 /year/2024/period/MD/day/2/results
-  2024: 0 singles, []
-OK 200 110 /year/2025/period/MD/day/2/results
-  2025: 0 singles, []
-OK 200 110 /year/2026/period/MD/day/2/results
-  2026: 0 singles, []
+probe 11
+OK 200 32 /match-centre/MS701 :: {"message":"match id not found"}
+   date None points 0 stats False
+OK 200 32 /match-centre/WS701 :: {"message":"match id not found"}
+   date None points 0 stats False
+OK 200 32 /match-centre/MS101 :: {"message":"match id not found"}
+   date None points 0 stats False
+OK 200 32 /match-centre/WS101 :: {"message":"match id not found"}
+   date None points 0 stats False
+OK 200 32 /match-centre/MS164 :: {"message":"match id not found"}
+   date None points 0 stats False
+OK 200 32 /match-centre/258364 :: {"message":"match id not found"}
+   date None points 0 stats False
+OK 200 110 /year/2026/period/MD/day/1/results :: {"error":{"heading":"No Results","description":"No scores are available. Please check back at a later time."}}
+OK 200 110 /year/2026/period/MD/day/3/results :: {"error":{"heading":"No Results","description":"No scores are available. Please check back at a later time."}}
+OK 200 110 /year/2026/period/MD/day/15/results :: {"error":{"heading":"No Results","description":"No scores are available. Please check back at a later time."}}
+OK 200 111 /players/73021/matches :: {"error":{"heading":"No Results","description":"No results are available. Please check back at a later time."}}
+OK 200 111 /players/5959/matches :: {"error":{"heading":"No Results","description":"No results are available. Please check back at a later time."}}
+OK 200 111 /players/73021/matches?year=2025 :: {"error":{"heading":"No Results","description":"No results are available. Please check back at a later time."}}
+OK 200 111 /players/73021/matches?year=2024 :: {"error":{"heading":"No Results","description":"No results are available. Please check back at a later time."}}
