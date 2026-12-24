@@ -2,6 +2,23 @@
 const HOW = [['an Ace','A'],['Service Winner','S'],['Double Fault','d'],['Forehand Winner','F'],['Backhand Winner','B'],['Winner','W'],['Forehand Unforced','f'],['Backhand Unforced','b'],['Unforced','u'],['Forced','o']];
 const over = (a, b) => (Math.max(a, b) >= 6 && Math.abs(a - b) >= 2) || a === 7 || b === 7;
 export const FIN = /^(complete|retir|walk|default|cancel|abandon)/i;
+// the match-centre stat block, in the same shape the app already reads
+const SK = { 'Aces': 'ace', 'Double faults': 'df', '1st serve in': 's1', 'Win 1st serve': 'w1', 'Win 2nd serve': 'w2', 'Break points won': 'bp', 'Winners': 'win', 'Unforced errors': 'ue', 'Total points won': 'tp', 'Fastest serve': 'fs', '1st Serve Average': 'a1', '2nd serve average': 'a2' };
+const NK = { '1st serve in': 'n1', 'Win 1st serve': 'nw1', 'Win 2nd serve': 'nw2', 'Receiving points won': 'nr', 'Net points won': 'nn' };
+export function stats(c) {
+  const K = (((c.stats || {}).key_stats || [])[0] || {}).sets || [], ps = {}, two = v => String(v == null ? '' : v).split('/').map(Number);
+  for (const s of K) {
+    const o = {}, all = String(s.set) === 'All';
+    for (const x of s.stats || []) {
+      const A = x.teamA || {}, B = x.teamB || {}, k = SK[x.name], pr = [two(A.secondary), two(B.secondary)], good = pr.every(p => p.length === 2 && p.every(Number.isFinite));
+      if (all && NK[x.name] && good) o[NK[x.name]] = pr;
+      if (k === 'bp') { if (good) o.bp = pr; }
+      else if (k && A.primary != null && B.primary != null && Number.isFinite(+A.primary) && Number.isFinite(+B.primary)) o[k] = [Math.trunc(+A.primary), Math.trunc(+B.primary)];
+    }
+    if (Object.keys(o).length) ps[String(s.set)] = o;
+  }
+  return ps.All ? { ps, dur: c.duration || null, aces: ps.All.ace || null, df: ps.All.df || null } : null;
+}
 export function parse(c) {
   const T = c.teams || [];
   if (T.length !== 2) return null;

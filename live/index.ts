@@ -1,7 +1,7 @@
 // First Served live scores. Called by the database every 20 seconds, only during play and only while someone has the app open.
 // Reads the AO scores feed for the matches on court and saves one small row each.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { FIN, parse } from "./parse.js";
+import { FIN, parse, stats } from "./parse.js";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const AO = "https://prod-scores-api.ausopen.com";
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
       const c = await get("/match-centre/" + id);
       if ((c.teams ?? []).some((t: any) => (t.players ?? []).length !== 1)) return; // singles only
       const p = parse(c);
-      if (p) rows.push({ id, j: p.r, log: p.log, at: new Date().toISOString() });
+      if (p) rows.push({ id, j: p.r, log: p.log, stats: stats(c), at: new Date().toISOString() });
     } catch (e) { errs.push(String((e as Error).message)); }
   };
   for (let i = 0; i < Math.min(want.length, 24); i += 5) { if (Date.now() - t0 > 14000) break; await Promise.all(want.slice(i, Math.min(i + 5, 24)).map(one)); }
