@@ -1,0 +1,3 @@
+-- Applied to the live project on 24 Dec 2026 as account_moves and tipster_posts_for_both.
+-- account_moves + move_start(jsonb) + move_finish(text): one-time code that carries an account from the browser to the Home Screen app.
+-- tips policies: any tipster account can post, edit and delete tips for jc and hau.
