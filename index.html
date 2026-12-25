@@ -2905,7 +2905,7 @@ const tipEnd=t=>{const n=v=>+v.toFixed(2)+'u',R={win:['Won '+n(t.units*(t.price-
 const bnTips=()=>{if(!tipsUp())return [];if(!LV27())return TIPS.map(t=>t.line);const d=tipDayNow();return tipsRealList().filter(t=>t.day===d&&t.result==null).map(t=>tipShTxt(t).line)};
 let _mp=0;const mediaPoll=()=>{if(!LV27()||Date.now()-_mp<3e5||document.hidden)return;_mp=Date.now();const k=()=>`${TD().length}|${epUp()}`,a=k(),w=[];if(SB)w.push(tipsLoad().catch(()=>{}));if(!epUp())w.push(fetch('studio/ep1.json?'+_mp).then(r=>r.json()).then(j=>{if(j.published){EP=null;EPL=null;return epLoad()}}).catch(()=>{}));Promise.all(w).then(()=>{if(k()!==a&&!document.getElementById('tsheet')?.classList.contains('open'))rerender()})};
 /* a Home Screen app stays in memory for days, so reopening it checks for a newer build and swaps to it. Never mid-task: not with a sheet open, typing or audio playing */
-const BUILD='b4add377c0';let _vc=Date.now(),_vn=null;
+const BUILD='84fe827641';let _vc=Date.now(),_vn=null;
 const verBusy=()=>!!document.querySelector('#tsheet.open,#sheet.open,#sxo.open')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||[typeof EPA!=='undefined'&&EPA,window._sayA].some(a=>a&&!a.paused)||curView()==='player';
 const verSwap=()=>{if(!_vn||verBusy())return;/* a reload can still be handed the old build for a few minutes, so try again rather than giving up; come back to the same tab */
 try{let u={};try{u=JSON.parse(sessionStorage.getItem('fs-upd')||'{}')||{}}catch(e){}if(u.v===_vn&&(u.n>=8||Date.now()-u.t<45000))return;sessionStorage.setItem('fs-upd',JSON.stringify({v:_vn,n:u.v===_vn?(u.n||0)+1:1,t:Date.now()}));if(!S.stack.length)sessionStorage.setItem('fs-back',JSON.stringify({tab:S.tab,pt:S.ptabPlay,t:Date.now()}))}catch(e){return}location.reload()};
@@ -4408,8 +4408,8 @@ setInterval(applyMode,60000);applyMode();if(!LIVEON&&!LQ.get('data')&&preIdx()>=
  const mk=(root,sel,stop)=>{const b=(stop||root).querySelector(sel);if(!b)return null;const g=b.parentNode,L=[...g.children].filter(x=>x.tagName==='BUTTON'&&!x.disabled),i=L.findIndex(x=>x.matches(ON));return i<0||L.length<2?null:{root,sel,stop,g,L,i}};
  /* everything below the tabs, which is what moves */
  const below=G=>{const C=[];for(let n=G.g,z=G.stop||G.root;n&&n!==z;n=n.parentElement)for(let q=n.nextElementSibling;q;q=q.nextElementSibling)if(!q.matches('.shx,.grab,script,style')&&getComputedStyle(q).position!=='fixed')C.push(q);return C};
- const find=t=>{const root=tp.contains(t)&&t.closest('#tsheet.open')?tp:view.contains(t)?view:null;if(!root)return null;if(root===view&&document.querySelector('#tsheet.open,#nsheet.open,#sheet.open'))return null;
-  const ns=t.closest('[data-noswipe]');if(ns){return ns.querySelector('[data-sgrp]')?mk(root,'[data-sgrp]',ns):ns.querySelector('[data-cgrp]')?mk(root,'[data-cgrp]',ns):null}
+ const find=(t,dir)=>{const root=tp.contains(t)&&t.closest('#tsheet.open')?tp:view.contains(t)?view:null;if(!root)return null;if(root===view&&document.querySelector('#tsheet.open,#nsheet.open,#sheet.open'))return null;
+  const ns=t.closest('[data-noswipe]');if(ns){const G=ns.querySelector('[data-sgrp]')?mk(root,'[data-sgrp]',ns):ns.querySelector('[data-cgrp]')?mk(root,'[data-cgrp]',ns):null;/* past its last one, the swipe moves the page's own tabs */if(!G||G.L[G.i+dir])return G}
   const b=t.closest('button'),k=b&&b.matches(LQS)&&LOC.find(k=>b.matches(`[data-${k}]`));if(k){const G=mk(root,`[data-${k}]`);if(G&&G.g===b.parentNode)return G}
   if(root===tp){if(window._pf&&tp.querySelector('.pfsh'))return t.closest('.pfbody,.pftabs')?mk(root,'[data-pft]'):null;return mk(root,'[data-lsv]')}
   const v=curView();if(!PRI[v]||v==='play'&&S.ptabPlay===4)return null;return mk(root,PRI[v])};
@@ -4419,7 +4419,7 @@ setInterval(applyMode,60000);applyMode();if(!LIVEON&&!LQ.get('data')&&preIdx()>=
  const done=G=>{G.root.style.overflowX='';G.C&&put(G.C,0)};
  const glide=(C,x,o,root)=>{if(calm.matches){root.style.overflowX='';return}let last=null;C.slice(0,40).forEach(e=>{last=e.animate([{transform:`translate3d(${x}px,0,0)`,opacity:o},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})});const f=()=>{root.style.overflowX=''};if(last)last.onfinish=last.oncancel=f;else f()};
  const move=e=>{if(!g)return;if(e.touches.length>1){end(e,1);return}const t=e.touches[0],dx=t.clientX-g.x,dy=Math.abs(t.clientY-g.y);
-  if(!g.on){if(dy>9&&dy>Math.abs(dx)*.8){drop();return}if(Math.abs(dx)<10)return;if(!e.cancelable||own(g.t,g.root0)){drop();return}const G=find(g.t);if(!G){drop();return}g.G=G;G.C=below(G);G.root.style.overflowX='hidden';g.on=1;g.x=t.clientX}
+  if(!g.on){if(dy>9&&dy>Math.abs(dx)*.8){drop();return}if(Math.abs(dx)<10)return;if(!e.cancelable||own(g.t,g.root0)){drop();return}const G=find(g.t,dx<0?1:-1);if(!G){drop();return}g.G=G;G.C=below(G);G.root.style.overflowX='hidden';g.on=1;g.x=t.clientX}
   if(e.cancelable)e.preventDefault();g.tr.push([e.timeStamp,t.clientX]);if(g.tr.length>10)g.tr.shift();const d=t.clientX-g.x,G=g.G,n=G.i+(d<0?1:-1),ok=n>=0&&n<G.L.length;g.d=d;put(G.C,calm.matches?0:ok?d*.85:d*.22)};
  /* a live score can swap out the bit under the finger; its touches then only reach it, so it keeps listening */
  const lost=e=>{if(!e.target.isConnected)move(e)},lostE=e=>{if(!e.target.isConnected)end(e)};
