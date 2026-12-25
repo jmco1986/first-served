@@ -2042,8 +2042,15 @@ function xpOpen(card){const RM=matchMedia('(prefers-reduced-motion:reduce)').mat
  a.onfinish=()=>{go();card.style.visibility='';o.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>o.remove()}}
 let xpY=null;view.addEventListener('touchstart',e=>{const top=S.stack[S.stack.length-1];xpY=top&&top.v==='player'&&view.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
 view.addEventListener('touchend',e=>{if(xpY==null)return;const dy=e.changedTouches[0].clientY-xpY;xpY=null;if(dy>110){view.animate([{transform:'none',opacity:1},{transform:'translateY(40%) scale(.92)',opacity:0}],{duration:240,easing:'ease-in'}).onfinish=()=>goBack()}},{passive:true});
-document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tick');if(!t)return;clearTimeout(window._tkH);t.classList.add('hold')},{passive:true});
-document.addEventListener('pointerup',e=>{const t=document.querySelector('.tick.hold');if(!t)return;clearTimeout(window._tkH);window._tkH=setTimeout(()=>{const x=document.querySelector('.tick.hold');if(x)x.classList.remove('hold')},3000)},{passive:true});
+/* The feed stops only while a finger is on it, then rolls on from the same spot. Lifting, scrolling away, closing whatever it opened, or coming back to the app all set it going, and a check every two seconds catches anything else */
+(()=>{let dn=0,tm=0,last='';const T=()=>document.querySelector('.view .tick'),open=()=>!!document.querySelector('#tsheet.open,#nsheet.open,#sheet.open'),still=matchMedia('(prefers-reduced-motion: reduce)');
+ const kick=t=>{const r=t.querySelector('.tkr'),a=r&&r.getAnimations?.()[0];if(!a)return;const d=parseFloat(r.style.animationDuration)||20,q=((a.currentTime||0)/1000-(parseFloat(r.style.animationDelay)||0))%d;r.style.animationName='none';void r.offsetWidth;r.style.animationName='';r.style.animationDelay=`-${q.toFixed(2)}s`;window._tkT0=performance.now()-q*1000;window._tkDur=d};
+ const go=force=>{clearTimeout(tm);tm=0;const t=T();if(!t)return;const h=t.classList.contains('hold');t.classList.remove('hold');if(h||force)kick(t)};
+ const up=()=>{if(!dn&&!T()?.classList.contains('hold'))return;dn=0;if(!tm)tm=setTimeout(()=>{tm=0;if(!dn)go()},900)};
+ document.addEventListener('pointerdown',e=>{const t=e.target.closest?.('.tick');if(!t)return;clearTimeout(tm);tm=0;dn=performance.now();t.classList.add('hold')},{passive:true,capture:true});
+ ['pointerup','pointercancel','touchend','touchcancel'].forEach(k=>addEventListener(k,up,{passive:true,capture:true}));
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){dn=0;go(1)}});addEventListener('pageshow',()=>{dn=0;go(1)});addEventListener('focus',()=>{if(!dn)go()});
+ setInterval(()=>{if(dn&&performance.now()-dn>8000)dn=0;const t=T();if(!t||dn||tm||open()||still.matches||document.visibilityState!=='visible'){last='';return}if(t.classList.contains('hold')){go();return}const m=getComputedStyle(t.querySelector('.tkr')).transform;if(m===last)go(1);last=m},2000)})();
 function lvHooks(){const r=document.querySelector('.lvrow');if(!r||r.dataset.b)return;r.dataset.b=1;const L=document.querySelector('.lvjump.l');if(!L)return;
  /* the next card peeks in to show the row swipes; once two or more cards along, one button jumps back to the first */
  const upd=()=>{const c=r.children[0],st=c?c.offsetWidth+10:300;L.classList.toggle('on',r.scrollLeft>=st*2-24)};
@@ -2950,7 +2957,7 @@ const tipEnd=t=>{const n=v=>+v.toFixed(2)+'u',R={win:['Won '+n(t.units*(t.price-
 const bnTips=()=>{if(!tipsUp())return [];if(!LV27())return TIPS.map(t=>t.line);const d=tipDayNow();return tipsRealList().filter(t=>t.day===d&&t.result==null).map(t=>tipShTxt(t).line)};
 let _mp=0;const mediaPoll=()=>{if(!LV27()||Date.now()-_mp<3e5||document.hidden)return;_mp=Date.now();const k=()=>`${TD().length}|${epUp()}`,a=k(),w=[];if(SB)w.push(tipsLoad().catch(()=>{}));if(!epUp())w.push(fetch('studio/ep1.json?'+_mp).then(r=>r.json()).then(j=>{if(j.published){EP=null;EPL=null;return epLoad()}}).catch(()=>{}));Promise.all(w).then(()=>{if(k()!==a&&!document.getElementById('tsheet')?.classList.contains('open'))rerender()})};
 /* a Home Screen app stays in memory for days, so reopening it checks for a newer build and swaps to it. Never mid-task: not with a sheet open, typing or audio playing */
-const BUILD='d856a71d40';let _vc=Date.now(),_vn=null;
+const BUILD='cf788f22ca';let _vc=Date.now(),_vn=null;
 const verBusy=()=>!!document.querySelector('#tsheet.open,#sheet.open,#sxo.open')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||[typeof EPA!=='undefined'&&EPA,window._sayA].some(a=>a&&!a.paused)||curView()==='player';
 const verSwap=()=>{if(!_vn||verBusy())return;/* a reload can still be handed the old build for a few minutes, so try again rather than giving up; come back to the same tab */
 try{let u={};try{u=JSON.parse(sessionStorage.getItem('fs-upd')||'{}')||{}}catch(e){}if(u.v===_vn&&(u.n>=8||Date.now()-u.t<45000))return;sessionStorage.setItem('fs-upd',JSON.stringify({v:_vn,n:u.v===_vn?(u.n||0)+1:1,t:Date.now()}));if(!S.stack.length)sessionStorage.setItem('fs-back',JSON.stringify({tab:S.tab,pt:S.ptabPlay,t:Date.now()}))}catch(e){return}location.reload()};
