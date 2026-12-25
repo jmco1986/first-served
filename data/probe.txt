@@ -1,20 +1,12 @@
-probe 11
-OK 200 32 /match-centre/MS701 :: {"message":"match id not found"}
-   date None points 0 stats False
-OK 200 32 /match-centre/WS701 :: {"message":"match id not found"}
-   date None points 0 stats False
-OK 200 32 /match-centre/MS101 :: {"message":"match id not found"}
-   date None points 0 stats False
-OK 200 32 /match-centre/WS101 :: {"message":"match id not found"}
-   date None points 0 stats False
-OK 200 32 /match-centre/MS164 :: {"message":"match id not found"}
-   date None points 0 stats False
-OK 200 32 /match-centre/258364 :: {"message":"match id not found"}
-   date None points 0 stats False
-OK 200 110 /year/2026/period/MD/day/1/results :: {"error":{"heading":"No Results","description":"No scores are available. Please check back at a later time."}}
-OK 200 110 /year/2026/period/MD/day/3/results :: {"error":{"heading":"No Results","description":"No scores are available. Please check back at a later time."}}
-OK 200 110 /year/2026/period/MD/day/15/results :: {"error":{"heading":"No Results","description":"No scores are available. Please check back at a later time."}}
-OK 200 111 /players/73021/matches :: {"error":{"heading":"No Results","description":"No results are available. Please check back at a later time."}}
-OK 200 111 /players/5959/matches :: {"error":{"heading":"No Results","description":"No results are available. Please check back at a later time."}}
-OK 200 111 /players/73021/matches?year=2025 :: {"error":{"heading":"No Results","description":"No results are available. Please check back at a later time."}}
-OK 200 111 /players/73021/matches?year=2024 :: {"error":{"heading":"No Results","description":"No results are available. Please check back at a later time."}}
+probe 12
+OK 200 97 /event/c495773f-74c9-44aa-bd9f-99fb97119882/draws :: {"heading":"No Draws","description":"No draws are available. Please check back at a later time."}
+FAIL HTTP Error 403: Forbidden /event/c495773f-74c9-44aa-bd9f-99fb97119882/draw
+FAIL HTTP Error 403: Forbidden /events/c495773f-74c9-44aa-bd9f-99fb97119882/draws
+FAIL HTTP Error 403: Forbidden /draws/c495773f-74c9-44aa-bd9f-99fb97119882
+FAIL HTTP Error 403: Forbidden /year/2027/draws
+FAIL HTTP Error 403: Forbidden /year/2027/events
+FAIL HTTP Error 403: Forbidden /year/2026/events
+OK 200 168 /year/2027/period/MD/day/1/schedule :: {"error":{"heading":"Match Schedule not available","description":"No schedules are available. Please check back at a later time.","debug_message":"No schedule found."}}
+OK 200 168 /year/2027/period/Q/day/1/schedule :: {"error":{"heading":"Match Schedule not available","description":"No schedules are available. Please check back at a later time.","debug_message":"No schedule found."}}
+OK 200 159 /year/2027/period/MD/day/1/results :: {"error":{"heading":"No Results","description":"No results are available. Please check back at a later time.","debug_message":"There are no schedules found."}}
+FAIL HTTP Error 403: Forbidden /year/2027
