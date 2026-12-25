@@ -1900,7 +1900,7 @@ function preSched(){const now=preIdx(),i=S.oday!=null?S.oday:Math.max(0,Math.min
  return `${strip}${X.length?owList(X,i):''}
 <div class="sec"><h2 class="h2">${ROUNDN[all[0].round]}</h2><span class="tiny mut">${all.length} matches</span></div><div style="position:sticky;top:0;z-index:3;background:var(--bg);display:flex;gap:6px;padding:4px 16px 8px">${chips}</div>
 ${C.map(c=>`<div class="sec" style="padding-top:12px"><h2 class="h2" style="font-size:17px;display:flex;align-items:center;gap:8px">${c.c}<span class="n" style="font-family:inherit;font-size:12px;font-weight:800;min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--ink) 9%,transparent)">${c.m.length}</span></h2></div><div class="card qcd" style="padding:0 16px">${c.m.map(m=>qSB(m,{label:m.tour==='men'?'Mens':'Womens'})).join('')}</div>`).join('')}${preNote()}`}
-const SPOTL={db:'Deuce Bags',prev:'The Preview',feat:'Centre stage',aus:'Aussie alert',close:'Coin flip',upset:'Banana skin'};
+const SPOTL={db:'Deuce Bags',prev:'The Preview',feat:'Centre Stage',aus:'Aussie Alert',close:'Coin Flip',upset:'Banana Skin'};
 function spotPicks(s){if(!s)return [];const all=s.courts.flatMap(c=>c.m),up=all.filter(m=>m.status==='next'||m.status==='live'),used=new Set(),out=[];
  const sd=n=>SEEDS[byName[n]?.tour]?.[n],rk=n=>byName[n]?.entry_rank||999,top=n=>sd(n)||rk(n);
  const take=(m,k)=>{if(m&&!used.has(m.key)){used.add(m.key);out.push({m,k})}};
@@ -1913,7 +1913,7 @@ function spotPicks(s){if(!s)return [];const all=s.courts.flatMap(c=>c.m),up=all.
  const bd=n=>{const d=+String(n.key||'').slice(1).split('-')[0];if(!d||d>15)return false;const dt=new Date(Date.UTC((LIVEON&&LIVE.year)||2027,0,(LIVEON&&LIVE.year===2026?18:17)+d-1)),md=`-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;return [n.a,n.b].some(x=>(RT.pf?.[x]?.dob||'').endsWith(md))};take(up.filter(m=>!used.has(m.key)&&bd(m))[0],'bday');
  const usedL=new Set(),pc=x=>[x.m.a,x.m.b].filter(n=>POPCORN.has(n)).length;out.slice().sort((x,y)=>pc(y)-pc(x)).forEach(x=>{x.lab=spotLabel(x.m,x.k,usedL);usedL.add(x.lab)});
  return [{m:{key:'prev',status:'ep'},k:'prev'},...out,{m:{key:'db',status:'db'},k:'db'}]}
-const SPMOOD={'Popcorn time':'drama','Prime time':'drama','Banana skin':'drama','Revenge mission':'drama','Coin flip':'tension',"Anyone's game":'tension','Old rivals':'tension','Take two':'tension','Fresh matchup':'tension','Champ’s back':'story','Birthday bonanza':'drama','Last dance':'drama','Final four':'drama','Seed showdown':'tension','Unfinished business':'story','Vintage clash':'story','Generation gap':'story','Young guns':'story','Melbourne debut':'story','Cinderella story':'story','Wildcard energy':'story'};
+const SPMOOD={'Popcorn Time':'drama','Prime Time':'drama','Banana Skin':'drama','Revenge Mission':'drama','Coin Flip':'tension',"Anyone’s Game":'tension','Old Rivals':'tension','Take Two':'tension','Fresh Matchup':'tension','Champ’s Back':'story','Birthday Bonanza':'drama','Last Dance':'drama','Final Four':'drama','Seed Showdown':'tension','Unfinished Business':'story','Vintage Clash':'story','Generation Gap':'story','Young Guns':'story','Melbourne Debut':'story','Cinderella Story':'story','Wildcard Energy':'story'};
 const DEMO={ESP:'Spanish',ITA:'Italian',USA:'American',FRA:'French',GER:'German',RUS:'Russian',CZE:'Czech',ARG:'Argentine',CAN:'Canadian',GBR:'British',SRB:'Serbian',POL:'Polish',CHN:'Chinese',JPN:'Japanese',KAZ:'Kazakh',UKR:'Ukrainian',NED:'Dutch',BEL:'Belgian',NOR:'Norwegian',CRO:'Croatian',GRE:'Greek',CHI:'Chilean',BRA:'Brazilian',SUI:'Swiss',AUT:'Austrian',ROU:'Romanian',DEN:'Danish',HUN:'Hungarian',POR:'Portuguese',COL:'Colombian',SVK:'Slovak',BLR:'Belarusian',NEU:'Neutral'};
 // Rule library: every tag is derived from data, first unused match wins, falls back to the pick's own kind
 const POPCORN=new Set(['Nick Kyrgios','Alexander Bublik','Denis Shapovalov','Gael Monfils','Ben Shelton','Joao Fonseca','Giovanni Mpetshi Perricard','Corentin Moutet','Thanasi Kokkinakis','Daniil Medvedev','Stefanos Tsitsipas','Alexandre Muller','Naomi Osaka','Jelena Ostapenko','Ons Jabeur','Su-Wei Hsieh','Victoria Mboko','Iva Jovic','Alexandra Eala','Emma Raducanu','Amanda Anisimova','Coco Gauff']);
@@ -1921,32 +1921,32 @@ const ageOf=n=>{const d=RT.pf?.[n]?.dob;if(!d)return null;const [y,mo,da]=d.spli
 // Rule library: every tag is derived from data, two words, always, and never negative, first unused match wins
 function spotLabel(m,k,used){const a=m.a,b=m.b,pa=byName[a],pb=byName[b],men=m.tour==='men',sd=n=>SEEDS[m.tour]?.[n],rk=n=>byName[n]?.entry_rank||999,wp=winp(a,b,men),gap=Math.abs(wp-50),fav=wp>=50?a:b,dog=fav===a?b:a,h=h2hRec(a,b),tot=h?h.aw+h.bw:0,ao=n=>RT.ex?.[n]?.ao?.yrs||null,et=n=>byName[n]?.entry_type||'',rd=ROUNDN[m.round]||'',ga=ageOf(a),gb=ageOf(b);
  const T=[];const add=(l,ok)=>{if(ok)T.push(l)};
- if(k==='aus'){add('Aussie derby',pa?.country==='AUS'&&pb?.country==='AUS');add('Aussie ambush',(byName[dog]?.country==='AUS')&&gap>=15);add('True blue',(byName[fav]?.country==='AUS')&&gap>=15);add('Home cooking',m.court===0||m.court===2);T.push('Aussie alert')}
- add('Last dance',/^final$/i.test(rd));add('Final four',/semi/i.test(rd));
- add('Birthday bonanza',(()=>{const d=+String(m.key||'').slice(1).split('-')[0];if(!d||d>15)return false;const dt=new Date(Date.UTC((LIVEON&&LIVE.year)||2027,0,(LIVEON&&LIVE.year===2026?18:17)+d-1)),md=`-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;return [a,b].some(n=>(RT.pf?.[n]?.dob||'').endsWith(md))})());
- const pop=[a,b].filter(n=>POPCORN.has(n)).length;add('Popcorn time',pop===2);
- add('Prime time',(()=>{const x=String(m.est||'').match(/(\d+)(?::\d+)?\s*(am|pm)/);const h=x?(+x[1]%12)+(x[2]==='pm'?12:0):null;return (m.court===0||m.court===1)&&h!=null&&h>=19})());
- add('Champ’s back',[a,b].some(n=>Object.values(ao(n)||{}).includes('W')));
- add('Unfinished business',[a,b].some(n=>Object.values(ao(n)||{}).includes('F')));
- add('Generation gap',ga!=null&&gb!=null&&Math.abs(ga-gb)>=12);
- add('Young guns',ga!=null&&gb!=null&&ga<21&&gb<21);
- add('Vintage clash',ga!=null&&gb!=null&&ga>=30&&gb>=30);
- add('Seed showdown',!!(sd(a)&&sd(b)));
- add('Popcorn time',pop===1);
- add(`${DEMO[pa?.country]||CN[pa?.country]||''} derby`,pa&&pb&&pa.country===pb.country&&pa.country!=='AUS'&&pa.country!=='NEU');
- add('Revenge mission',h&&h.last&&h.last.y>=2025&&h.last.w===fav);
- add('Take two',h&&h.last&&h.last.y>=2025);
- add('Old rivals',tot>=4);
- add('Banana skin',(sd(fav)||rk(fav)<=20)&&!sd(dog)&&gap>=8&&gap<=25);
- add('Coin flip',gap<=6);
- add("Anyone's game",gap<=12);
- add('Cinderella story',[a,b].some(n=>et(n)==='qualifier'));
- add('Wildcard energy',[a,b].some(n=>et(n)==='wildcard'));
- add('Melbourne debut',[a,b].some(n=>RT.ex?.[n]&&!ao(n)&&rk(n)<=150));
- add('Fresh matchup',!h&&rk(a)<=50&&rk(b)<=50);
- add('Prime time',m.night&&m.court===0);
- add('Hot favourite',gap>=35);
- if(k==='feat')T.push('Centre stage');if(k==='upset')T.push('Banana skin');
+ if(k==='aus'){add('Aussie Derby',pa?.country==='AUS'&&pb?.country==='AUS');add('Aussie Ambush',(byName[dog]?.country==='AUS')&&gap>=15);add('True Blue',(byName[fav]?.country==='AUS')&&gap>=15);add('Home Cooking',m.court===0||m.court===2);T.push('Aussie Alert')}
+ add('Last Dance',/^final$/i.test(rd));add('Final Four',/semi/i.test(rd));
+ add('Birthday Bonanza',(()=>{const d=+String(m.key||'').slice(1).split('-')[0];if(!d||d>15)return false;const dt=new Date(Date.UTC((LIVEON&&LIVE.year)||2027,0,(LIVEON&&LIVE.year===2026?18:17)+d-1)),md=`-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;return [a,b].some(n=>(RT.pf?.[n]?.dob||'').endsWith(md))})());
+ const pop=[a,b].filter(n=>POPCORN.has(n)).length;add('Popcorn Time',pop===2);
+ add('Prime Time',(()=>{const x=String(m.est||'').match(/(\d+)(?::\d+)?\s*(am|pm)/);const h=x?(+x[1]%12)+(x[2]==='pm'?12:0):null;return (m.court===0||m.court===1)&&h!=null&&h>=19})());
+ add('Champ’s Back',[a,b].some(n=>Object.values(ao(n)||{}).includes('W')));
+ add('Unfinished Business',[a,b].some(n=>Object.values(ao(n)||{}).includes('F')));
+ add('Generation Gap',ga!=null&&gb!=null&&Math.abs(ga-gb)>=12);
+ add('Young Guns',ga!=null&&gb!=null&&ga<21&&gb<21);
+ add('Vintage Clash',ga!=null&&gb!=null&&ga>=30&&gb>=30);
+ add('Seed Showdown',!!(sd(a)&&sd(b)));
+ add('Popcorn Time',pop===1);
+ add(`${DEMO[pa?.country]||CN[pa?.country]||''} Derby`,pa&&pb&&pa.country===pb.country&&pa.country!=='AUS'&&pa.country!=='NEU');
+ add('Revenge Mission',h&&h.last&&h.last.y>=2025&&h.last.w===fav);
+ add('Take Two',h&&h.last&&h.last.y>=2025);
+ add('Old Rivals',tot>=4);
+ add('Banana Skin',(sd(fav)||rk(fav)<=20)&&!sd(dog)&&gap>=8&&gap<=25);
+ add('Coin Flip',gap<=6);
+ add("Anyone’s Game",gap<=12);
+ add('Cinderella Story',[a,b].some(n=>et(n)==='qualifier'));
+ add('Wildcard Energy',[a,b].some(n=>et(n)==='wildcard'));
+ add('Melbourne Debut',[a,b].some(n=>RT.ex?.[n]&&!ao(n)&&rk(n)<=150));
+ add('Fresh Matchup',!h&&rk(a)<=50&&rk(b)<=50);
+ add('Prime Time',m.night&&m.court===0);
+ add('Hot Favourite',gap>=35);
+ if(k==='feat')T.push('Centre Stage');if(k==='upset')T.push('Banana Skin');
  return T.find(l=>!used.has(l))||T[0]||(k==='close'?'':SPOTL[k])}
 const spotNug=(a,b,m)=>{if(m.status==='live')return '';const r=h2hRec(a,b);if(!r)return 'First ever meeting';if(r.aw===r.bw)return `H2H ${r.aw}–${r.bw}`;const ld=r.aw>r.bw?a:b;return `${esc(sur(ld))} leads h2h ${Math.max(r.aw,r.bw)}–${Math.min(r.aw,r.bw)}`};
 const PFACE=w=>PORT.has(w)?`<span class="av hasp" style="width:88px;height:88px;border-radius:28px"><img class="pf${PFOK.has('p/'+w)?' in':''}" src="p/${w}.webp" alt="" loading="eager" fetchpriority="high" decoding="async" onload="this.classList.add('in');PFOK.add('p/${w}')"></span>`:`<span class="av hasp" style="width:88px;height:88px;border-radius:28px;overflow:hidden">${face(w,88,'border-radius:0')}</span>`;
@@ -1964,7 +1964,7 @@ function spotSlide({m:m0,k,lab},i){if(k==='prev')return prevSlide(i);if(k==='db'
  const nug=spotNug(m.a,m.b,m);
  const mid=lv?`<span class="spsc" aria-label="Live score">${m.sets.map((x,j)=>{const t=m.tb?.[j],cur=j===m.sets.length-1,dg=k=>`<b class="${!cur&&x[k]>x[1-k]?'w':''}">${x[k]}${t&&t[k]!=null&&!cur&&x[k]<x[1-k]?`<sup>${t[k]}</sup>`:''}</b>`;const sv=cur&&m.serve!=null?`${SBALL(12)}`:'';return `<span class="${cur?'cur':''}">${cur&&m.serve===0?sv:''}${dg(0)}<i>–</i>${dg(1)}${cur&&m.serve===1?sv:''}</span>`}).join('')}</span>`
   :`<span class="spbar" aria-label="FS Model: ${esc(sur(m.a))} ${pa}%, ${esc(sur(m.b))} ${pb}%"><span class="spp ${pa>=pb?'f':''}">${pa}%</span><span class="sptr"><i class="spa" style="--w:${pa}%"></i><i class="spb" style="--w:${pb}%"></i></span><span class="spp ${pb>pa?'f':''}">${pb}%</span></span>`;
- return `<button class="spc ${k==='aus'?'spau':'sp'+(SPMOOD[lab]||(/ derby$/.test(lab||'')?'tension':'court'))} ${i?'':'on'}" data-k="${m0.key}" ${lv?`data-lsh="${m0.key}"`:`data-hq2="${esc(m.a)}|${esc(m.b)}"`} aria-label="${SPOTL[k]}, ${men?'Mens':'Womens'}: ${esc(m.a)} vs ${esc(m.b)}${m.court==null?'':`, ${COURTN[m.court]}${lv?', live now':', '+esc(m.est.replace('~',''))}, on ${tv}`}">
+ return `<button class="spc ${k==='aus'?'spau':'sp'+(SPMOOD[lab]||(/ Derby$/.test(lab||'')?'tension':'court'))} ${i?'':'on'}" data-k="${m0.key}" ${lv?`data-lsh="${m0.key}"`:`data-hq2="${esc(m.a)}|${esc(m.b)}"`} aria-label="${SPOTL[k]}, ${men?'Mens':'Womens'}: ${esc(m.a)} vs ${esc(m.b)}${m.court==null?'':`, ${COURTN[m.court]}${lv?', live now':', '+esc(m.est.replace('~',''))}, on ${tv}`}">
  <svg class="spbg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="40" y="-20" width="280" height="320" rx="2"/><path d="M180-20v320M40 130h280M95-20v320M265-20v320"/></g><circle class="spball" cx="330" cy="262" r="64" fill="currentColor"/></svg>
  <span class="spmid">${side(m.a,0)}<span class="splab spmd">${lab||SPOTL[k]}<span class="spev">${ROUNDS[m.round]}</span></span>${side(m.b,1)}</span>
  ${nug?`<span class="spnug">${nug}</span>`:''}${mid}
@@ -2877,7 +2877,7 @@ const tipList=()=>!tipsUp()?[]:TD().length?tipsRealList():LV27()?[]:tipsSampleLi
 const bnTips=()=>{if(!tipsUp())return [];if(!LV27())return TIPS.map(t=>t.line);const d=tipDayNow();return tipsRealList().filter(t=>t.day===d&&t.result==null).map(t=>tipShTxt(t).line)};
 let _mp=0;const mediaPoll=()=>{if(!LV27()||Date.now()-_mp<3e5||document.hidden)return;_mp=Date.now();const k=()=>`${TD().length}|${epUp()}`,a=k(),w=[];if(SB)w.push(tipsLoad().catch(()=>{}));if(!epUp())w.push(fetch('studio/ep1.json?'+_mp).then(r=>r.json()).then(j=>{if(j.published){EP=null;EPL=null;return epLoad()}}).catch(()=>{}));Promise.all(w).then(()=>{if(k()!==a&&!document.getElementById('tsheet')?.classList.contains('open'))rerender()})};
 /* a Home Screen app stays in memory for days, so reopening it checks for a newer build and swaps to it. Never mid-task: not with a sheet open, typing or audio playing */
-const BUILD='695e244726';let _vc=Date.now(),_vn=null;
+const BUILD='3e043af7c5';let _vc=Date.now(),_vn=null;
 const verBusy=()=>!!document.querySelector('#tsheet.open,#sheet.open,#sxo.open')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||[typeof EPA!=='undefined'&&EPA,window._sayA].some(a=>a&&!a.paused)||curView()==='player';
 const verSwap=()=>{if(!_vn||verBusy())return;/* a reload can still be handed the old build for a few minutes, so try again rather than giving up; come back to the same tab */
 try{let u={};try{u=JSON.parse(sessionStorage.getItem('fs-upd')||'{}')||{}}catch(e){}if(u.v===_vn&&(u.n>=8||Date.now()-u.t<45000))return;sessionStorage.setItem('fs-upd',JSON.stringify({v:_vn,n:u.v===_vn?(u.n||0)+1:1,t:Date.now()}));if(!S.stack.length)sessionStorage.setItem('fs-back',JSON.stringify({tab:S.tab,pt:S.ptabPlay,t:Date.now()}))}catch(e){return}location.reload()};
