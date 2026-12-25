@@ -2864,17 +2864,17 @@ const tipMatchRow=t=>{const rm=tipReal(t.match_key);if(rm)return rm;const sc=tip
 function futRes(t){const s=(t.selection||'').toLowerCase();if(/semi|final|quarter|reach|make|round|top|half|quarter/.test(s.replace(/\bwin the title\b/,'')))return null;const pk=t.pick||P.find(p=>p.entry_rank&&s.includes(sur(p.name).toLowerCase()))?.name;if(!pk||!byName[pk])return null;const R=(RBY[byName[pk].tour]||{})[pk]||{};if(Object.values(R).includes(0))return 'loss';if(R[6]===1)return 'win';return null}
 function autoRes(t,mo){const bt=(t.bet_type||'').toLowerCase(),s=(t.selection||t.sel||'').toLowerCase().replace(/[−–]/g,'-');if(/futures/.test(bt))return futRes(t);
  const m=mo||tipMatchRow(t);if(!m||m.status!=='done'||m.w==null)return null;
- /* a walkover or retirement: money back, unless a full set was played and the tip was only on who wins */
- const X=LIVEON?statRec(pairK(m.tour,m.a,m.b)):null,rt=/ret|w\/o|walk|default|abandon/i.test((m.detail||'')+' '+(X?.state||''))||!!endOf(m),A=m.sets||[];if(rt&&/w\/o|walk/i.test((m.detail||'')+' '+(X?.state||''))||!A.length)return 'void';
+ /* Sportsbet's rules. Walkover: money back. Retirement: back the player who goes through and you win, back the one who retired and it's money back. Any other tip stands only if the score at that point had already decided it (see retRes) */
+ const X=LIVEON?statRec(pairK(m.tour,m.a,m.b)):null,rt=!m._f&&(/ret|w\/o|walk|default|abandon/i.test((m.detail||'')+' '+(X?.state||''))||!!endOf(m)),A=m.sets||[];if(rt&&/w\/o|walk/i.test((m.detail||'')+' '+(X?.state||''))||!A.length)return 'void';
  const need=m.tour==='men'&&!(m.round>6)?3:2,over=x=>Math.max(...x)>=6&&Math.abs(x[0]-x[1])>=2||Math.max(...x)>=7,ND={first:1,'1st':1,second:2,'2nd':2,third:3,'3rd':3,fourth:4,'4th':4,fifth:5,'5th':5};
- let mm=s.match(/\b(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th) set\b/)||s.match(/\bset ([1-5])\b/),sn=mm?ND[mm[1]]||+mm[1]:0,ss=sn?A[sn-1]:null;if(rt&&ss&&!over(ss))ss=null;
+ if(rt)return retRes(t,m,A,need,over);
+ let mm=s.match(/\b(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th) set\b/)||s.match(/\bset ([1-5])\b/),sn=mm?ND[mm[1]]||+mm[1]:0,ss=sn?A[sn-1]:null;
  const pk=t.pick&&(t.pick===m.a||t.pick===m.b)?t.pick:[m.a,m.b].find(n=>s.includes(sur(n).toLowerCase())),me=pk===m.a?0:1,mine=x=>x[me],his=x=>x[1-me],yes=v=>v?'win':'loss',num=(v,L)=>v===L?'void':null;
  const ou=s.match(/\b(over|under)\s*(\d+(?:\.\d+)?)/)||s.match(/\b([ou])\s?(\d+(?:\.\d+)?)\b/),tbs=A.filter(x=>Math.max(...x)===7&&Math.min(...x)===6).length;
  const hd=s.replace(sur(m.a).toLowerCase(),' ').replace(sur(m.b).toLowerCase(),' ').match(/(?:^|\s)([+-]\s?\d+(?:\.\d+)?)\s*(sets?|games?)?/);
  /* one set on its own */
- if(sn){if(!ss)return rt?'void':/tie ?break/.test(s)||ou?'void':null;if(/tie ?break/.test(s))return yes(Math.max(...ss)===7&&Math.min(...ss)===6!==/\bno\b/.test(s));if(ou){const L=+ou[2],v=ss[0]+ss[1];return num(v,L)||yes((ou[1][0]==='o')===(v>L))}if(!pk)return null;
+ if(sn){if(!ss)return m._f?'open':/tie ?break/.test(s)||ou?'void':null;if(/tie ?break/.test(s))return yes(Math.max(...ss)===7&&Math.min(...ss)===6!==/\bno\b/.test(s));if(ou){const L=+ou[2],v=ss[0]+ss[1];return num(v,L)||yes((ou[1][0]==='o')===(v>L))}if(!pk)return null;
   if(hd){const d=mine(ss)-his(ss)+ +hd[1].replace(/\s/g,'');return d===0?'void':yes(d>0)}const sc=s.match(/\b([0-7])\s*-\s*([0-7])\b/);if(sc)return yes(mine(ss)===+sc[1]&&his(ss)===+sc[2]);return yes((mine(ss)>his(ss))!==/\blose/.test(s))}
- if(rt)return /^(head|h2h|match winner|win)/.test(bt)&&pk&&!hd&&!ou&&over(A[0])?yes(m.w===me):'void';
  let ga=0,gb=0;const sw=[0,0];A.forEach(([x,y])=>{ga+=x;gb+=y;x>y?sw[0]++:y>x&&sw[1]++});
  if(/tie ?break/.test(s)){if(ou)return num(tbs,+ou[2])||yes((ou[1][0]==='o')===(tbs>+ou[2]));return yes((tbs>0)!==/\bno\b|without/.test(s))}
  if(ou){const L=+ou[2],own=pk&&/ (over|under|o|u) ?\d/.test(s)&&s.indexOf(sur(pk).toLowerCase())>=0&&s.indexOf(sur(pk).toLowerCase())<s.search(/\b(over|under|[ou]\s?\d)/),g=/set/.test(s)&&!/game/.test(s)?own?sw[me]:A.length:own?me?gb:ga:ga+gb;return num(g,L)||yes((ou[1][0]==='o')===(g>L))}
@@ -2885,8 +2885,13 @@ function autoRes(t,mo){const bt=(t.bet_type||'').toLowerCase(),s=(t.selection||t
  if(/come from behind|from (a )?set down|lose (the )?first set and win/.test(s))return yes(won&&mine(A[0])<his(A[0]));if(/without (dropping|losing) a set|straight/.test(s))return yes(my===need&&th===0);if(/bagel|6-0 set|to love/.test(s))return yes(A.some(x=>mine(x)===6&&his(x)===0));
  let ex=null,q;if(q=s.match(/\b([0-3])\s*-\s*([0-3])\b/))ex=[+q[1],+q[2]];else if(/in (four|4)\b/.test(s))ex=[3,1];else if(/in (five|5)\b/.test(s))ex=[3,2];else if(/in (three|3)\b/.test(s))ex=need===2?[2,1]:[3,0];else if(/in (two|2)\b/.test(s))ex=[2,0];
  if(ex){const hit=my===ex[0]&&th===ex[1];const alt=s.match(/\bor (?:in )?([0-3])\s*-\s*([0-3])\b/);return yes(hit||!!alt&&my===+alt[1]&&th===+alt[2])}
- if(/head|h2h|match winner|^win/.test(bt)||/\bto win\b|\bto beat\b|\bwins\b|\bbeats\b|\bml\b|money ?line/.test(s)||s.trim()===sur(pk).toLowerCase()||s.trim()===pk.toLowerCase())return yes(won);
+ if(/head|h2h|match winner|^win/.test(bt)||/\bto win\b|\bto beat\b|\bwins\b|\bbeats\b|\bml\b|money ?line/.test(s)||s.trim()===sur(pk).toLowerCase()||s.trim()===pk.toLowerCase()){if(m._f)m._f.h=me;return yes(won)}
  return null}
+/* plays the match out every way it could still have gone from where it stopped. Same answer every time means the tip was already decided */
+function retRes(t,m,A,need,over){const f={},R=new Set(),ALL=[];for(let i=0;i<5;i++)ALL.push([6,i],[i,6]);ALL.push([7,5],[5,7],[7,6],[6,7]);const EX=[[6,0],[0,6],[7,6],[6,7]];
+ const go=(S,cur)=>{const w=[0,1].map(i=>S.filter(x=>x[i]>x[1-i]).length),d=w.findIndex(x=>x>=need);if(d>=0){R.add(autoRes(t,{...m,sets:S,w:d,detail:'',_f:f}));return}(cur?ALL.filter(x=>x[0]>=cur[0]&&x[1]>=cur[1]):EX).forEach(x=>go([...S,x],null))};
+ const L=A[A.length-1];if(over(L))go(A,null);else go(A.slice(0,-1),L);
+ if(R.size===1){const v=[...R][0];return v==='open'?'void':v}if(R.has(null))return null;return f.h===m.w?'win':'void'}
 function tipsSettle(){if(!TDB)return;TDB.forEach(t=>{if(!('dbres' in t))t.dbres=t.result||null;let a=null;try{a=t.dbres?null:autoRes(t)}catch(e){}t.result=t.dbres||a;t.auto=!t.dbres&&!!a})}
 function tipsRealList(){const G={};TD().filter(t=>!/futures/i.test(t.bet_type)).forEach(t=>{const k=t.day+'|'+t.selection.toLowerCase().trim();(G[k]||(G[k]={day:t.day,sel:t.selection,units:+t.units,price:+t.price,book:t.bookmaker,note:t.note||'',authors:[],result:null,ids:[],bt:t.bet_type})).authors.push(t.author_key);G[k].ids.push(t)});return Object.values(G).map(g=>{const r=g.ids.find(x=>x.result);g.result=r?r.result:null;g.auto=!!(r&&r.auto);const row=g.ids.find(x=>x.pick)||g.ids[0],m=tipMatchRow(row);if(m&&row.pick&&(m.a===row.pick||m.b===row.pick))g.m=[row.pick,row.pick===m.a?m.b:m.a];else if(m&&/^(over|under|total)\b/i.test(g.sel))g.m=[m.a,m.b];g.dday=g.day;g.mt=m||null;const rd=m&&/^d(\d+)-/.exec(m.key);if(m&&m.nd)g.day=tipNoDay();else if(rd&&+rd[1]<=15)g.day=+rd[1];g.mdone=!!(m&&m.status==='done');return g})}
 /* JC and Hau need about a day after the draw. Until a real tip or a published episode exists, nothing claims one does.
@@ -2900,7 +2905,7 @@ const tipEnd=t=>{const n=v=>+v.toFixed(2)+'u',R={win:['Won '+n(t.units*(t.price-
 const bnTips=()=>{if(!tipsUp())return [];if(!LV27())return TIPS.map(t=>t.line);const d=tipDayNow();return tipsRealList().filter(t=>t.day===d&&t.result==null).map(t=>tipShTxt(t).line)};
 let _mp=0;const mediaPoll=()=>{if(!LV27()||Date.now()-_mp<3e5||document.hidden)return;_mp=Date.now();const k=()=>`${TD().length}|${epUp()}`,a=k(),w=[];if(SB)w.push(tipsLoad().catch(()=>{}));if(!epUp())w.push(fetch('studio/ep1.json?'+_mp).then(r=>r.json()).then(j=>{if(j.published){EP=null;EPL=null;return epLoad()}}).catch(()=>{}));Promise.all(w).then(()=>{if(k()!==a&&!document.getElementById('tsheet')?.classList.contains('open'))rerender()})};
 /* a Home Screen app stays in memory for days, so reopening it checks for a newer build and swaps to it. Never mid-task: not with a sheet open, typing or audio playing */
-const BUILD='c38036690f';let _vc=Date.now(),_vn=null;
+const BUILD='214d9166e5';let _vc=Date.now(),_vn=null;
 const verBusy=()=>!!document.querySelector('#tsheet.open,#sheet.open,#sxo.open')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||[typeof EPA!=='undefined'&&EPA,window._sayA].some(a=>a&&!a.paused)||curView()==='player';
 const verSwap=()=>{if(!_vn||verBusy())return;/* a reload can still be handed the old build for a few minutes, so try again rather than giving up; come back to the same tab */
 try{let u={};try{u=JSON.parse(sessionStorage.getItem('fs-upd')||'{}')||{}}catch(e){}if(u.v===_vn&&(u.n>=8||Date.now()-u.t<45000))return;sessionStorage.setItem('fs-upd',JSON.stringify({v:_vn,n:u.v===_vn?(u.n||0)+1:1,t:Date.now()}));if(!S.stack.length)sessionStorage.setItem('fs-back',JSON.stringify({tab:S.tab,pt:S.ptabPlay,t:Date.now()}))}catch(e){return}location.reload()};
