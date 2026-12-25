@@ -231,7 +231,8 @@ def ao_stats(last, prev, cap=320):
                 if not all(who): continue
                 tour = 'men' if mid[:2] == 'MS' else 'women'
                 key = tour + '|' + '|'.join(sorted(who))
-                if out.get(key, {}).get('done') or fetched >= cap: continue
+                # last year's matches are read once more if they were saved before the full stats were kept
+                if (out.get(key, {}).get('done') and (YEAR == 2027 or out[key].get('full'))) or fetched >= cap: continue
                 try: c = ao(f'/match-centre/{mid}'); fetched += 1; time.sleep(0.25)
                 except Exception as e: print('ao match fail', mid, e); continue
                 try:
@@ -274,6 +275,7 @@ def ao_stats(last, prev, cap=320):
                 rec = dict(n=who, ps=ps, dur=c.get('duration') or None, tb=tbk if any(a or b for a, b in tbk) else None, aces=pair('Aces'), df=pair('Double faults'), bk=pair('Break points won', bkf),
                            w=win, state=state, ret=bool(re.search(r'retir|walk ?over|w/o|default', state, re.I)),
                            done=state.lower().startswith(('complete', 'retir', 'walk', 'default')))
+                if YEAR != 2027: rec['full'] = 1
                 out[key] = rec
     if PTS and fetched: json.dump(PTS, open(pts_path(), 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('ao stats', len(out), 'fetched', fetched, 'point by point', len(PTS))
