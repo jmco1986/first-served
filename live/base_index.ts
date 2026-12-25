@@ -53,7 +53,9 @@ Deno.serve(async (req) => {
   if (year === 2027) for (const p of [`/event/${EV.men}/draws`, `/event/${EV.women}/draws`, ...(today >= d1 - 1 ? [`/year/2027/period/MD/day/${Math.max(1, Math.min(15, today - d1 + 2))}/schedule`] : [`/year/2027/period/Q/day/${Math.max(1, Math.min(4, today - d1 + 8))}/schedule`])]) {
     try { const j = await get("https://prod-scores-api.ausopen.com" + p); if (!j.heading && !j.error) await db.from("live_raw").upsert({ path: p, body: j, at: new Date().toISOString() }); } catch (e) { errs.push(String((e as Error).message)); }
   }
-  const sig = (d: any) => JSON.stringify([d.draws, d.results, d.days, d.quali]), changed = !had || sig(had.doc) !== sig(doc);
+  // a new copy goes to phones when the draw, order of play or a result changes. Points and games in play come from the live feed instead
+  const calm = (m: any) => m.status === "live" ? { ...m, sets: 0, tb: 0, detail: 0 } : m;
+  const sig = (d: any) => JSON.stringify([d.draws, (d.results ?? []).map((r: any) => r.w == null ? { ...r, sets: 0, tb: 0 } : r), Object.fromEntries(Object.entries(d.days).map(([k, v]: any) => [k, v.map(calm)])), (d.quali ?? []).map(calm)]), changed = !had || sig(had.doc) !== sig(doc);
   if (changed) { doc.updated = now; const { error } = await db.from("live_base").upsert({ id: year, doc, at: new Date().toISOString() }); if (error) errs.push(error.message); }
   const n = { changed, draws: Object.fromEntries(Object.entries(doc.draws).map(([k, v]: any) => [k, v.filter((x: any) => x.name).length])), results: doc.results.length, days: Object.fromEntries(Object.entries(doc.days).map(([k, v]: any) => [k, v.length])), quali: doc.quali.length, ms: Date.now() - t0, errs: errs.slice(0, 4) };
   await db.from("live_state").update({ base_ran: new Date().toISOString(), base_note: JSON.stringify(n) }).eq("id", 1);
