@@ -50,7 +50,7 @@ export function parse(c) {
     const i = L.length - 1, b = sets[i] || [0, 0], d = won[i][0] - b[0] + won[i][1] - b[1];
     ok = sets.length <= L.length + 1 && won[i][0] >= b[0] && won[i][1] >= b[1] && d <= 1 && (sets.length <= L.length || (sets[L.length][0] === 0 && sets[L.length][1] === 0));
   }
-  const r = { t: pl[0].gender === 'F' || pl[0].gender === 'W' || /^W/.test(c.match_id || '') ? 'women' : 'men', a: pl[0].full_name, b: pl[1].full_name, st: done ? 'done' : 'live', state, s: sets, tb: null, p: null, v: null, w: done && w >= 0 ? w : null, dur: c.duration || null };
+  const r = { t: pl[0].gender === 'F' || pl[0].gender === 'W' || /^W/.test(c.match_id || '') ? 'women' : 'men', a: pl[0].full_name, b: pl[1].full_name, st: done ? 'done' : 'live', state, s: sets, tb: null, p: null, v: null, w: done && w >= 0 ? w : null, dur: c.duration || null, lp: Math.max(0, ...(c.commentary || []).map(x => +x.timestamp || 0)) || null };
   if (!ok) return { r, log: null };
   r.s = won.map(x => x.slice());
   r.tb = tb.some(Boolean) ? tb : null;
