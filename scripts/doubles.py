@@ -46,7 +46,7 @@ for pat in ('{n} (tennis)', '{n} (tennis player)', '{n}'):
         b = re.search(r'birth_?date[^\n]*?\|\s*((?:19|20)\d\d)\s*\|', w[1], re.I)
         if b and DB.get(n) and abs(int(b.group(1)) - int(DB[n][:4])) > 1: continue
         got[n] = w; left.remove(n)
-swap = {n: ' '.join(n.split()[-1:] + n.split()[:-1]) for n in left}   # Hsieh Su-wei order
+swap = {n: {'Mariia Kozyreva': 'Maria Kozyreva', 'Aleksandr Shevchenko': 'Alexander Shevchenko (tennis)'}.get(n) or ' '.join(n.split()[-1:] + n.split()[:-1]) for n in left}   # Hsieh Su-wei order
 pg = pages(list(swap.values()))
 for n in list(left):
     w = pg.get(swap[n])
@@ -137,10 +137,10 @@ def draw(txt):
             for a in range(0, len(ts) - 1, 2):
                 A, C = F[(r, 'team', ts[a], '')], F[(r, 'team', ts[a+1], '')]; pa, pc = link(A)[:2], link(C)[:2]
                 if len(pa) < 2 or len(pc) < 2: continue
-                sa = [F.get((r, 'score', ts[a], str(s)), '') for s in range(1, 6)]; sc = [F.get((r, 'score', ts[a+1], str(s)), '') for s in range(1, 6)]
+                sa = [F.get((r, 'score', ts[a], str(s)), '') for s in range(1, 6)] + [F.get((r, 'score', ts[a], 'tb'), '')]; sc = [F.get((r, 'score', ts[a+1], str(s)), '') for s in range(1, 6)] + [F.get((r, 'score', ts[a+1], 'tb'), '')]
                 wa, wc = "'''" in A, "'''" in C
                 if wa == wc: continue
-                num = lambda x: re.match(r'\d+', clean(x))
+                num = lambda x: re.match(r'\d+', re.sub(r'<sup>.*', '', clean(re.sub(r'<sup>.*?</sup>', '', x)).replace('[', '').replace(']', '')).strip())
                 st = []
                 for x, y in zip(sa, sc):
                     X, Z = num(x), num(y)
@@ -152,9 +152,9 @@ RN = ['F', 'SF', 'QF', 'R16', 'R32', 'R64']
 ML = []
 for i, e in enumerate(EV):
     w = next((dp[c] for c in e['c'] if c in dp and 'RD1' in dp[c][1]), None)
-    if not w: print('no page', e['c']); continue
+    if not w: print('no page', e['c'], [c for c in e['c'] if c in dp]); continue
     ms = draw(w[1])
-    if not ms: print('no matches', e['t']); continue
+    if not ms: print('no matches', e['t'], w[1][:300].replace('\n', ' ')); continue
     # a big draw is a finals bracket plus sections that end where it starts
     big = max(ms, key=lambda m: m['n'])['n']; fin = min(ms, key=lambda m: m['pos'])['pos']; two = len({m['pos'] for m in ms}) > 1; seen = set()
     fr = max(m['R'] for m in ms if m['pos'] == fin)
