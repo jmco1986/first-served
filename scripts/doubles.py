@@ -189,6 +189,32 @@ for n, v in O.items():
         for y in b[1]: v['aoy'].setdefault(y, b[0])
     v['full'] = best is not None
 print('AO rows moved', fixed, 'dropped', dropped)
+# current doubles ranks: WTA's own ranking, and live-tennis.eu for the men (its robots.txt allows it). Wikipedia's can be months old, so it is never used
+RK = {'men': {}, 'women': {}}
+def text(u):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r: return r.read().decode('utf-8', 'replace')
+    except Exception as e: print('rank fail', u, e); return ''
+for pgn in range(12):
+    try: L = json.loads(text(f'https://api.wtatennis.com/tennis/players/ranked?page={pgn}&pageSize=100&type=rankDoubles&sort=asc&metric=DOUBLES') or '[]')
+    except Exception: L = []
+    if not L: break
+    for r in L:
+        k = CAN.get(key((r.get('player') or {}).get('fullName') or '')); v = r.get('ranking') or r.get('rank')
+        if k and str(v).isdigit(): RK['women'].setdefault(k, int(v))
+    time.sleep(.3)
+for tour, u in (('men', 'atp'), ('women', 'wta')):
+    if len(RK[tour]) > 60: continue
+    ht = text(f'https://live-tennis.eu/en/{u}-doubles-live-ranking'); cell = lambda c: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', c)).replace('&nbsp;', ' ').strip()
+    for row in re.findall(r'<tr[^>]*>(.*?)</tr>', ht, re.S):
+        td = [cell(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
+        if len(td) < 3 or not re.match(r'^\d{1,4}$', td[0]): continue
+        for c in td[1:6]:
+            k = CAN.get(key(c))
+            if k and T[k] == tour: RK[tour].setdefault(k, int(td[0])); break
+old = json.load(open('data/dbl.json')).get('p', {}) if os.path.exists('data/dbl.json') else {}
+for n, v in O.items(): v['cur'] = RK[T[n]].get(n) if len(RK[T[n]]) > 60 else (old.get(n) or {}).get('cur') if (old.get(n) or {}).get('rk') else None; v['rk'] = 1; v.pop('curd', None)
+print('ranks', {t: len(x) for t, x in RK.items()}, 'no rank', [n for n in T if T[n] in RK and n not in RK[T[n]]][:40])
 json.dump({'v': 1, 'at': dt.date.today().isoformat(), 'p': O, 'm': ML}, open('data/dbl.json', 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
 print('matches', len(ML), 'with record', sum(1 for v in O.values() if v['rec']), 'rank', sum(1 for v in O.values() if v['cur']), 'aoy', sum(1 for v in O.values() if v['aoy']), 'slams', sum(1 for v in O.values() if v['gs']))
 for n in ('Henry Patten', 'Taylor Townsend', 'Su-Wei Hsieh', 'Ellen Perez'): print(n, json.dumps(O.get(n), ensure_ascii=False), len([1 for m in ML if n in m['w']]), len([1 for m in ML if n in m['l']]))
