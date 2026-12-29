@@ -52,9 +52,6 @@ for n in list(left):
     w = pg.get(swap[n])
     if w and re.search(r'highest_?doubles|doubles_?titles', w[1], re.I): got[n] = w; left.remove(n)
 print('pages', len(got), 'of', len(T), 'missing', left)
-if os.environ.get('DUMP'):
-    P9 = pages(['2026 ATP Tour', '2026 WTA Tour'])
-    print('DUMP ' + json.dumps({**{n: got[n][1][:3500] + ' ###### ' + got[n][1][max(0, got[n][1].find('Australian Open]]') - 2500):][:3600] for n in ('Henry Patten', 'Taylor Townsend', 'Marcelo Arevalo') if n in got}, **{k: v[1][5000:16000] + ' ##### ' + v[1][v[1].find('oubles]]') - 3000:][:6000] for k, v in P9.items()}}, ensure_ascii=False))
 CAN = {key(w[0]): n for n, w in got.items()}; CAN.update({key(n): n for n in T})
 RES = r"(?:W|F|SF|QF|[1-4]R|RR|A|Q\d|NH|LQ|DNQ)"
 def rk(v):
@@ -85,11 +82,11 @@ def aorow(t):
     return {}
 O = {}
 for n, (ti, t) in got.items():
-    m = re.search(r'(\d+)\s*[–\-]\s*(\d+)', clean(field(t, r'doubles_?record')))
+    f0 = field(t, r'doubles_?record'); m = re.search(r'won\s*=\s*(\d+)\s*\|\s*lost\s*=\s*(\d+)', f0) or re.search(r'(\d+)\s*(?:[–−\-]|&ndash;)\s*(\d+)', clean(f0))
     r, rd = rk(field(t, r'highest_?doubles_?ranking')); c, cd = rk(field(t, r'current_?doubles_?ranking'))
     tt = re.search(r'\d+', clean(field(t, r'doubles_?titles')))
     S = {}
-    for a, ks in (('ao', r'AustralianOpenDoubles_?result'), ('rg', r'FrenchOpenDoubles_?result'), ('wi', r'WimbledonDoubles_?result'), ('us', r'USOpenDoubles_?result')):
+    for a, ks in (('ao', r'australian_?open_?doubles(?:_?result)?'), ('rg', r'french_?open_?doubles(?:_?result)?'), ('wi', r'wimbledon_?doubles(?:_?result)?'), ('us', r'us_?open_?doubles(?:_?result)?')):
         v = clean(field(t, ks)); v = re.sub(r"^'+", '', v)
         q = re.match(r'(W|F|SF|QF|[1-4]R|Q\d)\b(.*)', v)
         if q: S[a] = [q.group(1), re.findall(r'(?:19|20)\d\d', q.group(2))]
@@ -100,14 +97,19 @@ for n, (ti, t) in got.items():
 # ---------- 2026 matches
 sea = pages([f'{Y} ATP Tour', f'{Y} WTA Tour'])
 EV = []
+MO = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 for tour, ti in (('men', f'{Y} ATP Tour'), ('women', f'{Y} WTA Tour')):
-    t = sea.get(ti, ('', ''))[1]; seen = set(); wk = None
-    for m in re.finditer(r'\|\s*(\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))|\b(Hard|Clay|Grass)\b|\[\[(' + str(Y) + r'[^\]|#]*?[Dd]oubles[^\]|#]*)[\]|]', t):
-        if m.group(1): wk = m.group(1)
-        elif m.group(2): sf = m.group(2)
-        elif m.group(3) not in seen and 'ixed' not in m.group(3): seen.add(m.group(3)); EV.append(dict(tour=tour, t=m.group(3), wk=wk, sf=sf if 'sf' in dir() else None))
-print('events', len(EV), [e['t'] for e in EV][:6], [e['t'] for e in EV][-4:])
-dp = pages(list(dict.fromkeys(e['t'] for e in EV)))
+    t = sea.get(ti, ('', ''))[1]; wk = None; mm = "Men's" if tour == 'men' else "Women's"
+    for m in re.finditer(r'\|\s*(?:rowspan\s*=\s*"?\d+"?[^|\n]*\|)?\s*((?:(?:\d{1,2} (?:' + '|'.join(MO) + r')|(?:' + '|'.join(MO) + r') \d{1,2})\b(?:\s*<br\s*/?>\s*)?)+)(?=\s*(?:\|\||\n))|\[\[(' + str(Y) + r' [^\]|#]+)\|([^\]]+)\]\](.{0,420}?)\{\{dl2\|([^}]*)\}\}', t, re.S):
+        if m.group(1):
+            d = re.findall(r'(\d{1,2}) ([A-Z][a-z]{2})|([A-Z][a-z]{2}) (\d{1,2})', m.group(1))[0 if 'Dec' not in m.group(1) else -1]
+            dd, mo = (d[0], d[1]) if d[0] else (d[3], d[2]); wk = '%d-%02d-%02d' % (Y, MO.index(mo) + 1, int(dd)); continue
+        if not re.search(r'(?:^|\|)(?:D|MD|WD)=1', m.group(5)): continue
+        sf = re.search(r'\b(Hard|Clay|Grass)\b', m.group(4)); lv = re.search(r'\b(Grand Slam|ATP (?:Masters )?1000|WTA 1000|ATP 500|WTA 500|ATP 250|WTA 250|ATP Finals|WTA Finals)\b', m.group(4))
+        gen = re.search(r'(?:MD|WD)=1', m.group(5)); b = m.group(2)
+        EV.append(dict(tour=tour, t=b, nm=clean(m.group(3)), c=[b + f" – {mm} doubles", b + ' – Doubles'] if gen else [b + ' – Doubles', b + f" – {mm} doubles"], wk=wk, sf=sf.group(1) if sf else None, lv=lv.group(1) if lv else None))
+print('events', len(EV), [(e['nm'], e['wk'], e['sf'], e['lv']) for e in EV][:5], [(e['nm'], e['wk'], e['sf']) for e in EV if e['tour'] == 'women'][-4:])
+dp = pages(list(dict.fromkeys(c for e in EV for c in e['c'])))
 def link(x):
     L = re.findall(r'\[\[([^\]|]+)(?:\|([^\]]*))?\]\]', x); return [CAN.get(key(a)) or re.sub(r'\s*\(.*?\)', '', a) for a, b in L if not re.search(r'^(File|Image|Flag)', a)]
 def draw(txt):
@@ -121,6 +123,8 @@ def draw(txt):
                 d -= 1; k += 2
                 if d == 0: break
             else: k += 1
+        hq = [h.group(2) for h in re.finditer(r'\n(=+)\s*([^=\n]+?)\s*\1', txt[:m.start()])]
+        if any(re.search(r'qualif', h, re.I) for h in hq): continue
         B.append((m.start(), m.group(1), txt[m.start():k]))
     main = [b for b in B if len(re.findall(r'RD1-team', b[2])) > 4 or len(B) == 1]; sec = len(main)
     for pos, nm, b in B:
@@ -147,8 +151,8 @@ def draw(txt):
 RN = ['F', 'SF', 'QF', 'R16', 'R32', 'R64']
 ML = []
 for i, e in enumerate(EV):
-    w = dp.get(e['t'])
-    if not w: continue
+    w = next((dp[c] for c in e['c'] if c in dp and 'RD1' in dp[c][1]), None)
+    if not w: print('no page', e['c']); continue
     ms = draw(w[1])
     if not ms: print('no matches', e['t']); continue
     # a big draw is a finals bracket plus sections that end where it starts
@@ -162,8 +166,29 @@ for i, e in enumerate(EV):
         if k in seen: continue
         seen.add(k)
         if not (set(m['w'] + m['l']) & set(T)): continue
-        ML.append(dict(i=i, g=e['tour'], t=re.sub(r'^\d{4} | [–-] .*$', '', e['t']), wk=e['wk'], sf=e['sf'], rd=rd, w=m['w'], l=m['l'], s=m['sc'], **({'e': m['en']} if m['en'] else {})))
-ML.sort(key=lambda m: (m['g'], m['i'], -RN.index(m['rd'])))
+        ML.append(dict(i=i, g=e['tour'], t=e['nm'], lv=e['lv'], wk=e['wk'], sf=e['sf'], rd=rd, w=m['w'], l=m['l'], s=m['sc'], **({'e': m['en']} if m['en'] else {})))
+ML.sort(key=lambda m: (m['g'], m['wk'] or '', m['i'], -RN.index(m['rd'])))
+# AO by year has to agree with the infobox's best year and with this year's draw. A row that's out by one is moved; one that never agrees is dropped
+ex = {'R64': '1R', 'R32': '2R', 'R16': '3R', 'QF': 'QF', 'SF': 'SF', 'F': 'F'}; now = {}
+for m in ML:
+    if m['t'] == 'Australian Open':
+        for n in m['l']: now[n] = ex[m['rd']]
+        if m['rd'] == 'F':
+            for n in m['w']: now[n] = 'W'
+fixed = dropped = 0
+for n, v in O.items():
+    a = v['aoy']; b = v['gs'].get('ao'); best = None
+    for sh in (0, 1, -1, 2):
+        A = {str(int(y) + sh): x for y, x in a.items()}
+        ok = (not b or all(A.get(y) == b[0] for y in b[1])) and (n not in now or A.get(str(Y), now[n]) == now[n]) and all(int(y) <= Y for y in A) and (b and b[1] or str(Y) in A and n in now)
+        if ok: best = A; fixed += sh != 0; break
+    if a and best is None: dropped += 1
+    v['aoy'] = best or {}
+    if n in now: v['aoy'][str(Y)] = now[n]
+    if b: 
+        for y in b[1]: v['aoy'].setdefault(y, b[0])
+    v['full'] = best is not None
+print('AO rows moved', fixed, 'dropped', dropped)
 json.dump({'v': 1, 'at': dt.date.today().isoformat(), 'p': O, 'm': ML}, open('data/dbl.json', 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
-print('matches', len(ML), 'with record', sum(1 for v in O.values() if v['rec']), 'rank', sum(1 for v in O.values() if v['cur']), 'aoy', sum(1 for v in O.values() if v['aoy']))
+print('matches', len(ML), 'with record', sum(1 for v in O.values() if v['rec']), 'rank', sum(1 for v in O.values() if v['cur']), 'aoy', sum(1 for v in O.values() if v['aoy']), 'slams', sum(1 for v in O.values() if v['gs']))
 for n in ('Henry Patten', 'Taylor Townsend', 'Su-Wei Hsieh', 'Ellen Perez'): print(n, json.dumps(O.get(n), ensure_ascii=False), len([1 for m in ML if n in m['w']]), len([1 for m in ML if n in m['l']]))
