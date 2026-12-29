@@ -214,6 +214,8 @@ for tour, u in (('men', 'atp'), ('women', 'wta')):
             if k and T[k] == tour: RK[tour].setdefault(k, int(td[0])); break
 old = json.load(open('data/dbl.json')).get('p', {}) if os.path.exists('data/dbl.json') else {}
 for n, v in O.items(): v['cur'] = RK[T[n]].get(n) if len(RK[T[n]]) > 60 else (old.get(n) or {}).get('cur') if (old.get(n) or {}).get('rk') else None; v['rk'] = 1; v.pop('curd', None)
+for v in O.values():
+    if v['cur'] and (not v['hi'] or v['cur'] < v['hi']): v['hi'], v['hid'] = v['cur'], None
 print('ranks', {t: len(x) for t, x in RK.items()}, 'no rank', [n for n in T if T[n] in RK and n not in RK[T[n]]][:40])
 json.dump({'v': 1, 'at': dt.date.today().isoformat(), 'p': O, 'm': ML}, open('data/dbl.json', 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
 print('matches', len(ML), 'with record', sum(1 for v in O.values() if v['rec']), 'rank', sum(1 for v in O.values() if v['cur']), 'aoy', sum(1 for v in O.values() if v['aoy']), 'slams', sum(1 for v in O.values() if v['gs']))
