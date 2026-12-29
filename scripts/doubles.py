@@ -52,6 +52,9 @@ for n in list(left):
     w = pg.get(swap[n])
     if w and re.search(r'highest_?doubles|doubles_?titles', w[1], re.I): got[n] = w; left.remove(n)
 print('pages', len(got), 'of', len(T), 'missing', left)
+if os.environ.get('DUMP'):
+    P9 = pages(['2026 ATP Tour', '2026 WTA Tour'])
+    print('DUMP ' + json.dumps({**{n: got[n][1][:3500] + ' ###### ' + got[n][1][max(0, got[n][1].find('Australian Open]]') - 2500):][:3600] for n in ('Henry Patten', 'Taylor Townsend', 'Marcelo Arevalo') if n in got}, **{k: v[1][:9000] for k, v in P9.items()}}, ensure_ascii=False))
 CAN = {key(w[0]): n for n, w in got.items()}; CAN.update({key(n): n for n in T})
 RES = r"(?:W|F|SF|QF|[1-4]R|RR|A|Q\d|NH|LQ|DNQ)"
 def rk(v):
