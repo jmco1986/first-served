@@ -59,25 +59,11 @@ def rk(v):
     if not m: return None, None
     d = re.search(r'(\d{1,2} \w+ \d{4}|\w+ \d{1,2},? \d{4})', clean(v)); return int(m.group(1)), d.group(1) if d else None
 def aorow(t, NM='Australian Open'):
-    """One Slam's line in the doubles results table, matched to that table's year headings."""
-    for m in re.finditer(r'\n(={2,5})([^=\n]*)\1', t):
-        if not re.search(r'doubles', m.group(2), re.I) or re.search(r'mixed|finals|junior|singles', m.group(2), re.I): continue
-        rows = t[m.end(): m.end() + 14000].split('\n|-')
-        k = next((q for q, r in enumerate(rows) if NM in r[:260] and '[[' in r[:260]), None)
-        if k is None: continue
-        hd = '\n|-'.join(rows[:k]); ys = [int(y) for y in re.findall(r'(?:\[\[|\||!)\s*(?:(?:19|20)\d\d[^\]|\n]{0,60}\|)?((?:19|20)\d\d)\b', hd)]
-        ys = list(dict.fromkeys(ys)); row = rows[k]
-        if os.environ.get('DUMP') and NM == 'Australian Open' and globals().setdefault('DN', [0])[0] < 14: DN[0] += 1; print('DUMP', json.dumps([hd[-900:], row[:900], ys]))
-        cells = re.split(r'\|\||\n\s*[|!]', '\n' + row[row.find(NM):])[1:]
-        out = {}; c = 0
-        for x in cells:
-            sp = re.search(r'colspan\s*=\s*"?(\d+)', x); v = clean(x.split('|')[-1] if '[[' not in x else x[x.find('[['):])
-            m2 = re.match(RES + r'\b', v)
-            if c < len(ys) and m2 and m2.group(0) not in ('A', 'NH', 'DNQ'): out[str(ys[c])] = m2.group(0)
-            c += int(sp.group(1)) if sp else 1
-            if c >= len(ys): break
-        if out: return out
-    return {}
+    """One Slam, year by year. Each result in the page's table links to that year's doubles draw, so the year is never guessed."""
+    out = {}
+    for y, r in re.findall(r"\[\[((?:19|20)\d\d) " + NM + r"[^\]|]*?(?:Men|Women)['’]s doubles[^\]|]*\|\s*'*(" + RES + r")'*\s*\]\]", t, re.I):
+        if 'mixed' not in r: out.setdefault(y, r)
+    return out
 O = {}
 for n, (ti, t) in got.items():
     f0 = field(t, r'doubles_?record'); m = re.search(r'won\s*=\s*(\d+)\s*\|\s*lost\s*=\s*(\d+)', f0) or re.search(r'(\d+)\s*(?:[–−\-]|&ndash;)\s*(\d+)', clean(f0))
@@ -178,7 +164,7 @@ for sk, sn in SL.items():
                 for n in m['w']: now[n] = 'W'
     for n, v in O.items():
         a = v['yr'][sk]; b = v['gs'].get(sk); best = None
-        for sh in (0, 1, -1, 2):
+        for sh in (0,):
             A = {str(int(y) + sh): x for y, x in a.items()}
             if a and (not b or all(A.get(y) == b[0] for y in b[1])) and (n not in now or A.get(str(Y), now[n]) == now[n]) and all(int(y) <= Y for y in A) and (b and b[1] or str(Y) in A and n in now): best = A; fixed += sh != 0; break
         dropped += bool(a) and best is None
