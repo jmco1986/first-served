@@ -67,6 +67,7 @@ def aorow(t, NM='Australian Open'):
         if k is None: continue
         hd = '\n|-'.join(rows[:k]); ys = [int(y) for y in re.findall(r'(?:\[\[|\||!)\s*(?:(?:19|20)\d\d[^\]|\n]{0,60}\|)?((?:19|20)\d\d)\b', hd)]
         ys = list(dict.fromkeys(ys)); row = rows[k]
+        if os.environ.get('DUMP') and NM == 'Australian Open' and globals().setdefault('DN', [0])[0] < 14: DN[0] += 1; print('DUMP', json.dumps([hd[-900:], row[:900], ys]))
         cells = re.split(r'\|\||\n\s*[|!]', '\n' + row[row.find(NM):])[1:]
         out = {}; c = 0
         for x in cells:
