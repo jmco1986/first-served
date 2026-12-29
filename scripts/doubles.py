@@ -59,26 +59,23 @@ def rk(v):
     if not m: return None, None
     d = re.search(r'(\d{1,2} \w+ \d{4}|\w+ \d{1,2},? \d{4})', clean(v)); return int(m.group(1)), d.group(1) if d else None
 def aorow(t, NM='Australian Open'):
-    """The Australian Open line in the doubles results table, matched to that table's year headings."""
-    i = -1
+    """One Slam's line in the doubles results table, matched to that table's year headings."""
     for m in re.finditer(r'\n(={2,5})([^=\n]*)\1', t):
-        if re.search(r'doubles', m.group(2), re.I) and not re.search(r'mixed|finals|junior|singles', m.group(2), re.I):
-            j = t.find('\n==', m.end()); 
-            seg = t[m.end(): m.end() + 14000]
-            r = re.search(r'\|[^\n]*\[\[[^\]]*(?:' + NM + r')[^\n]*(.*?)\n\|-', seg, re.S)
-            if not r: continue
-            hd = seg[:r.start()]; ys = [int(y) for y in re.findall(r'(?:\[\[|\||!)\s*(?:(?:19|20)\d\d[^\]|\n]{0,60}\|)?((?:19|20)\d\d)\b', hd)]
-            ys = [y for k, y in enumerate(ys) if y not in ys[:k]]
-            cells = re.split(r'\|\||\n\s*[|!]', '\n' + r.group(0)[re.search(NM, r.group(0)).start():])[1:]
-            out = {}; c = 0
-            for x in cells:
-                sp = re.search(r'colspan\s*=\s*"?(\d+)', x); v = clean(x.split('|')[-1] if '[[' not in x else re.sub(r'^[^\[]*?\|(?=[^\[]*\[\[)', '', x))
-                m2 = re.match(RES + r'\b', v)
-                n = int(sp.group(1)) if sp else 1
-                if c < len(ys) and m2 and m2.group(0) not in ('A', 'NH', 'DNQ'): out[str(ys[c])] = m2.group(0)
-                c += n
-                if c >= len(ys): break
-            if out: return out
+        if not re.search(r'doubles', m.group(2), re.I) or re.search(r'mixed|finals|junior|singles', m.group(2), re.I): continue
+        rows = t[m.end(): m.end() + 14000].split('\n|-')
+        k = next((q for q, r in enumerate(rows) if NM in r[:260] and '[[' in r[:260]), None)
+        if k is None: continue
+        hd = '\n|-'.join(rows[:k]); ys = [int(y) for y in re.findall(r'(?:\[\[|\||!)\s*(?:(?:19|20)\d\d[^\]|\n]{0,60}\|)?((?:19|20)\d\d)\b', hd)]
+        ys = list(dict.fromkeys(ys)); row = rows[k]
+        cells = re.split(r'\|\||\n\s*[|!]', '\n' + row[row.find(NM):])[1:]
+        out = {}; c = 0
+        for x in cells:
+            sp = re.search(r'colspan\s*=\s*"?(\d+)', x); v = clean(x.split('|')[-1] if '[[' not in x else x[x.find('[['):])
+            m2 = re.match(RES + r'\b', v)
+            if c < len(ys) and m2 and m2.group(0) not in ('A', 'NH', 'DNQ'): out[str(ys[c])] = m2.group(0)
+            c += int(sp.group(1)) if sp else 1
+            if c >= len(ys): break
+        if out: return out
     return {}
 O = {}
 for n, (ti, t) in got.items():
