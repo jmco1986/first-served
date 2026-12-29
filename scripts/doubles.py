@@ -95,7 +95,16 @@ for tour, ti in (('men', f'{Y} ATP Tour'), ('women', f'{Y} WTA Tour')):
 print('events', len(EV), [(e['nm'], e['wk'], e['sf'], e['lv']) for e in EV][:5], [(e['nm'], e['wk'], e['sf']) for e in EV if e['tour'] == 'women'][-4:])
 dp = pages(list(dict.fromkeys(c for e in EV for c in e['c'])))
 def link(x):
-    L = re.findall(r'\[\[([^\]|]+)(?:\|([^\]]*))?\]\]', x); return [CAN.get(key(a)) or re.sub(r'\s*\(.*?\)', '', a) for a, b in L if not re.search(r'^(File|Image|Flag)', a)]
+    out = []
+    for fl, a in re.findall(r'(?:\{\{flag\w*\|([^}|]*)[^}]*\}\}\s*)?\[\[([^\]|]+)(?:\|[^\]]*)?\]\]', x):
+        if re.search(r'^(File|Image|Flag)', a): continue
+        n = CAN.get(key(a))
+        if not n:
+            n = re.sub(r'\s*\(.*?\)', '', a); w = n.split()
+            # Wikipedia puts Chinese and Taiwanese family names first; the app puts them last
+            if len(w) == 2 and (fl.strip() == 'CHN' or fl.strip() == 'TPE' and '-' in w[1]): n = w[1] + ' ' + w[0]
+        out.append(n)
+    return out
 def draw(txt):
     out = []
     i = 0; B = []
