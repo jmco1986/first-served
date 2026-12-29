@@ -58,18 +58,18 @@ def rk(v):
     m = re.search(r'(?:No\.?|#)?\s*(\d{1,4})\b\s*(.*)', clean(v)); 
     if not m: return None, None
     d = re.search(r'(\d{1,2} \w+ \d{4}|\w+ \d{1,2},? \d{4})', clean(v)); return int(m.group(1)), d.group(1) if d else None
-def aorow(t):
+def aorow(t, NM='Australian Open'):
     """The Australian Open line in the doubles results table, matched to that table's year headings."""
     i = -1
     for m in re.finditer(r'\n(={2,5})([^=\n]*)\1', t):
         if re.search(r'doubles', m.group(2), re.I) and not re.search(r'mixed|finals|junior|singles', m.group(2), re.I):
             j = t.find('\n==', m.end()); 
             seg = t[m.end(): m.end() + 14000]
-            r = re.search(r'\|[^\n]*\[\[[^\]]*Australian Open[^\n]*(.*?)\n\|-', seg, re.S)
+            r = re.search(r'\|[^\n]*\[\[[^\]]*(?:' + NM + r')[^\n]*(.*?)\n\|-', seg, re.S)
             if not r: continue
             hd = seg[:r.start()]; ys = [int(y) for y in re.findall(r'(?:\[\[|\||!)\s*(?:(?:19|20)\d\d[^\]|\n]{0,60}\|)?((?:19|20)\d\d)\b', hd)]
             ys = [y for k, y in enumerate(ys) if y not in ys[:k]]
-            cells = re.split(r'\|\||\n\s*[|!]', '\n' + r.group(0)[r.group(0).find('Australian Open'):])[1:]
+            cells = re.split(r'\|\||\n\s*[|!]', '\n' + r.group(0)[re.search(NM, r.group(0)).start():])[1:]
             out = {}; c = 0
             for x in cells:
                 sp = re.search(r'colspan\s*=\s*"?(\d+)', x); v = clean(x.split('|')[-1] if '[[' not in x else re.sub(r'^[^\[]*?\|(?=[^\[]*\[\[)', '', x))
@@ -93,7 +93,7 @@ for n, (ti, t) in got.items():
     pl = clean(field(t, 'plays')).lower(); hd = 'Left' if pl.startswith('left') else 'Right' if pl.startswith('right') else None
     bd = re.search(r'birth_?date[^\n]*?\|\s*((?:19|20)\d\d)\s*\|\s*(\d+)\s*\|\s*(\d+)', t, re.I)
     ht = re.search(r'([\d.]+)\s*\|?\s*(m|cm)\b', field(t, 'height')); h = round(float(ht.group(1)) * (100 if ht.group(2) == 'm' else 1)) if ht else None
-    O[n] = dict(p=ti, rec=[int(m.group(1)), int(m.group(2))] if m else None, ti=int(tt.group(0)) if tt else None, hi=r, hid=rd, cur=c, curd=cd, gs=S, aoy=aorow(t), hd=hd, dob='%04d-%02d-%02d' % tuple(int(x) for x in bd.groups()) if bd else None, h=h if h and 150 <= h <= 215 else None)
+    O[n] = dict(p=ti, rec=[int(m.group(1)), int(m.group(2))] if m else None, ti=int(tt.group(0)) if tt else None, hi=r, hid=rd, cur=c, curd=cd, gs=S, yr={k: aorow(t, m_) for k, m_ in (('ao', 'Australian Open'), ('rg', 'French Open'), ('wi', 'Wimbledon'), ('us', 'US Open'))}, hd=hd, dob='%04d-%02d-%02d' % tuple(int(x) for x in bd.groups()) if bd else None, h=h if h and 150 <= h <= 215 else None)
 # ---------- 2026 matches
 sea = pages([f'{Y} ATP Tour', f'{Y} WTA Tour'])
 EV = []
@@ -169,26 +169,28 @@ for i, e in enumerate(EV):
         ML.append(dict(i=i, g=e['tour'], t=e['nm'], lv=e['lv'], wk=e['wk'], sf=e['sf'], rd=rd, w=m['w'], l=m['l'], s=m['sc'], **({'e': m['en']} if m['en'] else {})))
 ML.sort(key=lambda m: (m['g'], m['wk'] or '', m['i'], -RN.index(m['rd'])))
 # AO by year has to agree with the infobox's best year and with this year's draw. A row that's out by one is moved; one that never agrees is dropped
-ex = {'R64': '1R', 'R32': '2R', 'R16': '3R', 'QF': 'QF', 'SF': 'SF', 'F': 'F'}; now = {}
-for m in ML:
-    if m['t'] == 'Australian Open':
-        for n in m['l']: now[n] = ex[m['rd']]
-        if m['rd'] == 'F':
-            for n in m['w']: now[n] = 'W'
-fixed = dropped = 0
-for n, v in O.items():
-    a = v['aoy']; b = v['gs'].get('ao'); best = None
-    for sh in (0, 1, -1, 2):
-        A = {str(int(y) + sh): x for y, x in a.items()}
-        ok = (not b or all(A.get(y) == b[0] for y in b[1])) and (n not in now or A.get(str(Y), now[n]) == now[n]) and all(int(y) <= Y for y in A) and (b and b[1] or str(Y) in A and n in now)
-        if ok: best = A; fixed += sh != 0; break
-    if a and best is None: dropped += 1
-    v['aoy'] = best or {}
-    if n in now: v['aoy'][str(Y)] = now[n]
-    if b: 
-        for y in b[1]: v['aoy'].setdefault(y, b[0])
-    v['full'] = best is not None
-print('AO rows moved', fixed, 'dropped', dropped)
+ex = {'R64': '1R', 'R32': '2R', 'R16': '3R', 'QF': 'QF', 'SF': 'SF', 'F': 'F'}
+SL = {'ao': 'Australian Open', 'rg': 'French Open', 'wi': 'Wimbledon', 'us': 'US Open'}; fixed = dropped = 0
+for sk, sn in SL.items():
+    now = {}
+    for m in ML:
+        if m['lv'] == 'Grand Slam' and m['t'].startswith(sn):
+            for n in m['l']: now[n] = ex[m['rd']]
+            if m['rd'] == 'F':
+                for n in m['w']: now[n] = 'W'
+    for n, v in O.items():
+        a = v['yr'][sk]; b = v['gs'].get(sk); best = None
+        for sh in (0, 1, -1, 2):
+            A = {str(int(y) + sh): x for y, x in a.items()}
+            if a and (not b or all(A.get(y) == b[0] for y in b[1])) and (n not in now or A.get(str(Y), now[n]) == now[n]) and all(int(y) <= Y for y in A) and (b and b[1] or str(Y) in A and n in now): best = A; fixed += sh != 0; break
+        dropped += bool(a) and best is None
+        F = dict(best or {})
+        if n in now: F[str(Y)] = now[n]
+        if b:
+            for y in b[1]: F.setdefault(y, b[0])
+        v['yr'][sk] = F; v.setdefault('fl', {})[sk] = 1 if best is not None else 0
+for v in O.values(): v['aoy'] = v['yr']['ao']; v['full'] = bool(v['fl']['ao'])
+print('slam rows moved', fixed, 'dropped', dropped, {k: sum(v['fl'][k] for v in O.values()) for k in SL})
 # current doubles ranks: WTA's own ranking, and live-tennis.eu for the men (its robots.txt allows it). Wikipedia's can be months old, so it is never used
 RK = {'men': {}, 'women': {}}
 def text(u):
