@@ -166,7 +166,7 @@ for sk, sn in SL.items():
         a = v['yr'][sk]; b = v['gs'].get(sk); best = None
         for sh in (0,):
             A = {str(int(y) + sh): x for y, x in a.items()}
-            if a and (not b or all(A.get(y) == b[0] for y in b[1])) and (n not in now or A.get(str(Y), now[n]) == now[n]) and all(int(y) <= Y for y in A) and (b and b[1] or str(Y) in A and n in now): best = A; fixed += sh != 0; break
+            if a and (n not in now or A.get(str(Y), now[n]) == now[n]): best = A; fixed += sh != 0; break
         dropped += bool(a) and best is None
         F = dict(best or {})
         if n in now: F[str(Y)] = now[n]
