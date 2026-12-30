@@ -163,6 +163,32 @@ def espn_day(tour, d):
     return out
 
 
+EVD = {"Men's Doubles": 'men', "Women's Doubles": 'women', 'Mixed Doubles': 'mixed'}
+def espn_dbl(d):
+    """Men's, women's and mixed doubles from the same scoreboard. Each side is a pair of names, with its seed."""
+    try: j = json.loads(get(f"https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard?dates={d:%Y%m%d}"))
+    except Exception as e: print('espn doubles fail', d, e); return []
+    out = []
+    for e in j.get('events', []):
+        if 'Australian Open' not in e.get('name', ''): continue
+        for g in e.get('groupings', []):
+            ev = EVD.get(g['grouping'].get('displayName'))
+            if not ev: continue
+            for c in g['competitions']:
+                cs = sorted(c['competitors'], key=lambda x: x.get('order', 0))
+                P = [[a for a in ((x.get('roster') or {}).get('athletes') or [])] for x in cs]
+                if len(cs) != 2 or any(len(p) != 2 for p in P): continue
+                st = c['status']['type']; start = dt.datetime.fromisoformat(c['date'].replace('Z', '+00:00')).astimezone(MEL)
+                L = list(zip(cs[0].get('linescores', []), cs[1].get('linescores', [])))
+                tb = [[a.get('tiebreak'), b.get('tiebreak')] for a, b in L]
+                cc = lambda a: (re.search(r'/([a-z]{3})\.png', ((a.get('flag') or {}).get('href') or '')) or [None, ''])[1].upper()
+                out.append(dict(id=c['id'], ev=ev, a=[canon(a['displayName']) for a in P[0]], b=[canon(a['displayName']) for a in P[1]], cc=[[cc(a) for a in p] for p in P],
+                                sd=[(x.get('curatedRank') or {}).get('current') for x in cs], court=(c.get('venue') or {}).get('court', ''), start=start.isoformat(), timeValid=c.get('timeValid', True),
+                                status={'pre': 'next', 'in': 'live', 'post': 'done'}.get(st.get('state'), 'next'), round=(c.get('round') or {}).get('displayName', ''),
+                                sets=[[int(a.get('value', 0)), int(b.get('value', 0))] for a, b in L], w=0 if cs[0].get('winner') else 1 if cs[1].get('winner') else None, tb=tb if any(a or b for a, b in tb) else None))
+    return out
+
+
 # ---------------- AO match-centre stats (aces, double faults, breaks, retirements) ----------------
 AO = 'https://prod-scores-api.ausopen.com'
 def ao(path):
@@ -886,14 +912,20 @@ def main():
     d1 = DAY1[YEAR]
     today = dt.datetime.now(MEL).date()
     last = min(15, max(0, (today - d1).days + 2)) if YEAR == 2027 else 15
-    seen = {}
+    seen, sd = {}, {}
     for k in range(0, last + 2):  # ESPN files matches by US date, so sweep a day either side
         day = d1 + dt.timedelta(days=k - 1)
         for m in espn_day('men', day) + espn_day('women', day): seen[m['id']] = m
+        for m in espn_dbl(day): sd[m['id']] = m
         time.sleep(0.4)
     for m in seen.values():
         k = (dt.date.fromisoformat(m['start'][:10]) - d1).days + 1
         if 1 <= k <= last: data['days'].setdefault(str(k), []).append(m)
+    data['dbl'] = {}
+    for m in sorted(sd.values(), key=lambda m: (m['start'], m['court'], m['id'])):
+        k = (dt.date.fromisoformat(m['start'][:10]) - d1).days + 1
+        if 1 <= k <= last: data['dbl'].setdefault(str(k), []).append(m)
+    print('doubles', {k: len(v) for k, v in data['dbl'].items()}, sorted({(m['ev'], m['round']) for m in sd.values()}))
     old = open(OUT).read() if os.path.exists(OUT) else ''
     try: prev = json.loads(old).get('stats') if old else None
     except Exception: prev = None
