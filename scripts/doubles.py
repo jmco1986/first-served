@@ -12,6 +12,8 @@ if not MXD:
     except Exception: pass
 for x in MXD:
     if len(x) == 2: T.setdefault(x[0], 'women'); T.setdefault(x[1], 'men')
+# tipped for the mixed but not named yet: numbers kept ready
+for n, x in (D.get('wait') or {}).items(): T.setdefault(n, x[0])
 DB = json.load(open('data/dobs.json')) if os.path.exists('data/dobs.json') else {}
 def get(u):
     for i in range(3):
