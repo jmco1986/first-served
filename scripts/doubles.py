@@ -88,17 +88,18 @@ EV = []
 MO = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 for tour, ti in (('men', f'{Y} ATP Tour'), ('women', f'{Y} WTA Tour')):
     t = sea.get(ti, ('', ''))[1]; wk = None; mm = "Men's" if tour == 'men' else "Women's"
-    for m in re.finditer(r'\|\s*(?:rowspan\s*=\s*"?\d+"?[^|\n]*\|)?\s*((?:(?:\d{1,2} (?:' + '|'.join(MO) + r')|(?:' + '|'.join(MO) + r') \d{1,2})\b(?:\s*<br\s*/?>\s*)?)+)(?=\s*(?:\|\||\n))|\[\[(' + str(Y) + r' [^\]|#]+)\|([^\]]+)\]\](.{0,420}?)\{\{dl2\|([^}]*)\}\}', t, re.S):
+    for m in re.finditer(r'\|\s*(?:rowspan\s*=\s*"?\d+"?[^|\n]*\|)?\s*((?:(?:\d{1,2} (?:' + '|'.join(MO) + r')|(?:' + '|'.join(MO) + r') \d{1,2})\b(?:\s*<br\s*/?>\s*)?)+)(?=\s*(?:\|\||\n))|\[\[(' + str(Y) + r' [^\]|#]+)\|([^\]]+)\]\](.{0,420}?)\{\{(?:dl2|dlt|drawlinks\w*)\|([^}]*)\}\}', t, re.S):
         if m.group(1):
             d = re.findall(r'(\d{1,2}) ([A-Z][a-z]{2})|([A-Z][a-z]{2}) (\d{1,2})', m.group(1))[0 if 'Dec' not in m.group(1) else -1]
             dd, mo = (d[0], d[1]) if d[0] else (d[3], d[2]); wk = '%d-%02d-%02d' % (Y, MO.index(mo) + 1, int(dd)); continue
-        if not re.search(r'(?:^|\|)(?:D|MD|WD)=1', m.group(5)): continue
+        if '=' in m.group(5) and not re.search(r'(?:^|\|)(?:D|MD|WD)=1', m.group(5)): continue
         sf = re.search(r'\b(Hard|Clay|Grass)\b', m.group(4)); lv = re.search(r'\b(Grand Slam|ATP (?:Masters )?1000|WTA 1000|ATP 500|WTA 500|ATP 250|WTA 250|ATP Finals|WTA Finals)\b', m.group(4))
         gen = re.search(r'(?:MD|WD)=1', m.group(5)); b = m.group(2); b = re.sub(r' \(tennis\)$', '', b)
         EV.append(dict(tour=tour, t=b, nm=clean(m.group(3)), c=[b + f" – {mm} doubles", b + ' – Doubles'] if gen else [b + ' – Doubles', b + f" – {mm} doubles"], wk=wk, sf=sf.group(1) if sf else None, lv=lv.group(1) if lv else None))
 if not EV:
     for x in (f'{Y} ATP Tour', f'{Y} WTA Tour'):
         t = sea.get(x, ('', ''))[1]; i = t.find('| 12 Jan'); i = i if i > 0 else t.find('12 Jan'); print('NOEV', x, sea.get(x, ('', ''))[0], len(t), t.count('{{dl2|'), t.count('[[%d ' % Y), repr(t[max(0, i - 900):i + 500]))
+print('flags', len(re.findall(r'\{\{dlt\|[^}]*=[^}]*\}\}', ''.join(v[1] for v in sea.values()))), re.findall(r'\{\{dlt\|[^}]*\}\}', sea.get(f'{Y} WTA Tour', ('', ''))[1])[:6])
 print('events', len(EV), [(e['nm'], e['wk'], e['sf'], e['lv']) for e in EV][:5], [(e['nm'], e['wk'], e['sf']) for e in EV if e['tour'] == 'women'][-4:])
 dp = pages(list(dict.fromkeys(c for e in EV for c in e['c'])))
 def link(x):
