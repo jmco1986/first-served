@@ -138,6 +138,22 @@ def draw(tour):
     print(tour, 'templates', [b[0] for b in B], 'finals keys', list(finals[0][1])[:6] if finals else None)
     return lines, [r for r in results if r['a'] and r['b']]
 
+def ddraw(ev):
+    """The doubles draw as a list of teams, top to bottom. Results come from the scoreboard, this is only who sits where."""
+    t = wiki_raw(f"{YEAR} Australian Open – " + {'men': "Men's doubles", 'women': "Women's doubles", 'mixed': 'Mixed doubles'}[ev])
+    if not t: return None
+    out = []
+    for name, P in brackets(t):
+        if not name.startswith('16TeamBracket'): continue
+        for k in range(1, 17):
+            v = P.get(f'RD1-team{k:02d}', P.get(f'RD1-team{k}', ''))
+            n = [canon(re.sub(r'\s*\([^)]*\)$', '', x.strip())) for x in re.findall(r'\[\[([^\]|]+)(?:\|[^\]]*)?\]\]', v)]
+            if len(n) != 2: n = [canon(re.sub(r"'''|<[^>]+>|\{\{[^}]*\}\}|\[\[(?:[^\]|]*\|)?|\]\]", '', x).strip()) for x in re.split(r'<br\s*/?>', v)]
+            out.append(n if len(n) == 2 and all(n) else None)
+    want = 32 if ev == 'mixed' else 64
+    print('doubles draw', ev, len(out), 'teams', sum(1 for x in out if x), out[:2])
+    return out if len(out) == want and sum(1 for x in out if x) >= want * .8 else None
+
 # ---------------- ESPN order of play ----------------
 def espn_day(tour, d):
     url = f"https://site.api.espn.com/apis/site/v2/sports/tennis/{'atp' if tour == 'men' else 'wta'}/scoreboard?dates={d:%Y%m%d}"
@@ -924,8 +940,16 @@ def main():
     data['dbl'] = {}
     for m in sorted(sd.values(), key=lambda m: (m['start'], m['court'], m['id'])):
         k = (dt.date.fromisoformat(m['start'][:10]) - d1).days + 1
-        if 1 <= k <= last: data['dbl'].setdefault(str(k), []).append(m)
+        if 1 <= k <= 15: data['dbl'].setdefault(str(k), []).append(m)
     print('doubles', {k: len(v) for k, v in data['dbl'].items()}, sorted({(m['ev'], m['round']) for m in sd.values()}))
+    old_ = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    if not data['dbl'] and old_.get('dbl'): data['dbl'] = old_['dbl']
+    data['ddraw'] = {}
+    for ev in ('women', 'men', 'mixed'):
+        try: L = ddraw(ev)
+        except Exception as e: print('doubles draw failed', ev, e); L = None
+        L = L or (old_.get('ddraw') or {}).get(ev)
+        if L: data['ddraw'][ev] = L
     old = open(OUT).read() if os.path.exists(OUT) else ''
     try: prev = json.loads(old).get('stats') if old else None
     except Exception: prev = None
