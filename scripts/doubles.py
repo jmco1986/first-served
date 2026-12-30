@@ -80,6 +80,10 @@ for n, (ti, t) in got.items():
     O[n] = dict(p=ti, rec=[int(m.group(1)), int(m.group(2))] if m else None, ti=int(tt.group(0)) if tt else None, hi=r, hid=rd, cur=c, curd=cd, gs=S, yr={k: aorow(t, m_) for k, m_ in (('ao', 'Australian Open'), ('rg', 'French Open'), ('wi', 'Wimbledon'), ('us', 'US Open'))}, hd=hd, dob='%04d-%02d-%02d' % tuple(int(x) for x in bd.groups()) if bd else None, h=h if h and 150 <= h <= 215 else None)
 # ---------- 2026 matches
 sea = pages([f'{Y} ATP Tour', f'{Y} WTA Tour'])
+for _t in range(4):
+    if all(len(sea.get(x, ('', ''))[1]) > 20000 for x in (f'{Y} ATP Tour', f'{Y} WTA Tour')): break
+    print('season page short, trying again', {k: len(v[1]) for k, v in sea.items()}); time.sleep(20)
+    for x in (f'{Y} ATP Tour', f'{Y} WTA Tour'): sea.update(pages([x]))
 EV = []
 MO = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 for tour, ti in (('men', f'{Y} ATP Tour'), ('women', f'{Y} WTA Tour')):
@@ -212,6 +216,12 @@ for n, v in O.items(): v['cur'] = RK[T[n]].get(n) if len(RK[T[n]]) > 60 else (ol
 for v in O.values():
     if v['cur'] and (not v['hi'] or v['cur'] < v['hi']): v['hi'], v['hid'] = v['cur'], None
 print('ranks', {t: len(x) for t, x in RK.items()}, 'no rank', [n for n in T if T[n] in RK and n not in RK[T[n]]][:40])
+# a thin run never replaces a good one: keep what we had if matches or players drop away
+was = json.load(open('data/dbl.json')) if os.path.exists('data/dbl.json') else {}
+if len(ML) < .9 * len(was.get('m') or []): print('KEPT old matches', len(ML), 'vs', len(was['m'])); ML = was['m']
+for n, v in (was.get('p') or {}).items():
+    if n not in O and n in T: O[n] = v
+    elif n in O and v.get('p') and not O[n].get('p'): O[n] = v
 json.dump({'v': 1, 'at': dt.date.today().isoformat(), 'p': O, 'm': ML}, open('data/dbl.json', 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
 print('matches', len(ML), 'with record', sum(1 for v in O.values() if v['rec']), 'rank', sum(1 for v in O.values() if v['cur']), 'aoy', sum(1 for v in O.values() if v['aoy']), 'slams', sum(1 for v in O.values() if v['gs']))
 for n in ('Henry Patten', 'Taylor Townsend', 'Su-Wei Hsieh', 'Ellen Perez'): print(n, json.dumps(O.get(n), ensure_ascii=False), len([1 for m in ML if n in m['w']]), len([1 for m in ML if n in m['l']]))
