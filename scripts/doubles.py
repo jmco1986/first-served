@@ -92,9 +92,10 @@ for tour, ti in (('men', f'{Y} ATP Tour'), ('women', f'{Y} WTA Tour')):
         if m.group(1):
             d = re.findall(r'(\d{1,2}) ([A-Z][a-z]{2})|([A-Z][a-z]{2}) (\d{1,2})', m.group(1))[0 if 'Dec' not in m.group(1) else -1]
             dd, mo = (d[0], d[1]) if d[0] else (d[3], d[2]); wk = '%d-%02d-%02d' % (Y, MO.index(mo) + 1, int(dd)); continue
-        if '=' in m.group(5) and not re.search(r'(?:^|\|)(?:D|MD|WD)=1', m.group(5)): continue
+        new = '{{dl2|' not in m.group(0)
+        if not new and not re.search(r'(?:^|\|)(?:D|MD|WD)=1', m.group(5)): continue
         sf = re.search(r'\b(Hard|Clay|Grass)\b', m.group(4)); lv = re.search(r'\b(Grand Slam|ATP (?:Masters )?1000|WTA 1000|ATP 500|WTA 500|ATP 250|WTA 250|ATP Finals|WTA Finals)\b', m.group(4))
-        gen = re.search(r'(?:MD|WD)=1', m.group(5)); b = m.group(2); b = re.sub(r' \(tennis\)$', '', b)
+        gen = new or re.search(r'(?:MD|WD)=1', m.group(5)); b = m.group(2); b = re.sub(r' \(tennis\)$', '', b)
         EV.append(dict(tour=tour, t=b, nm=clean(m.group(3)), c=[b + f" – {mm} doubles", b + ' – Doubles'] if gen else [b + ' – Doubles', b + f" – {mm} doubles"], wk=wk, sf=sf.group(1) if sf else None, lv=lv.group(1) if lv else None))
 if not EV:
     for x in (f'{Y} ATP Tour', f'{Y} WTA Tour'):
@@ -222,7 +223,7 @@ for v in O.values():
 print('ranks', {t: len(x) for t, x in RK.items()}, 'no rank', [n for n in T if T[n] in RK and n not in RK[T[n]]][:40])
 # a thin run never replaces a good one: keep what we had if matches or players drop away
 was = json.load(open('data/dbl.json')) if os.path.exists('data/dbl.json') else {}
-if len(ML) < .9 * len(was.get('m') or []): print('KEPT old matches', len(ML), 'vs', len(was['m'])); ML = was['m']
+if len(ML) < .9 * len(was.get('m') or []): print('KEPT old matches', len(ML), 'vs', len(was['m'])); print('LOST', sorted({x['g'] + ' ' + x['t'] for x in was['m']} - {x['g'] + ' ' + x['t'] for x in ML})); ML = was['m']
 for n, v in (was.get('p') or {}).items():
     if n not in O and n in T: O[n] = v
     elif n in O and v.get('p') and not O[n].get('p'): O[n] = v
