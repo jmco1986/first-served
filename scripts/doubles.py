@@ -247,7 +247,10 @@ for n, v in (was.get('p') or {}).items():
     elif n in O and v.get('p') and not O[n].get('p'): O[n] = v
     elif n in O and v.get('cur') and not O[n].get('cur'): O[n]['cur'] = v['cur']
 for v in O.values(): sane(v)
-json.dump({'v': 1, 'at': dt.date.today().isoformat(), 'p': O, 'm': ML}, open('data/dbl.json', 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+# what each team did together before this season, from pairs.py
+try: H = json.load(open('data/pairs.json'))['p']
+except Exception: H = was.get('h') or {}
+json.dump({'v': 1, 'at': dt.date.today().isoformat(), 'p': O, 'm': ML, 'h': H}, open('data/dbl.json', 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
 print('matches', len(ML), 'with record', sum(1 for v in O.values() if v['rec']), 'rank', sum(1 for v in O.values() if v['cur']), 'aoy', sum(1 for v in O.values() if v['aoy']), 'slams', sum(1 for v in O.values() if v['gs']))
 for n in ('Henry Patten', 'Taylor Townsend', 'Su-Wei Hsieh', 'Ellen Perez'): print(n, json.dumps(O.get(n), ensure_ascii=False), len([1 for m in ML if n in m['w']]), len([1 for m in ML if n in m['l']]))
 print('bio', {k: sum(1 for v in O.values() if v.get(k)) for k in ('bp', 'tp', 'co', 'bh', 'h', 'dob')}, [(n, O[n].get('bp'), O[n].get('co')) for n in list(O)[::9]])
