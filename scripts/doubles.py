@@ -77,7 +77,10 @@ for n, (ti, t) in got.items():
     pl = clean(field(t, 'plays')).lower(); hd = 'Left' if pl.startswith('left') else 'Right' if pl.startswith('right') else None
     bd = re.search(r'birth_?date[^\n]*?\|\s*((?:19|20)\d\d)\s*\|\s*(\d+)\s*\|\s*(\d+)', t, re.I)
     ht = re.search(r'([\d.]+)\s*\|?\s*(m|cm)\b', field(t, 'height')); h = round(float(ht.group(1)) * (100 if ht.group(2) == 'm' else 1)) if ht else None
-    O[n] = dict(p=ti, rec=[int(m.group(1)), int(m.group(2))] if m else None, ti=int(tt.group(0)) if tt else None, hi=r, hid=rd, cur=c, curd=cd, gs=S, yr={k: aorow(t, m_) for k, m_ in (('ao', 'Australian Open'), ('rg', 'French Open'), ('wi', 'Wimbledon'), ('us', 'US Open'))}, hd=hd, dob='%04d-%02d-%02d' % tuple(int(x) for x in bd.groups()) if bd else None, h=h if h and 150 <= h <= 215 else None)
+    bpl = re.sub(r'\s*,\s*', ', ', re.sub(r'\s+', ' ', clean(field(t, 'birth_?place')))).strip(' ,'); tpr = re.search(r'(?:19|20)\d\d', clean(field(t, r'turned_?pro')))
+    coa = re.sub(r'\s*\([^)]*\)', '', clean(re.sub(r'<br\s*/?>', ', ', field(t, 'coach')))).strip(' ,'); ok = lambda v: v if 2 < len(v) < 60 and not re.search(r'[|={}\[\]<>]|https?:', v) else None
+    BIO = dict(bp=ok(bpl), tp=int(tpr.group(0)) if tpr else None, co=ok(re.sub(r'(\s*,\s*)+', ', ', coa)), bh='Two-handed' if re.search(r'two[- ]?hand', pl) else 'One-handed' if re.search(r'one[- ]?hand|single[- ]?hand', pl) else None)
+    O[n] = dict(p=ti, rec=[int(m.group(1)), int(m.group(2))] if m else None, ti=int(tt.group(0)) if tt else None, hi=r, hid=rd, cur=c, curd=cd, gs=S, yr={k: aorow(t, m_) for k, m_ in (('ao', 'Australian Open'), ('rg', 'French Open'), ('wi', 'Wimbledon'), ('us', 'US Open'))}, hd=hd, **BIO, dob='%04d-%02d-%02d' % tuple(int(x) for x in bd.groups()) if bd else None, h=h if h and 150 <= h <= 215 else None)
 # ---------- 2026 matches
 sea = pages([f'{Y} ATP Tour', f'{Y} WTA Tour'])
 for _t in range(4):
@@ -231,3 +234,4 @@ for n, v in (was.get('p') or {}).items():
 json.dump({'v': 1, 'at': dt.date.today().isoformat(), 'p': O, 'm': ML}, open('data/dbl.json', 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
 print('matches', len(ML), 'with record', sum(1 for v in O.values() if v['rec']), 'rank', sum(1 for v in O.values() if v['cur']), 'aoy', sum(1 for v in O.values() if v['aoy']), 'slams', sum(1 for v in O.values() if v['gs']))
 for n in ('Henry Patten', 'Taylor Townsend', 'Su-Wei Hsieh', 'Ellen Perez'): print(n, json.dumps(O.get(n), ensure_ascii=False), len([1 for m in ML if n in m['w']]), len([1 for m in ML if n in m['l']]))
+print('bio', {k: sum(1 for v in O.values() if v.get(k)) for k in ('bp', 'tp', 'co', 'bh', 'h', 'dob')}, [(n, O[n].get('bp'), O[n].get('co')) for n in list(O)[::9]])
