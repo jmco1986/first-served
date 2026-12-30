@@ -96,6 +96,9 @@ for tour, ti in (('men', f'{Y} ATP Tour'), ('women', f'{Y} WTA Tour')):
         sf = re.search(r'\b(Hard|Clay|Grass)\b', m.group(4)); lv = re.search(r'\b(Grand Slam|ATP (?:Masters )?1000|WTA 1000|ATP 500|WTA 500|ATP 250|WTA 250|ATP Finals|WTA Finals)\b', m.group(4))
         gen = re.search(r'(?:MD|WD)=1', m.group(5)); b = m.group(2); b = re.sub(r' \(tennis\)$', '', b)
         EV.append(dict(tour=tour, t=b, nm=clean(m.group(3)), c=[b + f" – {mm} doubles", b + ' – Doubles'] if gen else [b + ' – Doubles', b + f" – {mm} doubles"], wk=wk, sf=sf.group(1) if sf else None, lv=lv.group(1) if lv else None))
+if not EV:
+    for x in (f'{Y} ATP Tour', f'{Y} WTA Tour'):
+        t = sea.get(x, ('', ''))[1]; i = t.find('oubles'); print('NOEV', x, sea.get(x, ('', ''))[0], len(t), t.count('{{dl2|'), t.count('[[%d ' % Y), repr(t[max(0, i - 900):i + 500]))
 print('events', len(EV), [(e['nm'], e['wk'], e['sf'], e['lv']) for e in EV][:5], [(e['nm'], e['wk'], e['sf']) for e in EV if e['tour'] == 'women'][-4:])
 dp = pages(list(dict.fromkeys(c for e in EV for c in e['c'])))
 def link(x):
