@@ -1,0 +1,19 @@
+name: Doubles history
+on:
+  push:
+    paths: ['scripts/pairs.py','data/doubles.json','.github/workflows/pairs.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: pairs
+jobs:
+  pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u scripts/pairs.py
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add data/pairs.json; git diff --cached --quiet && exit 0
+          git commit -qm "Doubles history"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
