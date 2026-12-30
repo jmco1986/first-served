@@ -227,6 +227,7 @@ if len(ML) < .9 * len(was.get('m') or []): print('KEPT old matches', len(ML), 'v
 for n, v in (was.get('p') or {}).items():
     if n not in O and n in T: O[n] = v
     elif n in O and v.get('p') and not O[n].get('p'): O[n] = v
+    elif n in O and v.get('cur') and not O[n].get('cur'): O[n]['cur'] = v['cur']
 json.dump({'v': 1, 'at': dt.date.today().isoformat(), 'p': O, 'm': ML}, open('data/dbl.json', 'w'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
 print('matches', len(ML), 'with record', sum(1 for v in O.values() if v['rec']), 'rank', sum(1 for v in O.values() if v['cur']), 'aoy', sum(1 for v in O.values() if v['aoy']), 'slams', sum(1 for v in O.values() if v['gs']))
 for n in ('Henry Patten', 'Taylor Townsend', 'Su-Wei Hsieh', 'Ellen Perez'): print(n, json.dumps(O.get(n), ensure_ascii=False), len([1 for m in ML if n in m['w']]), len([1 for m in ML if n in m['l']]))
