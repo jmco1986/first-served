@@ -1612,7 +1612,7 @@ const nday=()=>{const d=hday(),L=(getSched(d)?.courts||[]).flatMap(c=>c.m);retur
 const allLive=()=>{const s=getSched(hday());return s?s.courts.flatMap(c=>c.m.filter(m=>m.status==='live')):[]};
 const PT=['0','15','30','40','Ad'];
 /* what’s riding on the next point: who holds it, break / set / match, and how many they have in hand */
-const isTB=m=>{const g=m.sets?.[m.sets.length-1];return !!g&&g[0]===6&&g[1]===6},ptL=(m,i)=>isTB(m)?String(m.pts[i]):PT[m.pts[i]],
+const isTB=m=>{const g=m.sets?.[m.sets.length-1];return !!g&&(g[0]===6&&g[1]===6||m.tour==='mixed'&&m.sets.length===3)},ptL=(m,i)=>isTB(m)?String(m.pts[i]):PT[m.pts[i]],
 ptBig=m=>{if(m.status!=='live'||!m.pts||!m.sets?.length)return null;const P=m.pts,g=m.sets[m.sets.length-1],tb=isTB(m),need=m.tour==='men'&&!m.dbl&&!(m.round>6)?3:2,won=[0,0];m.sets.slice(0,-1).forEach(x=>won[x[0]>x[1]?0:1]++);const T=tb?(won[0]===need-1&&won[1]===need-1?10:7):4;
  for(const p of [0,1]){const q=1-p;if(P[p]<T-1||P[p]<=P[q])continue;const n=tb?P[p]-P[q]:P[q]<3?3-P[q]:1,sw=tb||g[p]+1>=6&&g[p]+1-g[q]>=2,k=sw&&won[p]+1>=need?'m':sw?'s':m.serve!=null&&p!==m.serve?'b':'';return k?{p,k,n}:null}return null},
 /* a few words for what the next point means, or why nothing is happening. Never break points: too many of them */
@@ -3500,7 +3500,7 @@ const tipEnd=t=>{const n=v=>+v.toFixed(2)+'u',R={win:['Won '+n(t.units*(t.price-
 const bnTips=()=>{if(!tipsUp())return [];if(!LV27())return TIPS.map(t=>t.line);const d=tipDayNow();return tipsRealList().filter(t=>t.day===d&&t.result==null).map(t=>t.legs?mlT(t):tipShTxt(t).line)};
 let _mp=0;const mediaPoll=()=>{if(!LV27()||Date.now()-_mp<3e5||document.hidden)return;_mp=Date.now();const k=()=>`${TD().length}|${epUp()}`,a=k(),w=[];if(SB)w.push(tipsLoad().catch(()=>{}));if(!epUp())w.push(fetch('studio/ep1.json?'+_mp).then(r=>r.json()).then(j=>{if(j.published){EP=null;EPL=null;return epLoad()}}).catch(()=>{}));Promise.all(w).then(()=>{if(k()!==a&&!document.getElementById('tsheet')?.classList.contains('open'))rerender()})};
 /* a Home Screen app stays in memory for days, so reopening it checks for a newer build and swaps to it. Never mid-task: not with a sheet open, typing or audio playing */
-const BUILD='e6df1d5c42';let _vc=Date.now(),_vn=null;
+const BUILD='447611dd02';let _vc=Date.now(),_vn=null;
 const verBusy=()=>!!document.querySelector('#tsheet.open,#sheet.open,#sxo.open')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||[typeof EPA!=='undefined'&&EPA,window._sayA].some(a=>a&&!a.paused)||curView()==='player';
 const verSwap=()=>{if(!_vn||verBusy())return;/* a reload can still be handed the old build for a few minutes, so try again rather than giving up; come back to the same tab */
 try{let u={};try{u=JSON.parse(sessionStorage.getItem('fs-upd')||'{}')||{}}catch(e){}if(u.v===_vn&&(u.n>=8||Date.now()-u.t<45000))return;sessionStorage.setItem('fs-upd',JSON.stringify({v:_vn,n:u.v===_vn?(u.n||0)+1:1,t:Date.now()}));if(!S.stack.length)sessionStorage.setItem('fs-back',JSON.stringify({tab:S.tab,pt:S.ptabPlay,t:Date.now()}))}catch(e){return}location.reload()};

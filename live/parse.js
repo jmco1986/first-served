@@ -55,15 +55,18 @@ export function parse(c) {
   if (!ok) return { r, log: null };
   r.s = won.map(x => x.slice());
   r.tb = tb.some(Boolean) ? tb : null;
+  const dec = ev === 'mixed' && L.length === 3; // mixed plays its deciding set as one tiebreak to ten: keep the points, not games
   const lastSet = L[L.length - 1], g = lastSet[lastSet.length - 1];
   if (!done) {
     let cur = won[won.length - 1];
-    if (g.e) { r.p = [0, 0]; r.v = g.v == null ? null : 1 - g.v; if (over(...cur)) { r.s.push([0, 0]); if (r.tb) r.tb.push(null); } }
+    if (dec) { const P = [0, 0]; for (let j = 0; j < g.p.length; j += 2) P[+g.p[j]]++; const n = P[0] + P[1]; r.s[2] = [0, 0]; r.p = P; r.v = g.v == null ? null : ((n + 1) >> 1) % 2 ^ g.v; }
+    else if (g.e) { r.p = [0, 0]; r.v = g.v == null ? null : 1 - g.v; if (over(...cur)) { r.s.push([0, 0]); if (r.tb) r.tb.push(null); } }
     else {
       const P = [0, 0]; for (let j = 0; j < g.p.length; j += 2) P[+g.p[j]]++;
       if (cur[0] === 6 && cur[1] === 6) { r.p = P; const n = P[0] + P[1]; r.v = g.v == null ? null : ((n + 1) >> 1) % 2 ^ g.v; }
       else { r.p = P[0] >= 3 && P[1] >= 3 ? (P[0] === P[1] ? [3, 3] : P[0] > P[1] ? [4, 3] : [3, 4]) : P; r.v = g.v; }
     }
   }
+  else if (dec) { const P = [0, 0]; for (let j = 0; j < g.p.length; j += 2) P[+g.p[j]]++; r.s[2] = P; }
   return { r, log: { s: L.map((G, i) => G.map(x => [x.v, x.p]).filter((x, j) => x[1] || (i === L.length - 1 && j === G.length - 1 && !done))), d: K.map(k => st0[k] ? Math.max(1, Math.round((st1[k] - st0[k]) / 60)) : null) } };
 }
