@@ -5,6 +5,13 @@ UA = {'User-Agent': 'FirstServedBot/1.0 (https://jmco1986.github.io/first-served
 Y = 2026
 D = json.load(open('data/doubles.json'))
 T = {n: t for t in ('women', 'men') for p in D[t] for n in p}
+# mixed teams, woman first: from the entry list, or the draw once the live file has it. Some play nothing else here
+MXD = D.get('mixed') or []
+if not MXD:
+    try: MXD = [x for x in (json.load(open('data/live.json')).get('ddraw') or {}).get('mixed') or [] if x]
+    except Exception: pass
+for x in MXD:
+    if len(x) == 2: T.setdefault(x[0], 'women'); T.setdefault(x[1], 'men')
 DB = json.load(open('data/dobs.json')) if os.path.exists('data/dobs.json') else {}
 def get(u):
     for i in range(3):
