@@ -222,7 +222,7 @@ def ao_points(c, who):
     """Every point of a match from the feed's commentary, by set and game: [server, '0A1f...'] where 0/1 won the point and the letter is how.
     Returns None unless the games add up to the scoreboard, so a gap in the feed is never shown as fact."""
     C = sorted((x for x in c.get('commentary') or [] if x.get('id')), key=lambda x: x['id'])
-    sn = [((t.get('players') or [{}])[0].get('short_name') or '') for t in c.get('teams') or []]
+    sn = [[p.get('short_name') for p in (t.get('players') or []) if p.get('short_name')] for t in c.get('teams') or []]  # one name a side, or two in doubles
     sets, start, end = {}, {}, {}
     for x in C:
         try: _, st, gm, pt = x['id'].rsplit('-', 3); st, gm, pt = int(st), int(gm), int(pt)
@@ -230,7 +230,7 @@ def ao_points(c, who):
         G = sets.setdefault(st, {}).setdefault(gm, [None, ''])
         t = x.get('commentary') or ''
         if x.get('type') == 'serve':
-            i = next((i for i, n in enumerate(sn) if n and t.startswith(n)), None)
+            i = next((i for i, N in enumerate(sn) if any(t.startswith(n) for n in N)), None)
             if i is not None: G[0] = i
         elif x.get('winner') in (1, 2):
             G[1] += str(x['winner'] - 1) + next((k for w, k in HOW if w in t), 'x')
@@ -266,12 +266,14 @@ def ao_stats(last, prev, cap=320):
             teams = {t['uuid']: [names.get(u) for u in t.get('players', [])] for t in d.get('teams', [])}
             for m in d.get('matches', []):
                 mid = m.get('match_id') or ''
-                if mid[:2] not in ('MS', 'WS'): continue
+                kind2 = {'MS': 'men', 'WS': 'women', 'MD': 'men', 'WD': 'women', 'XD': 'mixed'}.get(mid[:2])
+                if not kind2: continue
                 T = m.get('teams') or []
                 if len(T) != 2 or not any(t.get('score') for t in T): continue
-                who = [(teams.get(t.get('team_id')) or [None])[0] for t in T]
-                if not all(who): continue
-                tour = 'men' if mid[:2] == 'MS' else 'women'
+                who = [teams.get(t.get('team_id')) or [None] for t in T]
+                if any(not n for w in who for n in w) or len({len(w) for w in who}) != 1: continue
+                who = [' / '.join(w) for w in who]  # a pair reads 'A / B'; the app matches it whichever name comes first
+                tour = kind2
                 key = tour + '|' + '|'.join(sorted(who))
                 # last year's matches are read once more if they were saved before the full stats were kept
                 if (out.get(key, {}).get('done') and (YEAR == 2027 or out[key].get('full'))) or fetched >= cap: continue
