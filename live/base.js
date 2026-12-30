@@ -57,6 +57,38 @@ export function draw(text, canon) {
   return { lines, res: res.filter(r => r.a && r.b) };
 }
 const mel = iso => new Date(new Date(iso).getTime() + 11 * 36e5).toISOString().slice(0, 19) + '+11:00';
+// doubles, all three events, from the same scoreboard. Each side is a pair of names with its seed
+const EVD = { "Men's Doubles": 'men', "Women's Doubles": 'women', 'Mixed Doubles': 'mixed' };
+export function espnDbl(j, canon) {
+  const out = [];
+  for (const e of j.events || []) {
+    if (!(e.name || '').includes('Australian Open')) continue;
+    for (const g of e.groupings || []) {
+      const ev = EVD[g.grouping?.displayName]; if (!ev) continue;
+      for (const c of g.competitions) {
+        const cs = [...c.competitors].sort((a, b) => (a.order || 0) - (b.order || 0)), P = cs.map(x => x.roster?.athletes || []); if (cs.length !== 2 || P.some(p => p.length !== 2)) continue;
+        const st = c.status.type, A = cs[0].linescores || [], B = cs[1].linescores || [], z = [...Array(Math.min(A.length, B.length)).keys()], tb = z.map(i => [A[i].tiebreak ?? null, B[i].tiebreak ?? null]);
+        const cc = a => (/\/([a-z]{3})\.png/.exec(a.flag?.href || '') || ['', ''])[1].toUpperCase();
+        out.push({ id: c.id, ev, a: P[0].map(a => canon(a.displayName)), b: P[1].map(a => canon(a.displayName)), cc: P.map(p => p.map(cc)), sd: cs.map(x => x.curatedRank?.current ?? null), court: c.venue?.court || '', start: mel(c.date), timeValid: c.timeValid ?? true, status: { pre: 'next', in: 'live', post: 'done' }[st.state] || 'next', round: c.round?.displayName || '', sets: z.map(i => [Math.trunc(A[i].value || 0), Math.trunc(B[i].value || 0)]), w: cs[0].winner ? 0 : cs[1].winner ? 1 : null, tb: tb.some(t => t[0] || t[1]) ? tb : null });
+      }
+    }
+  }
+  return out;
+}
+// who sits where in a doubles draw, top to bottom
+export function ddraw(text, ev, canon) {
+  const out = [];
+  for (const [name, P] of brackets(text)) {
+    if (!name.startsWith('16TeamBracket')) continue;
+    for (let k = 1; k <= 16; k++) {
+      const v = P[`RD1-team${String(k).padStart(2, '0')}`] ?? P[`RD1-team${k}`] ?? '';
+      const n = [...v.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map(m => canon(m[1].trim().replace(/\s*\([^)]*\)$/, '')));
+      out.push(n.length === 2 ? n : null);
+    }
+  }
+  const want = ev === 'mixed' ? 32 : 64;
+  return out.length === want && out.filter(Boolean).length >= want * .8 ? out : null;
+}
 export function espn(j, tour, canon) {
   const out = [];
   for (const e of j.events || []) {

@@ -22,7 +22,7 @@ export function stats(c) {
 export function parse(c) {
   const T = c.teams || [];
   if (T.length !== 2) return null;
-  const pl = T.map(t => (t.players || [{}])[0] || {}), sn = pl.map(p => p.short_name || '');
+  const pl = T.map(t => (t.players || [{}])[0] || {}), dbl = T.every(t => (t.players || []).length === 2), ev = /^X/.test(c.match_id || '') ? 'mixed' : null, SN = T.map(t => (t.players || []).map(p => p.short_name).filter(Boolean));
   const board = [0, 1].map(i => (T[i].score || []).map(v => +v.game || 0)), sets = [];
   for (let i = 0; i < Math.max(board[0].length, board[1].length); i++) sets.push([board[0][i] || 0, board[1][i] || 0]);
   while (sets.length > 1 && !sets[sets.length - 1][0] && !sets[sets.length - 1][1]) sets.pop();
@@ -33,7 +33,7 @@ export function parse(c) {
     const [s, g] = x.id.split('-').slice(-3).map(Number);
     if (!s || !g) continue;
     const G = ((S[s] = S[s] || {})[g] = S[s][g] || { v: null, p: '', e: false });
-    if (x.type === 'serve') { const i = sn.findIndex(n => n && (x.commentary || '').startsWith(n)); if (i >= 0 && G.v == null) G.v = i; }
+    if (x.type === 'serve') { const i = SN.findIndex(L => L.some(n => (x.commentary || '').startsWith(n))); if (i >= 0 && G.v == null) G.v = i; }
     else if (x.winner === 1 || x.winner === 2) {
       G.p += (x.winner - 1) + ((HOW.find(h => (x.commentary || '').includes(h[0])) || [0, 'x'])[1]);
       if (x.is_game_complete) G.e = true;
@@ -51,6 +51,7 @@ export function parse(c) {
     ok = sets.length <= L.length + 1 && won[i][0] >= b[0] && won[i][1] >= b[1] && d <= 1 && (sets.length <= L.length || (sets[L.length][0] === 0 && sets[L.length][1] === 0));
   }
   const r = { t: pl[0].gender === 'F' || pl[0].gender === 'W' || /^W/.test(c.match_id || '') ? 'women' : 'men', a: pl[0].full_name, b: pl[1].full_name, st: done ? 'done' : 'live', state, s: sets, tb: null, p: null, v: null, w: done && w >= 0 ? w : null, dur: c.duration || null, lp: Math.max(0, ...(c.commentary || []).map(x => +x.timestamp || 0)) || null };
+  if (dbl) { r.t = (ev || r.t) + '-d'; r.a = T[0].players.map(p => p.full_name).join(' / '); r.b = T[1].players.map(p => p.full_name).join(' / '); }
   if (!ok) return { r, log: null };
   r.s = won.map(x => x.slice());
   r.tb = tb.some(Boolean) ? tb : null;
