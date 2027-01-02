@@ -1001,6 +1001,41 @@ def leadup_wta(prev, cap=60):
             out.append(o); n += 1
         print('leadup wta', gid, ev, lv, 'finished', n); time.sleep(0.4)
     return out
+def lu_cells(t):
+    """Set scores from one side of a Wikipedia match box: games, tiebreak points if shown, and whether they stopped."""
+    out, stop = [], False
+    for c in t.split('|'):
+        c = c.replace("'", ''); stop |= bool(re.search(r'(?i)\d\s*(<sup>)?\s*r(et)?\b|retired', c))
+        tb = re.search(r'<sup>\s*(\d+)', c); m = re.search(r'\d+', re.sub(r'<sup>.*?</sup>|<[^>]*>', '', c))
+        if m: out.append((int(m.group()), int(tb.group(1)) if tb else None))
+    return out, stop
+def leadup_ucup():
+    """United Cup singles from Wikipedia. ESPN does not carry the event, and the WTA lists it without any matches."""
+    x = json.loads(get('https://en.wikipedia.org/w/api.php?action=parse&page=2027_United_Cup&prop=wikitext&format=json&redirects=1'))['parse']['wikitext']['*']
+    today = dt.datetime.now(MEL).date(); out = []; unk = set(); rd = 'RR'; day = None
+    done = lambda a, b: max(a, b) >= 6 and (abs(a - b) >= 2 or max(a, b) == 7)
+    nm = lambda t: canon(re.sub(r'\[\[(?:[^|\]]*\|)?([^\]]*)\]\]', r'\1', t.replace("'''", '')).strip())
+    for ln in x.split('\n'):
+        h = re.match(r'=+\s*(.*?)\s*=+\s*$', ln)
+        if h:
+            l = h.group(1).lower()
+            rd = 'QF' if 'quarter' in l else 'SF' if 'semi' in l else 'F' if l in ('final', 'the final') else 'RR' if 'group' in l else rd
+        d = re.match(r'\|\s*date\s*=\s*(\d+ \w+ 202\d)', ln)
+        if d: day = dt.datetime.strptime(d.group(1), '%d %B %Y').date()
+        m = re.match(r'\|\s*R\d\s*=\s*\{\{TennisMatch\d\s*(.*)\}\}', ln)
+        if not m or 'T1P2' in ln or not day or day > today: continue
+        q = re.match(r'\|\s*T1P1\s*=\s*((?:\[\[.*?\]\]|[^|])*)\|(.*?)\|\s*T2P1\s*=\s*((?:\[\[.*?\]\]|[^|])*)\|?(.*)$', m.group(1))
+        if not q: continue
+        a, b = nm(q.group(1)), nm(q.group(3)); (A, ra), (B, rb) = lu_cells(q.group(2)), lu_cells(q.group(4))
+        if not A or len(A) != len(B): continue
+        sets = [[i[0], j[0]] for i, j in zip(A, B)]; end = 'ret' if ra != rb else None
+        w = (1 if ra else 0) if end else lu_won(sets) if all(done(*z) for z in sets) else None
+        if w is None: continue
+        t = TOUR.get(a) or TOUR.get(b)
+        if not t: unk.add(a + ' v ' + b); continue
+        tb = [[i[1] if z[0] < z[1] else None, j[1] if z[1] < z[0] else None] for i, j, z in zip(A, B, sets)]
+        out.append(dict(k=f"u{day:%m%d}{re.sub('[^a-z]', '', (a + b).lower())}", t=t, ev='United Cup', lv='500' if t == 'women' else 'Tour', sd='2027-01-01', d=f'{day}', r=rd, a=a, b=b, w=w, s=sets, tb=tb, e=end))
+    print('leadup united cup', len(out), 'unknown', unk); return out
 def leadup():
     """Brisbane, United Cup, Adelaide and the rest, into data/leadup.json. Runs from 27 Dec until the main draw starts, and never drops a result it already has."""
     today = dt.datetime.now(MEL).date()
@@ -1013,9 +1048,12 @@ def leadup():
         for t in ('men', 'women'):
             for m in leadup_espn(t, today - dt.timedelta(days=back)): new.setdefault(m['k'], m)
         time.sleep(0.3)
+    try:
+        for m in leadup_ucup(): new[m['k']] = m
+    except Exception as e: print('leadup united cup fail', e)
     ours = lambda m: m['a'] in TOUR or m['b'] in TOUR
     A = {**prev, **new}; W = {(m['ev'], *sorted((m['a'], m['b']))) for k, m in A.items() if k[0] == 'w'}
-    L = [m for k, m in A.items() if ours(m) and not (k[0] == 'e' and m['t'] == 'women' and (m['ev'], *sorted((m['a'], m['b']))) in W)]
+    L = [m for k, m in A.items() if ours(m) and not (k[0] in 'eu' and m['t'] == 'women' and (m['ev'], *sorted((m['a'], m['b']))) in W)]
     L.sort(key=lambda m: (m['d'], m['ev'], m['t'], m['k']))
     evs = {}
     for m in L: evs[(m['ev'], m['t'])] = evs.get((m['ev'], m['t']), 0) + 1
