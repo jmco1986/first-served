@@ -2627,8 +2627,15 @@ function injList(){const q=[],b=[],o=[],ao=[],seen=new Set(),rk=n=>byName[n]?.wo
  const nw=(x,y)=>(y.d||'').localeCompare(x.d||'')||rk(x.n)-rk(y.n);q.sort(nw);b.sort(nw);/* out: newest first. Where only the month is known it goes after the dated ones in that month, and no date goes last */
  const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dk=x=>{if(x.d)return x.d;const g=/([A-Z][a-z]{2})\D+(\d\d)/.exec(x.when||'');return g?`20${g[2]}-${String(MO.indexOf(g[1])+1).padStart(2,'0')}-00`:''};ao.sort((x,y)=>y.day-x.day||rk(x.n)-rk(y.n));o.sort((x,y)=>dk(y).localeCompare(dk(x))||rk(x.n)-rk(y.n));return {ao,q,b,o}}
 const injDay=d=>{const a=new Date(d+'T12:00:00'),t=new Date();t.setHours(12,0,0,0);const k=Math.round((t-a)/864e5);return k<=0?'Today':k===1?'Yesterday':a.toLocaleDateString('en-AU',{day:'numeric',month:'short'}).replace('Sept','Sep')};
-function injItem(){const I=injList(),nA=I.ao.filter(x=>x.day===hday()),L=[...nA,...[...I.q,...I.b].sort((x,y)=>(y.d||'').localeCompare(x.d||'')||(byName[x.n]?.world_rank||999)-(byName[y.n]?.world_rank||999)),...I.ao.filter(x=>x.day!==hday())],t=L[0];if(!t)return null;
- const all=[...L,...I.o],nx=L[1],rest=all.length-1-(nx?1:0);return {k:'ij',h:t.h,s:nx?`Plus ${esc(sur(nx.n))}${rest>0?` and ${rest} more`:''}`:'',f:[t.n],at:'data-injw="1"',id:'ij'+t.n+(t.d||t.day),fresh:t.day===hday()||t.d&&/Today|Yesterday/.test(injDay(t.d))}}
+/* The card leads with the biggest name whose news is under five days old. Once the big names have gone quiet it’s whoever is most recent, and two who stopped on the same day share it */
+const INJF=new Set(['Emma Raducanu','Naomi Osaka','Nick Kyrgios','Venus Williams','Stan Wawrinka','Novak Djokovic','Grigor Dimitrov','Alexandra Eala','Joao Fonseca','Ajla Tomljanovic','Daria Kasatkina','Thanasi Kokkinakis']),
+ injBig=n=>{const r=byName[n]?.world_rank||999;return INJF.has(n)?Math.min(r,12):r<=25?r:0};
+function injItem(){const I=injList(),td=hday(),rk=x=>byName[x.n]?.world_rank||999,t0=new Date();t0.setHours(12,0,0,0);
+ const age=x=>x.day?td-x.day:x.d?Math.max(0,Math.round((t0-new Date(x.d+'T12:00:00'))/864e5)):99,
+ nw=(x,y)=>age(x)-age(y)||(y.day?1:0)-(x.day?1:0)||rk(x)-rk(y),L=[...I.ao,...I.q,...I.b].filter(x=>x.h).sort(nw),
+ F=L.filter(x=>injBig(x.n)&&age(x)<5).sort((x,y)=>injBig(x.n)+age(x)*6-injBig(y.n)-age(y)*6),t=F[0]||L[0];if(!t)return null;
+ const N=n=>esc(sur(n)).replace(/^de /,'De '),two=!F.length&&t.day&&L[1]?.day===t.day?L[1]:null,rs=x=>/had to stop/.test(x.h),nx=two?null:F[1]||L.find(x=>x!==t),rest=I.ao.length+I.q.length+I.b.length+I.o.length-1-(two||nx?1:0);
+ return {k:'ij',h:two?`${N(t.n)} and ${esc(sur(two.n))} ${rs(t)&&rs(two)?'both had to stop':'are out injured'}`:t.h,s:nx?`Plus ${esc(sur(nx.n))}${rest>0?` and ${rest} more`:''}`:rest>0?`Plus ${rest} more`:'',f:two?[t.n,two.n]:[t.n],eq:two?1:0,at:'data-injw="1"',id:'ij'+t.n+(two?two.n:'')+(t.d||t.day),fresh:age(t)<=(t.day?0:1)}}
 /* their next match, or how far they’ve got */
 function injNext(n){if(S.phase==='pre')return null;if(S.phase==='drawn'){const m=getSched(R1K)?.courts[0].m.find(m=>m.a===n||m.b===n);return m?{m,o:m.a===n?m.b:m.a,t:'in R1'}:null}
  for(let d=hday();d<=hday()+1;d++)for(const c of getSched(d)?.courts||[])for(const m of c.m)if((m.a===n||m.b===n)&&(m.status==='next'||m.status==='live'))return {m,o:m.a===n?m.b:m.a,t:m.status==='live'?'now':(d>hday()?'tomorrow':esc(localT(String(m.est||'')).replace('~','').replace(/^(Not before|About)\s*/i,'')))};return null}
@@ -4040,7 +4047,7 @@ const tipEnd=t=>{const n=v=>+v.toFixed(2)+'u',R={win:['Won '+n(t.units*(t.price-
 const bnTips=()=>{if(!tipsUp())return [];if(!LV27())return TIPS.map(t=>t.line);const d=tipDayNow();return tipsRealList().filter(t=>t.day===d&&t.result==null).map(t=>t.legs?mlT(t):tipShTxt(t).line)};
 let _mp=0;const mediaPoll=()=>{if(!LV27()||Date.now()-_mp<3e5||document.hidden)return;_mp=Date.now();const k=()=>`${TD().length}|${epUp()}`,a=k(),w=[];if(SB)w.push(tipsLoad().catch(()=>{}));if(!epUp())w.push(fetch('studio/ep1.json?'+_mp).then(r=>r.json()).then(j=>{if(j.published){EP=null;EPL=null;return epLoad()}}).catch(()=>{}));Promise.all(w).then(()=>{if(k()!==a&&!document.getElementById('tsheet')?.classList.contains('open'))rerender()})};
 /* a Home Screen app stays in memory for days, so reopening it checks for a newer build and swaps to it. Never mid-task: not with a sheet open, typing or audio playing */
-const BUILD='d258dcc0ef';let _vc=Date.now(),_vn=null;
+const BUILD='29950dc666';let _vc=Date.now(),_vn=null;
 const verBusy=()=>!!document.querySelector('#tsheet.open,#sheet.open,#sxo.open')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||[typeof EPA!=='undefined'&&EPA,window._sayA].some(a=>a&&!a.paused)||curView()==='player';
 const verSwap=()=>{if(!_vn||verBusy())return;/* a reload can still be handed the old build for a few minutes, so try again rather than giving up; come back to the same tab */
 try{let u={};try{u=JSON.parse(sessionStorage.getItem('fs-upd')||'{}')||{}}catch(e){}if(u.v===_vn&&(u.n>=8||Date.now()-u.t<45000))return;sessionStorage.setItem('fs-upd',JSON.stringify({v:_vn,n:u.v===_vn?(u.n||0)+1:1,t:Date.now()}));if(!S.stack.length)sessionStorage.setItem('fs-back',JSON.stringify({tab:S.tab,pt:S.ptabPlay,t:Date.now()}))}catch(e){return}location.reload()};
