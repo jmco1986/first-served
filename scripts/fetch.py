@@ -918,8 +918,112 @@ def quali_live():
     if old.get('m') != L:
         json.dump(dict(year=YEAR, updated=now.isoformat(timespec='minutes'), m=L), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 
+# ---------------- Lead-up season: every finished singles match before the Australian Open ----------------
+LU_EV = [('united cup', 'United Cup', '500', '500'), ('brisbane', 'Brisbane', '250', '500'), ('hong kong', 'Hong Kong', '250', '250'), ('auckland', 'Auckland', '250', '250'), ('asb classic', 'Auckland', '250', '250'),
+         ('adelaide', 'Adelaide', '250', '500'), ('hobart', 'Hobart', '250', '250'), ('canberra', 'Canberra', 'Challenger', 'Challenger')]
+def lu_ev(name, tour):
+    l = name.lower()
+    for k, n, lm, lw in LU_EV:
+        if k in l: return n, lm if tour == 'men' else lw
+    return re.sub(r'\s*(presented by|powered by).*$', '', name, flags=re.I).strip(), 'Tour'
+def lu_round(r):
+    l = str(r).lower()
+    if 'qualif' in l: return 'Q1' if '1st' in l else 'Q3' if '3rd' in l else 'Q2'
+    for k, v in (('quarter', 'QF'), ('semi', 'SF'), ('final', 'F'), ('round robin', 'RR'), ('group', 'RR')):
+        if k in l: return v
+    m = re.search(r'(\d+)', l); return 'R' + m.group(1) if m else 'RR'
+def lu_won(sets, tail=None):
+    """Who won, from the sets themselves. The feeds' winner flags are only used when a match stopped early."""
+    a = sum(1 for x in sets if x[0] > x[1] and (x[0] >= 6)); b = sum(1 for x in sets if x[1] > x[0] and (x[1] >= 6))
+    return 0 if a > b and a >= 2 else 1 if b > a and b >= 2 else tail
+def leadup_espn(tour, d):
+    try: j = json.loads(get(f"https://site.api.espn.com/apis/site/v2/sports/tennis/{'atp' if tour == 'men' else 'wta'}/scoreboard?dates={d:%Y%m%d}"))
+    except Exception as e: print('leadup espn fail', tour, d, e); return []
+    out = []
+    for e in j.get('events', []):
+        nm = e.get('name', '')
+        if 'Australian Open' in nm: continue
+        ev, lv = lu_ev(nm, tour)
+        for g in e.get('groupings', []):
+            gn = g['grouping'].get('displayName', '')
+            if gn != ("Men's Singles" if tour == 'men' else "Women's Singles"): continue
+            for c in g['competitions']:
+                cs = sorted(c['competitors'], key=lambda x: x.get('order', 0)); st = c['status']['type']
+                if len(cs) != 2 or st.get('state') != 'post' or not all(x.get('athlete') for x in cs): continue
+                L = list(zip(cs[0].get('linescores', []), cs[1].get('linescores', [])))
+                sets = [[int(a.get('value', 0)), int(b.get('value', 0))] for a, b in L]
+                det = (st.get('detail', '') + ' ' + st.get('shortDetail', '') + ' ' + st.get('description', '')).lower()
+                end = 'wo' if 'walk' in det or not sets else 'ret' if 'retire' in det else None
+                flag = 0 if cs[0].get('winner') else 1 if cs[1].get('winner') else None
+                w = flag if end else lu_won(sets, flag)
+                if w is None: continue
+                out.append(dict(k='e' + str(c['id']), t=tour, ev=ev, lv=lv, sd=str(e.get('date', ''))[:10], d=dt.datetime.fromisoformat(c['date'].replace('Z', '+00:00')).astimezone(MEL).strftime('%Y-%m-%d'),
+                                r=lu_round((c.get('round') or {}).get('displayName', '')), a=canon(cs[0]['athlete']['displayName']), b=canon(cs[1]['athlete']['displayName']),
+                                w=w, s=sets, tb=[[a.get('tiebreak'), b.get('tiebreak')] for a, b in L], e=end))
+    return out
+def leadup_wta(prev, cap=60):
+    """The WTA's own results: scores, match time and match stats. Each match's stats are fetched once."""
+    try: T = json.loads(get('https://api.wtatennis.com/tennis/tournaments/?page=0&pageSize=50&from=2026-12-27&to=2027-01-16'))['content']
+    except Exception as e: print('leadup wta list fail', e); return []
+    out, got = [], 0; today = dt.datetime.now(MEL).date()
+    for t in T:
+        gid = t['tournamentGroup']['id']
+        if gid == 901 or dt.date.fromisoformat(t['startDate']) - dt.timedelta(days=3) > today: continue
+        try: M = json.loads(get(f'https://api.wtatennis.com/tennis/tournaments/{gid}/2027/matches')).get('matches') or []
+        except Exception as e: print('leadup wta fail', gid, e); continue
+        ev, lv = lu_ev(t.get('title', ''), 'women'); n = 0
+        for m in M:
+            if m.get('MatchState') != 'F' or m.get('DrawMatchType', 'S') != 'S': continue
+            sets, tb = [], []
+            for i in range(1, 6):
+                x, y = m.get(f'ScoreSet{i}A') or '', m.get(f'ScoreSet{i}B') or ''
+                if str(x) == '' or str(y) == '': break
+                x, y = int(x), int(y); q = str(m.get(f'ScoreTbSet{i}') or ''); sets.append([x, y]); tb.append([int(q) if q.isdigit() and x < y else None, int(q) if q.isdigit() and y < x else None])
+            rs = str(m.get('ResultString') or ''); l = (rs + ' ' + str(m.get('ScoreString') or '')).lower()
+            end = 'wo' if 'w/o' in l or 'walk' in l or not sets else 'ret' if 'ret' in l.split(' d ')[-1] else None
+            flag = {'2': 0, '3': 1}.get(str(m.get('Winner')))
+            w = flag if end else lu_won(sets, flag)
+            if w is None: continue
+            rid = str(m.get('RoundID')); q = m.get('DrawLevelType') == 'Q'
+            r = ('Q' + rid) if q else {'Q': 'QF', 'S': 'SF', 'F': 'F'}.get(rid, 'R' + rid if rid.isdigit() and len(rid) == 1 else 'RR')
+            if ev == 'United Cup' and r not in ('QF', 'SF', 'F'): r = 'RR'
+            k = f"w{gid}{m['MatchID']}"; a = canon(f"{m['PlayerNameFirstA']} {m['PlayerNameLastA']}"); b = canon(f"{m['PlayerNameFirstB']} {m['PlayerNameLastB']}")
+            when = dt.datetime.fromisoformat(re.sub(r'\.\d+', '', m['MatchTimeStamp'])).astimezone(MEL).strftime('%Y-%m-%d')
+            o = dict(k=k, t='women', ev=ev, lv=lv, sd=t['startDate'], d=when, r=r, a=a, b=b, w=w, s=sets, tb=tb, e=end, sa=m.get('SeedA') or '', sb=m.get('SeedB') or '', du=m.get('MatchTimeTotal') or '')
+            old = prev.get(k)
+            if old and old.get('st'): o['st'] = old['st']
+            elif end != 'wo' and got < cap and (a in TOUR or b in TOUR):
+                try:
+                    J = json.loads(get(f"https://api.wtatennis.com/tennis/tournaments/{gid}/2027/matches/{m['MatchID']}/stats")); got += 1; time.sleep(0.4)
+                    f = next((x for x in J if x.get('setnum') == 0), None)
+                    if f and f.get('totservplayeda'): o['st'] = [[f.get(c + x) for c in ('aces', 'dblflt', 'ptswon1stserv', 'ptsplayed1stserv', 'ptstotwonserv', 'totservplayed', 'breakptsconv', 'breakptsplayed', 'servgamesplayed')] for x in 'ab']
+                except Exception as e: print('leadup stats fail', k, e)
+            out.append(o); n += 1
+        print('leadup wta', gid, ev, lv, 'finished', n); time.sleep(0.4)
+    return out
+def leadup():
+    """Brisbane, United Cup, Adelaide and the rest, into data/leadup.json. Runs from 27 Dec until the main draw starts, and never drops a result it already has."""
+    today = dt.datetime.now(MEL).date()
+    if YEAR != 2027 or not (dt.date(2026, 12, 27) <= today <= dt.date(2027, 1, 18)): return
+    path = 'data/leadup.json'; J = json.load(open(path)) if os.path.exists(path) else {}
+    prev = {m['k']: m for m in J.get('m', [])}
+    full = not prev or dt.datetime.now(MEL).minute < 20
+    new = {m['k']: m for m in leadup_wta(prev)}
+    for back in range(-1, (today - dt.date(2026, 12, 28)).days + 1 if full else 3):
+        for t in ('men', 'women'):
+            for m in leadup_espn(t, today - dt.timedelta(days=back)): new.setdefault(m['k'], m)
+        time.sleep(0.3)
+    ours = lambda m: m['a'] in TOUR or m['b'] in TOUR
+    A = {**prev, **new}; W = {(m['ev'], *sorted((m['a'], m['b']))) for k, m in A.items() if k[0] == 'w'}
+    L = [m for k, m in A.items() if ours(m) and not (k[0] == 'e' and m['t'] == 'women' and (m['ev'], *sorted((m['a'], m['b']))) in W)]
+    L.sort(key=lambda m: (m['d'], m['ev'], m['t'], m['k']))
+    evs = {}
+    for m in L: evs[(m['ev'], m['t'])] = evs.get((m['ev'], m['t']), 0) + 1
+    print('leadup', len(L), 'matches', evs, 'with stats', sum(1 for m in L if m.get('st')))
+    if L and L != J.get('m'): json.dump(dict(updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), m=L), open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
+
 def main():
-    for f in (quali_live, insta, quali_2026, tt_heights, ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
+    for f in (leadup, quali_live, insta, quali_2026, tt_heights, ao_news, rankings, ao_profiles, wiki_highs, espn_bios, wta_say, atp_say, ta_elo):
         try: f()
         except Exception as e: print(f.__name__, 'failed', e)
     data = dict(year=YEAR, updated=dt.datetime.now(MEL).isoformat(timespec='minutes'), draws={}, results=[], days={})
