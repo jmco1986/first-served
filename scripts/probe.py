@@ -1,27 +1,22 @@
-"""One-off look at how last year's doubles sit in the feeds the data job already reads. Same honest user agent."""
-import json, urllib.request, time
+"""One-off look at where United Cup 2027 sits in the feeds the data job already reads. Same honest user agent."""
+import json, urllib.request, urllib.parse, time, re
 UA = {'User-Agent': 'FirstServedBot/1.0 (https://jmco1986.github.io/first-served; personal fan app)'}
-def g(u):
+def g(u, raw=False):
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r: return json.loads(r.read())
+        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r: b = r.read(); return b.decode() if raw else json.loads(b)
     except Exception as e: print('FAIL', u, str(e)[:100])
 E = 'https://site.api.espn.com/apis/site/v2/sports/tennis/%s/scoreboard?dates=%s'
 for t in ('atp', 'wta'):
-    for d in ('20260122', '20260130'):
+    for d in ('20270101', '20270102'):
         j = g(E % (t, d)) or {}
         for e in j.get('events', []):
-            for x in e.get('groupings', []):
-                print('ESPN', t, d, e.get('name'), x['grouping'].get('displayName'), len(x['competitions']))
-                if 'oubles' in x['grouping'].get('displayName', '') and x['competitions']: print('  ONE', json.dumps(x['competitions'][0])[:1700])
+            print('ESPN', t, d, e.get('name'), [(x['grouping'].get('displayName'), len(x['competitions'])) for x in e.get('groupings', [])], len(e.get('competitions') or []))
         time.sleep(.5)
-B = 'https://prod-scores-api.ausopen.com'
-from collections import Counter
-for k in range(3, 16, 2):
-    for kind in ('schedule', 'results'):
-        d = g(f'{B}/year/2026/period/MD/day/{k}/{kind}') or {}; M = d.get('matches') or []
-        print('AO', k, kind, Counter((m.get('match_id') or '')[:2] for m in M)); time.sleep(.4)
-        X = [m for m in M if (m.get('match_id') or '')[:2] in ('MD', 'WD', 'XD')]
-        if X and k in (5, 7): print('  KEYS', list(d), 'M', json.dumps(X[0])[:1800])
-c = g(B + '/match-centre/MD701') or g(B + '/match-centre/WD101') or {}
-print('MC', list(c), json.dumps(c.get('teams'))[:1500], [x for x in (c.get('commentary') or [])[:6]])
-print('MCS', json.dumps(c.get('stats'))[:700])
+T = (g('https://api.wtatennis.com/tennis/tournaments/?page=0&pageSize=50&from=2026-12-27&to=2027-01-16') or {}).get('content', [])
+for t in T: print('WTA', t['tournamentGroup']['id'], t.get('title'), t['startDate'], t.get('status'))
+j = g('https://api.wtatennis.com/tennis/tournaments/2084/2027/matches') or {}
+M = j.get('matches') or []; print('UC', list(j), len(M)); print('  ONE', json.dumps(M[:1])[:1500])
+W = 'https://en.wikipedia.org/w/api.php?action=parse&page=%s&prop=wikitext&format=json&redirects=1'
+w = g(W % urllib.parse.quote('2027 United Cup')) or {}
+x = ((w.get('parse') or {}).get('wikitext') or {}).get('*', ''); print('WIKI', len(x))
+i = x.find('TeamBracket'); k = re.search(r'\n==+ *Group', x); print(x[(k.start() if k else 0):][:5000])
